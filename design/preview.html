@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ULTIMATE WARRIOR // Garmin fr970 System HUD Prototype</title>
+  <style>
+    :root {
+      --bg: #06090d;
+      --panel: #0d131b;
+      --border: #1b2836;
+      --text: #e6f0f8;
+      --muted: #6c8094;
+      --accent: #00e5ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 30% 20%, #0e1722 0%, #05080c 70%);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 36px;
+      padding: 28px;
+    }
+    .stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .watch-bezel {
+      position: relative;
+      padding: 26px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 35% 30%, #2a333d 0%, #141920 55%, #090c10 100%);
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.85),
+        inset 0 2px 4px rgba(255, 255, 255, 0.14),
+        inset 0 -4px 10px rgba(0, 0, 0, 0.9);
+      border: 2px solid #26313d;
+      transition: transform 0.25s ease;
+    }
+    .watch-bezel.wrist-size {
+      transform: scale(0.31);
+      margin: -155px;
+    }
+    .screen-ring {
+      width: 454px;
+      height: 454px;
+      border-radius: 50%;
+      background: #000000;
+      overflow: hidden;
+      box-shadow: inset 0 0 0 2px #0f161f;
+    }
+    canvas {
+      display: block;
+      width: 454px;
+      height: 454px;
+    }
+    .meta-strip {
+      display: flex;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .meta-strip strong { color: var(--text); }
+
+    .controls {
+      width: 390px;
+      background: rgba(13, 19, 27, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+    .controls h1 {
+      margin: 0 0 4px 0;
+      font-size: 15px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .controls p {
+      margin: 0 0 16px 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .section-label {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 14px 0 8px;
+    }
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    button {
+      background: #131d27;
+      color: var(--text);
+      border: 1px solid #243446;
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    button:hover { border-color: #4b6b88; }
+    button.active {
+      background: rgba(0, 229, 255, 0.14);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.25);
+    }
+    .full-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .full-row button { flex: 1; }
+    .slider-row {
+      display: grid;
+      grid-template-columns: 112px 1fr 46px;
+      align-items: center;
+      gap: 10px;
+      margin: 8px 0;
+      font-size: 12px;
+    }
+    .slider-row span:first-child { color: #9ab0c4; }
+    .slider-row span:last-child {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div id="bezel" class="watch-bezel">
+      <div class="screen-ring">
+        <canvas id="hud" width="454" height="454"></canvas>
+      </div>
+    </div>
+    <div class="meta-strip">
+      <span>Target: <strong>fr970 454×454 AMOLED</strong></span>
+      <span>Active Lit Pixels: <strong id="litPct">--%</strong></span>
+      <span id="aodShiftTag"></span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <h1>Ultimate Warrior HUD</h1>
+    <p>Phase 3.5 visual prototype — exact 454×454 coordinates &amp; 3-pass neon bloom ported 1:1 to Monkey C.</p>
+
+    <div class="section-label">Display Mode &amp; Scale</div>
+    <div class="full-row">
+      <button id="btnScalePixel" class="active" onclick="setScale(false)">454px Inspect (1:1 px)</button>
+      <button id="btnScaleWrist" onclick="setScale(true)">1.4&quot; Physical Wrist</button>
+    </div>
+
+    <div class="section-label">System State Preview</div>
+    <div class="btn-grid">
+      <button class="mode-btn active" data-mode="SYSTEM_DEFAULT" onclick="setMode('SYSTEM_DEFAULT')">SYSTEM_DEFAULT</button>
+      <button class="mode-btn" data-mode="AWAKENED" onclick="setMode('AWAKENED')">AWAKENED</button>
+      <button class="mode-btn" data-mode="PEAK_COMBAT" onclick="setMode('PEAK_COMBAT')">PEAK_COMBAT</button>
+      <button class="mode-btn" data-mode="RECOVERY_FOCUS" onclick="setMode('RECOVERY_FOCUS')">RECOVERY_FOCUS</button>
+      <button class="mode-btn" data-mode="AOD" onclick="setMode('AOD')">AOD (Burn-In Safe)</button>
+      <button id="btnGraphMode" onclick="toggleGraphMode()">Graph: STRESS 2H</button>
+    </div>
+
+    <div class="section-label">Simulated Physiology</div>
+    <div class="slider-row"><span>Body Battery</span><input id="slBB" type="range" min="5" max="100" value="84" oninput="onSlider()"><span id="vBB">84</span></div>
+    <div class="slider-row"><span>Daily Steps</span><input id="slSteps" type="range" min="0" max="20000" step="250" value="12400" oninput="onSlider()"><span id="vSteps">12.4K</span></div>
+    <div class="slider-row"><span>Recovery (hrs)</span><input id="slRec" type="range" min="0" max="36" value="0" oninput="onSlider()"><span id="vRec">0h</span></div>
+    <div class="slider-row"><span>Sleep Score</span><input id="slSleep" type="range" min="30" max="100" value="86" oninput="onSlider()"><span id="vSleep">86</span></div>
+    <div class="slider-row"><span>VO2 Max</span><input id="slVo2" type="range" min="35" max="68" value="54" oninput="onSlider()"><span id="vVo2">54</span></div>
+    <div class="slider-row"><span>Weekly Mins</span><input id="slWk" type="range" min="0" max="350" step="5" value="165" oninput="onSlider()"><span id="vWk">165m</span></div>
+    <div class="slider-row"><span>Live HR</span><input id="slHr" type="range" min="42" max="185" value="64" oninput="onSlider()"><span id="vHr">64</span></div>
+    <div class="slider-row"><span>XP Progress</span><input id="slXp" type="range" min="0" max="100" value="72" oninput="onSlider()"><span id="vXp">72%</span></div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("hud");
+    const ctx = canvas.getContext("2d");
+    const CX = 227, CY = 227;
+
+    const THEMES = {
+      SYSTEM_DEFAULT: { halo: "#002B3D", primary: "#00E5FF", core: "#E6FCFF", dim: "#006680", banner: "SYSTEM ONLINE", tag: "[BUFF: PEAK REC]" },
+      AWAKENED:       { halo: "#2A0845", primary: "#B35CFF", core: "#F6E6FF", dim: "#5A238C", banner: "QUEST CLEARED", tag: "[AWAKENED]" },
+      PEAK_COMBAT:    { halo: "#3D2E00", primary: "#FFD60A", core: "#FFFBE6", dim: "#806800", banner: "COMBAT READY", tag: "[COMBAT READY]" },
+      RECOVERY_FOCUS: { halo: "#3D120A", primary: "#FF5A36", core: "#FFEAE3", dim: "#802D1B", banner: "RECOVERY FOCUS", tag: "[RECOVERY FOCUS]" },
+    };
+
+    const SLATE = "#131D27";
+    const GRID = "#1B2836";
+    const MUTED = "#5C6F82";
+    const WHITE = "#F4F8FB";
+    const ICE = "#C8D6E5";
+    const CRIMSON = "#FF2A55";
+
+    let state = {
+      mode: "SYSTEM_DEFAULT",
+      graphMode: "STRESS",
+      bb: 84,
+      steps: 12400,
+      stepGoal: 15000,
+      rec: 0,
+      sleep: 86,
+      vo2: 54,
+      wk: 165,
+      hr: 64,
+      xpPct: 72,
+      level: 14,
+      totalXP: 14250,
+      battPct: 82,
+      aodMinuteTick: 0,
+    };
+
+    const STRESS_DATA = [22,25,28,31,40,55,62,48,35,30,26,24,19,21,29,44,52,68,74,58,42,33,28,24,20,18,22,26,31,34,29,25,21,19,23,20];
+    const HR_DATA     = [58,60,59,62,75,92,110,98,74,66,61,59,57,58,64,82,95,122,135,112,84,70,65,61,59,58,62,67,72,70,66,63,60,61,64,63];
+
+    // Exact chamfered glyph polygons matching tools/gen_hud_fonts.py (58x88 digit space)
+    const DIGIT_POLYS = {
+      "0": [
+        { type: "evenodd", paths: [
+          [[14,2],[44,2],[56,14],[56,74],[44,86],[14,86],[2,74],[2,14]],
+          [[19,14],[39,14],[44,19],[44,69],[39,74],[19,74],[14,69],[14,19]]
+        ]},
+        { type: "fill", path: [[23,52],[35,36],[35,44],[23,60]] }
+      ],
+      "1": [
+        { type: "fill", path: [[13,19],[30,2],[43,2],[43,75],[50,75],[50,86],[11,86],[11,75],[30,75],[30,19],[20,29],[13,22]] }
+      ],
+      "2": [
+        { type: "fill", path: [[4,14],[16,2],[44,2],[56,14],[56,36],[45,47],[16,65],[16,74],[56,74],[56,86],[2,86],[2,60],[14,49],[43,32],[43,15],[40,14],[17,14],[15,16],[15,25],[4,25]] }
+      ],
+      "3": [
+        { type: "fill", path: [[4,12],[14,2],[44,2],[56,14],[56,34],[47,43],[56,52],[56,74],[44,86],[14,86],[4,76],[4,65],[16,65],[16,74],[43,74],[43,52],[38,49],[20,49],[20,38],[38,38],[43,34],[43,14],[16,14],[16,23],[4,23]] }
+      ],
+      "4": [
+        { type: "evenodd", paths: [
+          [[29,2],[50,2],[50,46],[56,46],[56,58],[50,58],[50,86],[37,86],[37,58],[2,58],[2,46]],
+          [[37,15],[17,46],[37,46]]
+        ]}
+      ],
+      "5": [
+        { type: "fill", path: [[4,2],[55,2],[55,14],[16,14],[16,35],[45,35],[56,46],[56,74],[44,86],[14,86],[3,75],[3,64],[16,64],[16,74],[43,74],[43,47],[11,47],[4,40]] }
+      ],
+      "6": [
+        { type: "fill", path: [[14,2],[52,2],[52,14],[14,14],[14,38],[46,38],[56,48],[56,74],[44,86],[14,86],[2,74],[2,14]] },
+        { type: "cut",  path: [[18,52],[40,52],[44,56],[44,70],[40,74],[18,74],[14,70],[14,56]] }
+      ],
+      "7": [
+        { type: "fill", path: [[3,2],[56,2],[56,16],[30,86],[16,86],[42,15],[14,15],[14,25],[3,25]] }
+      ],
+      "8": [
+        { type: "fill", path: [[14,2],[44,2],[54,12],[54,39],[49,44],[56,51],[56,74],[44,86],[14,86],[2,74],[2,51],[9,44],[4,39],[4,12]] },
+        { type: "cut",  path: [[19.5,13.5],[38.5,13.5],[42.5,17.5],[42.5,33.5],[38.5,37.5],[19.5,37.5],[15.5,33.5],[15.5,17.5]] },
+        { type: "cut",  path: [[17.5,50.5],[40.5,50.5],[44.5,54.5],[44.5,70.5],[40.5,74.5],[17.5,74.5],[13.5,70.5],[13.5,54.5]] }
+      ],
+      "9": [
+        { type: "fill", path: [[14,2],[44,2],[56,14],[56,74],[44,86],[6,86],[6,74],[44,74],[44,50],[12,50],[2,40],[2,14]] },
+        { type: "cut",  path: [[18,14],[40,14],[44,18],[44,32],[40,36],[18,36],[14,32],[14,18]] }
+      ]
+    };
+
+    function polar(ox, oy, r, degDesign) {
+      const rad = ((degDesign - 90) * Math.PI) / 180;
+      return [ox + r * Math.cos(rad), oy + r * Math.sin(rad)];
+    }
+
+    function drawDesignArc(r, startDeg, endDeg, color, width, cw = true) {
+      const a0 = ((startDeg - 90) * Math.PI) / 180;
+      const a1 = ((endDeg - 90) * Math.PI) / 180;
+      ctx.beginPath();
+      ctx.arc(CX, CY, r, a0, a1, !cw);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineCap = "butt";
+      ctx.stroke();
+    }
+
+    function drawGlowArcSegment(r, startDeg, endDeg, cw, theme) {
+      drawDesignArc(r, startDeg, endDeg, theme.halo, 8, cw);
+      drawDesignArc(r, startDeg, endDeg, theme.primary, 4, cw);
+      drawDesignArc(r, startDeg, endDeg, theme.core, 1.5, cw);
+    }
+
+    function drawGlowPoly(pts, closed, theme) {
+      const trace = () => {
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+        if (closed) ctx.closePath();
+      };
+      ctx.lineJoin = "miter";
+      ctx.lineCap = "square";
+      trace(); ctx.strokeStyle = theme.halo; ctx.lineWidth = 6.5; ctx.stroke();
+      trace(); ctx.strokeStyle = theme.primary; ctx.lineWidth = 3.2; ctx.stroke();
+      trace(); ctx.strokeStyle = theme.core; ctx.lineWidth = 1.2; ctx.stroke();
+    }
+
+    function drawDigitSolid(ch, ox, oy, color) {
+      const ops = DIGIT_POLYS[ch];
+      if (!ops) return;
+      ctx.save();
+      ctx.translate(ox, oy);
+      for (const op of ops) {
+        if (op.type === "evenodd") {
+          ctx.beginPath();
+          for (const p of op.paths) {
+            ctx.moveTo(p[0][0], p[0][1]);
+            for (let i = 1; i < p.length; i++) ctx.lineTo(p[i][0], p[i][1]);
+            ctx.closePath();
+          }
+          ctx.fillStyle = color;
+          ctx.fill("evenodd");
+        } else if (op.type === "fill") {
+          ctx.beginPath();
+          ctx.moveTo(op.path[0][0], op.path[0][1]);
+          for (let i = 1; i < op.path.length; i++) ctx.lineTo(op.path[i][0], op.path[i][1]);
+          ctx.closePath();
+          ctx.fillStyle = color;
+          ctx.fill();
+        } else if (op.type === "cut") {
+          ctx.beginPath();
+          ctx.moveTo(op.path[0][0], op.path[0][1]);
+          for (let i = 1; i < op.path.length; i++) ctx.lineTo(op.path[i][0], op.path[i][1]);
+          ctx.closePath();
+          ctx.fillStyle = "#000000";
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawDigitHollowGlow(ch, ox, oy, theme, aodOnly = false) {
+      const ops = DIGIT_POLYS[ch];
+      if (!ops) return;
+      const strokeContour = (color, lw) => {
+        ctx.save();
+        ctx.translate(ox, oy);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lw;
+        ctx.lineJoin = "miter";
+        for (const op of ops) {
+          const paths = op.type === "evenodd" ? op.paths : [op.path];
+          for (const p of paths) {
+            ctx.beginPath();
+            ctx.moveTo(p[0][0], p[0][1]);
+            for (let i = 1; i < p.length; i++) ctx.lineTo(p[i][0], p[i][1]);
+            ctx.closePath();
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      };
+      if (aodOnly) {
+        strokeContour("#536171", 2.2);
+        return;
+      }
+      strokeContour(theme.halo, 6.5);
+      strokeContour(theme.primary, 3.2);
+      strokeContour(theme.core, 1.1);
+    }
+
+    function computeRank() {
+      let score = state.vo2 >= 58 ? 60 : state.vo2 >= 54 ? 50 : state.vo2 >= 50 ? 42 : state.vo2 >= 46 ? 32 : 22;
+      score += Math.min(25, state.level * 2);
+      score += state.wk >= 150 ? 15 : state.wk >= 100 ? 10 : state.wk >= 50 ? 5 : 0;
+      if (state.mode === "PEAK_COMBAT" && score >= 75) return "S+";
+      if (score >= 82) return "S";
+      if (score >= 68) return "A";
+      if (score >= 54) return "B";
+      if (score >= 40) return "C";
+      return "D";
+    }
+
+    function drawHUD() {
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, 0, 454, 454);
+
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      const ss = String(now.getSeconds()).padStart(2, "0");
+      const rank = computeRank();
+
+      if (state.mode === "AOD") {
+        const min = now.getMinutes();
+        const dx = ((min % 5) - 2) * 3;
+        const dy = ((Math.floor(min / 5) % 5) - 2) * 3;
+        document.getElementById("aodShiftTag").textContent = `AOD Shift: (${dx >= 0 ? "+"+dx : dx}, ${dy >= 0 ? "+"+dy : dy})px`;
+
+        const totalW = 58 * 4 + 18 + 6 * 4;
+        const startX = CX - totalW / 2 + dx;
+        const topY = 164 + dy;
+        drawDigitHollowGlow(hh[0], startX, topY, null, true);
+        drawDigitHollowGlow(hh[1], startX + 64, topY, null, true);
+        // Dim colon nodes
+        for (const cy of [topY + 28, topY + 60]) {
+          ctx.strokeStyle = "#536171";
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(startX + 137, cy - 5);
+          ctx.lineTo(startX + 142, cy);
+          ctx.lineTo(startX + 137, cy + 5);
+          ctx.lineTo(startX + 132, cy);
+          ctx.closePath();
+          ctx.stroke();
+        }
+        drawDigitHollowGlow(mm[0], startX + 152, topY, null, true);
+        drawDigitHollowGlow(mm[1], startX + 216, topY, null, true);
+
+        ctx.fillStyle = "#536171";
+        ctx.font = "600 13px Consolas, monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(`[RANK ${rank}]  LV.${state.level}  |  HP ${state.bb}`, CX + dx, 276 + dy);
+        measureLitPixels();
+        return;
+      }
+
+      document.getElementById("aodShiftTag").textContent = "";
+      const theme = THEMES[state.mode];
+
+      // 1. 60-tick chronograph watch track (r = 215..223)
+      for (let i = 0; i < 60; i++) {
+        const deg = i * 6;
+        const major = (i % 5 === 0);
+        const p1 = polar(CX, CY, major ? 215 : 218, deg);
+        const p2 = polar(CX, CY, 223, deg);
+        ctx.beginPath();
+        ctx.moveTo(p1[0], p1[1]);
+        ctx.lineTo(p2[0], p2[1]);
+        ctx.strokeStyle = i === 0 ? theme.primary : (major ? "#30455A" : "#182430");
+        ctx.lineWidth = major ? 2 : 1;
+        ctx.stroke();
+      }
+
+      // 2. Chunky Sculpted Outer Bezel Energy Tanks (r = 204, 10 cells each)
+      const cellCount = 10;
+      const bbActive = Math.round((state.bb / 100) * cellCount);
+      const hpTheme = (state.bb > 0 && state.bb < 20) ? { halo: "#450615", primary: CRIMSON, core: "#FFE6EC" } : theme;
+      for (let i = 0; i < cellCount; i++) {
+        const a0 = 212 + i * 12;
+        const a1 = a0 + 8;
+        if (i < bbActive) {
+          drawDesignArc(204, a0, a1, hpTheme.halo, 11, true);
+          drawDesignArc(204, a0, a1, hpTheme.primary, 6, true);
+          drawDesignArc(204, a0, a1, hpTheme.core, 2, true);
+        } else {
+          drawDesignArc(204, a0, a1, SLATE, 5, true);
+        }
+      }
+
+      const questPct = Math.min(1, state.steps / state.stepGoal);
+      const qActive = Math.round(questPct * cellCount);
+      for (let i = 0; i < cellCount; i++) {
+        const a0 = 148 - i * 12;
+        const a1 = a0 - 8;
+        if (i < qActive) {
+          drawDesignArc(204, a0, a1, theme.halo, 11, false);
+          drawDesignArc(204, a0, a1, theme.primary, 6, false);
+          drawDesignArc(204, a0, a1, theme.core, 2, false);
+        } else {
+          drawDesignArc(204, a0, a1, SLATE, 5, false);
+        }
+      }
+
+      // 3. Top Apex: Rank Shield + LV.N side-by-side + Status Tag
+      const crest = [[186, 27], [205, 46], [186, 65], [167, 46]];
+      ctx.fillStyle = "#0A131C";
+      ctx.beginPath();
+      crest.forEach((p, idx) => idx ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+      ctx.closePath();
+      ctx.fill();
+      drawGlowPoly(crest, true, theme);
+
+      ctx.fillStyle = WHITE;
+      ctx.font = "700 21px 'Bahnschrift', 'Segoe UI', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(rank, 186, 47);
+
+      ctx.textAlign = "left";
+      ctx.fillText(`LV.${state.level}`, 218, 47);
+
+      ctx.textBaseline = "alphabetic";
+      ctx.font = "700 15px 'Bahnschrift', 'Segoe UI', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = theme.primary;
+      const recStr = state.rec > 0 && state.mode === "SYSTEM_DEFAULT" ? `REC: ${state.rec}H COOLDOWN` : theme.banner;
+      ctx.fillText(recStr, CX, 84);
+
+      // 4. Top Telemetry Bar: Date + Big Live HR + Seconds
+      ctx.font = "600 15px 'Bahnschrift', 'Segoe UI', sans-serif";
+      ctx.fillStyle = "#A4B8CC";
+      ctx.textAlign = "left";
+      ctx.fillText("SAT 12 DEC", 92, 113);
+
+      const secTxt = ` :${ss}`;
+      ctx.font = "600 15px 'Bahnschrift', 'Segoe UI', sans-serif";
+      const secW = ctx.measureText(secTxt).width;
+      ctx.fillStyle = theme.primary;
+      ctx.textAlign = "right";
+      ctx.fillText(secTxt, 362, 113);
+
+      ctx.font = "700 22px 'Bahnschrift', 'Segoe UI', sans-serif";
+      const hrTxt = `${state.hr}`;
+      const hrW = ctx.measureText(hrTxt).width;
+      ctx.fillStyle = WHITE;
+      ctx.fillText(hrTxt, 362 - secW, 113);
+
+      const hx = 362 - secW - hrW - 11, hy = 107;
+      ctx.fillStyle = state.hr >= 150 ? CRIMSON : theme.primary;
+      ctx.beginPath(); ctx.arc(hx - 3, hy - 2, 3, 0, Math.PI * 2); ctx.arc(hx + 3, hy - 2, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(hx - 6, hy - 1); ctx.lineTo(hx + 6, hy - 1); ctx.lineTo(hx, hy + 6); ctx.closePath(); ctx.fill();
+
+      // 5. Open Side Blade Brackets + Hero Clock (62x98 scaled ~1.06x)
+      drawGlowPoly([[72, 134], [61, 145], [61, 203], [72, 214]], false, theme);
+      drawGlowPoly([[382, 134], [393, 145], [393, 203], [382, 214]], false, theme);
+      ctx.strokeStyle = theme.primary; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(53, 174); ctx.lineTo(61, 174); ctx.moveTo(393, 174); ctx.lineTo(401, 174); ctx.stroke();
+
+      const totalW = 62 * 4 + 22 + 4 * 4;
+      const startX = CX - totalW / 2;
+      const topY = 123;
+      ctx.save();
+      ctx.translate(startX, topY);
+      ctx.scale(62 / 58, 98 / 88);
+      drawDigitSolid(hh[0], 0, 0, WHITE);
+      drawDigitSolid(hh[1], 62, 0, WHITE);
+      ctx.restore();
+
+      for (const cy of [topY + 30, topY + 66]) {
+        const dPts = [[startX + 141, cy - 6], [startX + 147, cy], [startX + 141, cy + 6], [startX + 135, cy]];
+        drawGlowPoly(dPts, true, theme);
+      }
+
+      ctx.save();
+      ctx.translate(startX + 154, topY);
+      ctx.scale(62 / 58, 98 / 88);
+      drawDigitHollowGlow(mm[0], 0, 0, theme);
+      drawDigitHollowGlow(mm[1], 62, 0, theme);
+      ctx.restore();
+
+      // 6. Sculpted Obsidian Glass Telemetry Deck (x=62..392, y=236..318)
+      ctx.fillStyle = "#091119";
+      ctx.beginPath();
+      ctx.moveTo(74, 236); ctx.lineTo(380, 236); ctx.lineTo(392, 248); ctx.lineTo(392, 306);
+      ctx.lineTo(380, 318); ctx.lineTo(74, 318); ctx.lineTo(62, 306); ctx.lineTo(62, 248);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#1A2938";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.strokeStyle = theme.primary;
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(153, 236); ctx.lineTo(301, 236); ctx.stroke();
+
+      ctx.strokeStyle = "#162432";
+      ctx.lineWidth = 1;
+      for (const vx of [145, 227, 309]) {
+        ctx.beginPath(); ctx.moveTo(vx, 246); ctx.lineTo(vx, 308); ctx.stroke();
+      }
+
+      const cols = [
+        { lbl: "REC", val: state.rec === 0 ? "0h" : `${state.rec}h`, hi: state.rec === 0 },
+        { lbl: "SLP", val: `${state.sleep}`, hi: state.sleep >= 80 },
+        { lbl: "VO2", val: `${state.vo2}^`, hi: false },
+        { lbl: "WK",  val: `${state.wk}m`, hi: state.wk >= 150 },
+      ];
+      cols.forEach((c, idx) => {
+        const x = 105 + idx * 81;
+        ctx.font = "600 15px 'Bahnschrift', 'Segoe UI', sans-serif";
+        ctx.fillStyle = "#7C95AD";
+        ctx.textAlign = "center";
+        ctx.fillText(c.lbl, x, 257);
+
+        ctx.font = "700 30px 'Bahnschrift', 'Segoe UI', sans-serif";
+        ctx.fillStyle = c.hi ? theme.core : WHITE;
+        ctx.fillText(c.val, x, 297);
+      });
+
+      // 7. Lower Vitals + Bio-Sparkline (HP | Sparkline | STEPS)
+      ctx.textAlign = "center";
+      ctx.font = "600 15px 'Bahnschrift', 'Segoe UI', sans-serif";
+      ctx.fillStyle = (state.bb > 0 && state.bb < 20) ? CRIMSON : theme.primary;
+      ctx.fillText("HP", 128, 339);
+      ctx.font = "700 22px 'Bahnschrift', 'Segoe UI', sans-serif";
+      ctx.fillStyle = (state.bb > 0 && state.bb < 20) ? CRIMSON : WHITE;
+      ctx.fillText(`${state.bb}`, 128, 365);
+
+      ctx.font = "600 15px 'Bahnschrift', 'Segoe UI', sans-serif";
+      ctx.fillStyle = "#7C95AD";
+      ctx.fillText("STEPS", 326, 339);
+      ctx.font = "700 22px 'Bahnschrift', 'Segoe UI', sans-serif";
+      ctx.fillStyle = WHITE;
+      ctx.fillText(`${(state.steps / 1000).toFixed(1)}K`, 326, 365);
+
+      const spX = 166, spY = 334, spW = 122, spH = 34;
+      ctx.strokeStyle = "#16212C";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(spX, spY + spH); ctx.lineTo(spX + spW, spY + spH);
+      ctx.moveTo(spX, spY + spH / 2); ctx.lineTo(spX + spW, spY + spH / 2);
+      ctx.stroke();
+
+      const arr = state.graphMode === "STRESS" ? STRESS_DATA : HR_DATA;
+      const maxVal = state.graphMode === "STRESS" ? 100 : 150;
+      const minVal = state.graphMode === "STRESS" ? 0 : 45;
+      const pts = arr.map((v, i) => {
+        const px = spX + (i / (arr.length - 1)) * spW;
+        const norm = Math.max(0, Math.min(1, (v - minVal) / (maxVal - minVal)));
+        const py = spY + spH - norm * (spH - 2);
+        return [px, py];
+      });
+
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], spY + spH);
+      pts.forEach(p => ctx.lineTo(p[0], p[1]));
+      ctx.lineTo(pts[pts.length - 1][0], spY + spH);
+      ctx.closePath();
+      ctx.fillStyle = theme.halo + "88";
+      ctx.fill();
+
+      const drawSpark = (col, lw) => {
+        ctx.beginPath();
+        pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+        ctx.strokeStyle = col;
+        ctx.lineWidth = lw;
+        ctx.stroke();
+      };
+      drawSpark(theme.halo, 5);
+      drawSpark(theme.primary, 2);
+      drawSpark(theme.core, 0.8);
+
+      // 8. Bottom XP Anchor + 10-Cell Horizontal Neon Power Bar
+      ctx.font = "600 15px 'Bahnschrift', 'Segoe UI', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = ICE;
+      ctx.fillText(`${state.totalXP.toLocaleString()} XP  |  ${state.battPct}%`, CX, 395);
+
+      const xpCells = 10, xpActive = Math.round((state.xpPct / 100) * xpCells);
+      const barW = 150, gap = 4, cellW = (barW - (xpCells - 1) * gap) / xpCells;
+      for (let i = 0; i < xpCells; i++) {
+        const x0 = 152 + i * (cellW + gap), x1 = x0 + cellW;
+        if (i < xpActive) {
+          ctx.lineCap = "butt";
+          ctx.beginPath(); ctx.moveTo(x0, 410); ctx.lineTo(x1, 410); ctx.strokeStyle = theme.halo; ctx.lineWidth = 7; ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(x0, 410); ctx.lineTo(x1, 410); ctx.strokeStyle = theme.primary; ctx.lineWidth = 4; ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(x0, 410); ctx.lineTo(x1, 410); ctx.strokeStyle = theme.core; ctx.lineWidth = 1.2; ctx.stroke();
+        } else {
+          ctx.beginPath(); ctx.moveTo(x0, 410); ctx.lineTo(x1, 410); ctx.strokeStyle = SLATE; ctx.lineWidth = 4; ctx.stroke();
+        }
+      }
+
+      measureLitPixels();
+    }
+
+    function measureLitPixels() {
+      const data = ctx.getImageData(0, 0, 454, 454).data;
+      let lit = 0;
+      const totalCircle = Math.PI * 227 * 227;
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i] > 18 || data[i + 1] > 18 || data[i + 2] > 18) lit++;
+      }
+      const pct = ((lit / totalCircle) * 100).toFixed(1);
+      document.getElementById("litPct").textContent = `${pct}%`;
+    }
+
+    function setScale(wrist) {
+      document.getElementById("bezel").classList.toggle("wrist-size", wrist);
+      document.getElementById("btnScalePixel").classList.toggle("active", !wrist);
+      document.getElementById("btnScaleWrist").classList.toggle("active", wrist);
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      document.querySelectorAll(".mode-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.mode === mode);
+      });
+      if (mode === "AWAKENED" && state.steps < state.stepGoal) {
+        state.steps = 15400;
+        document.getElementById("slSteps").value = 15400;
+        document.getElementById("vSteps").textContent = "15.4K";
+      } else if (mode === "PEAK_COMBAT") {
+        state.rec = 0;
+        document.getElementById("slRec").value = 0;
+        document.getElementById("vRec").textContent = "0h";
+      } else if (mode === "RECOVERY_FOCUS") {
+        state.bb = 18;
+        document.getElementById("slBB").value = 18;
+        document.getElementById("vBB").textContent = "18";
+      }
+      drawHUD();
+    }
+
+    function toggleGraphMode() {
+      state.graphMode = state.graphMode === "STRESS" ? "HR" : "STRESS";
+      document.getElementById("btnGraphMode").textContent = `Graph: ${state.graphMode} 2H`;
+      drawHUD();
+    }
+
+    function onSlider() {
+      state.bb = +document.getElementById("slBB").value;
+      state.steps = +document.getElementById("slSteps").value;
+      state.rec = +document.getElementById("slRec").value;
+      state.sleep = +document.getElementById("slSleep").value;
+      state.vo2 = +document.getElementById("slVo2").value;
+      state.wk = +document.getElementById("slWk").value;
+      state.hr = +document.getElementById("slHr").value;
+      state.xpPct = +document.getElementById("slXp").value;
+
+      document.getElementById("vBB").textContent = state.bb;
+      document.getElementById("vSteps").textContent = `${(state.steps / 1000).toFixed(1)}K`;
+      document.getElementById("vRec").textContent = `${state.rec}h`;
+      document.getElementById("vSleep").textContent = state.sleep;
+      document.getElementById("vVo2").textContent = state.vo2;
+      document.getElementById("vWk").textContent = `${state.wk}m`;
+      document.getElementById("vHr").textContent = state.hr;
+      document.getElementById("vXp").textContent = `${state.xpPct}%`;
+
+      if (state.mode !== "AOD") {
+        if (state.bb < 20) state.mode = "RECOVERY_FOCUS";
+        else if (state.rec === 0 && state.bb >= 75) state.mode = "PEAK_COMBAT";
+        else if (state.steps >= state.stepGoal) state.mode = "AWAKENED";
+        else state.mode = "SYSTEM_DEFAULT";
+        document.querySelectorAll(".mode-btn").forEach(b => {
+          b.classList.toggle("active", b.dataset.mode === state.mode);
+        });
+      }
+      drawHUD();
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const initialMode = params.get("mode");
+    if (initialMode && (THEMES[initialMode] || initialMode === "AOD")) {
+      setMode(initialMode);
+    } else {
+      drawHUD();
+    }
+    setInterval(drawHUD, 1000);
+  </script>
+</body>
+</html>

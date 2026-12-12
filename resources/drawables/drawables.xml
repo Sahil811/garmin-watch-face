@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+    <!-- 65x65 Ultimate Warrior Launcher Icon for Garmin fr970 -->
+    <bitmap id="LauncherIcon" filename="../images/launcher_icon.png"/>
+</resources>
