@@ -48,21 +48,20 @@ class WarriorWatchFaceDelegate extends WatchUi.WatchFaceDelegate {
             return :STEPS;
         }
         // Upper Right Live HR -> Heart Rate
-        if (x >= 230 && x <= 368 && y >= 92 && y <= 122) {
+        if (x >= 230 && x <= 368 && y >= 92 && y <= 125) {
             return :HEART_RATE;
         }
-        // Open-HUD Cockpit Telemetry Rail (x = 69..385, y = 228..296)
-        if (y >= 228 && y <= 296) {
-            if (x >= 65 && x < 148) { return :RECOVERY; }
-            if (x >= 148 && x < 227) { return :SLEEP; }
-            if (x >= 227 && x < 306) { return :TRAINING_STATUS; }
-            if (x >= 306 && x <= 390) { return :INTENSITY_MINUTES; }
+        // 3-Slot State-Adaptive Focus Band (x = 70..384, y = 242..308)
+        if (y >= 242 && y <= 308) {
+            if (x >= 70 && x < 171) { return :INTENSITY_MINUTES; }
+            if (x >= 171 && x <= 283) { return :SLEEP; }
+            if (x > 283 && x <= 384) { return :TRAINING_STATUS; }
         }
-        // Lower Bridge: HP | Bio-Wave Scope | STEPS (y = 304..366)
-        if (y >= 304 && y <= 366) {
-            if (x >= 96 && x < 162) { return :BODY_BATTERY; }
-            if (x >= 162 && x <= 292) { return (WarriorConfig.GRAPH_MODE == :HR) ? :HEART_RATE : :STRESS; }
-            if (x > 292 && x <= 358) { return :STEPS; }
+        // Lower Bio-Bridge: HP | Bio-Wave Sparkline | Steps (y = 312..368)
+        if (y >= 312 && y <= 368) {
+            if (x >= 94 && x < 164) { return :BODY_BATTERY; }
+            if (x >= 164 && x <= 290) { return (WarriorConfig.GRAPH_MODE == :HR) ? :HEART_RATE : :STRESS; }
+            if (x > 290 && x <= 362) { return :STEPS; }
         }
         return null;
     }

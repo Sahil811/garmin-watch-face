@@ -57,7 +57,10 @@ class TelemetryManager {
     private var _hrId as Complications.Id? = null;
     private var _intMinId as Complications.Id? = null;
 
+    private const FAST_CACHE_MS = 2000;
+
     private var _lastHeavyRefreshEpoch as Lang.Number = -1;
+    private var _lastFastRefreshMs as Lang.Number = -10000;
     private var _cachedSnapshot as TelemetrySnapshot? = null;
     private var _lastVo2Val as Lang.Number? = null;
 
@@ -87,9 +90,10 @@ class TelemetryManager {
     }
 
     // Returns cached snapshot refreshed every 3 minutes for heavy queries,
-    // with 1 Hz live HR & system battery refreshed each call.
+    // with live HR, steps & system battery throttled cleanly to ~1 Hz even during 20 FPS comet sweeps.
     function getSnapshot(forceRefresh as Lang.Boolean) as TelemetrySnapshot {
         var nowEpoch = Time.now().value();
+        var nowMs = System.getTimer();
         var needsHeavy = forceRefresh
             || _cachedSnapshot == null
             || _lastHeavyRefreshEpoch < 0
@@ -98,8 +102,13 @@ class TelemetryManager {
         if (needsHeavy) {
             _cachedSnapshot = buildFullSnapshot(nowEpoch);
             _lastHeavyRefreshEpoch = nowEpoch;
+            _lastFastRefreshMs = nowMs;
         } else {
-            refreshFastMetrics(_cachedSnapshot as TelemetrySnapshot);
+            var dt = nowMs - _lastFastRefreshMs;
+            if (dt < 0 || dt >= FAST_CACHE_MS) {
+                refreshFastMetrics(_cachedSnapshot as TelemetrySnapshot);
+                _lastFastRefreshMs = nowMs;
+            }
         }
 
         return _cachedSnapshot as TelemetrySnapshot;

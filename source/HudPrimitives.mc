@@ -2,18 +2,36 @@ using Toybox.Graphics as Gfx;
 using Toybox.Lang;
 using Toybox.Math;
 
-// Pure vector geometry & 3-pass neon bloom primitives for 454x454 AMOLED.
-// Engineered for 360-deg concentric horology: 60-tick bezel dial, sweeping
-// kinetic seconds comet, 3 segmented bezel rails (HP/Quest/XP), double-beveled
-// Monarch crest, fading divider hairlines, and crisp vector micro-badges.
+// Pure vector geometry & RGB-blended neon primitives for 454x454 AMOLED (MK.VIII Ultimate).
+// Uses true RGB blending against 0x000000 OLED black (fadeColor) instead of Dc alpha bytes
+// so gradients, comet tails, and area fills render reliably across Connect IQ simulator & hardware.
 module HudPrimitives {
     // Design angle convention: 0 deg = 12 o'clock top, clockwise positive.
-    function polar(ox as Lang.Number, oy as Lang.Number, r as Lang.Number, angleDesign as Lang.Numeric) as Lang.Array<Lang.Number> {
-        var rad = ((angleDesign.toFloat() - 90.0) * Math.PI) / 180.0;
+    function polar(ox as Lang.Number, oy as Lang.Number, r as Lang.Numeric, angleDesign as Lang.Numeric) as Lang.Array<Lang.Number> {
+        var rad = ((angleDesign.toFloat() - 90.0f) * Math.PI) / 180.0f;
         return [
-            Math.round(ox + r * Math.cos(rad)).toNumber(),
-            Math.round(oy + r * Math.sin(rad)).toNumber()
+            Math.round(ox.toFloat() + r.toFloat() * Math.cos(rad)).toNumber(),
+            Math.round(oy.toFloat() + r.toFloat() * Math.sin(rad)).toNumber()
         ];
+    }
+
+    function polarF(ox as Lang.Number, oy as Lang.Number, r as Lang.Float, angleDesign as Lang.Float) as Lang.Array<Lang.Float> {
+        var rad = ((angleDesign - 90.0f) * Math.PI) / 180.0f;
+        return [
+            ox.toFloat() + r * Math.cos(rad),
+            oy.toFloat() + r * Math.sin(rad)
+        ];
+    }
+
+    // Blends an RGB color cleanly toward 0x000000 OLED black by factor (0.0..1.0).
+    function fadeColor(rgb as Lang.Number, factor as Lang.Float) as Lang.Number {
+        var f = factor;
+        if (f <= 0.0f) { return 0x000000; }
+        if (f >= 1.0f) { return rgb; }
+        var r = Math.round(((rgb >> 16) & 0xFF).toFloat() * f).toNumber();
+        var g = Math.round(((rgb >> 8) & 0xFF).toFloat() * f).toNumber();
+        var b = Math.round((rgb & 0xFF).toFloat() * f).toNumber();
+        return (r << 16) | (g << 8) | b;
     }
 
     function drawDesignArc(
@@ -21,137 +39,104 @@ module HudPrimitives {
         cx as Lang.Number,
         cy as Lang.Number,
         r as Lang.Number,
-        startDesign as Lang.Number,
-        endDesign as Lang.Number
+        startDesign as Lang.Numeric,
+        endDesign as Lang.Numeric
     ) as Void {
-        var a0 = startDesign;
-        var a1 = endDesign;
+        var a0 = startDesign.toFloat();
+        var a1 = endDesign.toFloat();
         if (a1 < a0) {
-            a0 = endDesign;
-            a1 = startDesign;
+            var tmp = a0;
+            a0 = a1;
+            a1 = tmp;
         }
-        if (a1 == a0) {
+        if ((a1 - a0) < 0.1f) {
             return;
         }
-        dc.drawArc(cx, cy, r, Gfx.ARC_CLOCKWISE, 90 - a0, 90 - a1);
+        dc.drawArc(cx, cy, r, Gfx.ARC_CLOCKWISE, 90.0f - a0, 90.0f - a1);
     }
 
-    function drawGlowArc(
-        dc as Gfx.Dc,
-        cx as Lang.Number,
-        cy as Lang.Number,
-        r as Lang.Number,
-        startDesign as Lang.Number,
-        endDesign as Lang.Number,
-        haloCol as Lang.Number,
-        primaryCol as Lang.Number,
-        coreCol as Lang.Number
-    ) as Void {
-        dc.setPenWidth(10);
-        dc.setColor(haloCol, Gfx.COLOR_TRANSPARENT);
-        drawDesignArc(dc, cx, cy, r, startDesign, endDesign);
+    // Cached 59 bezel tick geometry ([x1, y1, x2, y2, width, color]) to eliminate repeat trig calls
+    var _cachedBezelTicks as Lang.Array<Lang.Array<Lang.Number> >? = null;
+    var _cachedBezelCx as Lang.Number = -1;
+    var _cachedBezelCy as Lang.Number = -1;
 
-        dc.setPenWidth(5);
-        dc.setColor(primaryCol, Gfx.COLOR_TRANSPARENT);
-        drawDesignArc(dc, cx, cy, r, startDesign, endDesign);
-
-        dc.setPenWidth(2);
-        dc.setColor(coreCol, Gfx.COLOR_TRANSPARENT);
-        drawDesignArc(dc, cx, cy, r, startDesign, endDesign);
-    }
-
-    function drawGlowPoly(
-        dc as Gfx.Dc,
-        pts as Lang.Array<Lang.Array<Lang.Number> >,
-        closed as Lang.Boolean,
-        haloCol as Lang.Number,
-        primaryCol as Lang.Number,
-        coreCol as Lang.Number
-    ) as Void {
-        drawGlowPolyWidths(dc, pts, closed, haloCol, primaryCol, coreCol, 6, 3, 1);
-    }
-
-    function drawGlowPolyWidths(
-        dc as Gfx.Dc,
-        pts as Lang.Array<Lang.Array<Lang.Number> >,
-        closed as Lang.Boolean,
-        haloCol as Lang.Number,
-        primaryCol as Lang.Number,
-        coreCol as Lang.Number,
-        wHalo as Lang.Number,
-        wMid as Lang.Number,
-        wCore as Lang.Number
-    ) as Void {
-        var passes = [
-            [wHalo, haloCol],
-            [wMid, primaryCol],
-            [wCore, coreCol]
-        ] as Lang.Array<Lang.Array<Lang.Number> >;
-        var n = pts.size();
-        if (n < 2) { return; }
-
-        for (var p = 0; p < passes.size(); p++) {
-            dc.setPenWidth(passes[p][0]);
-            dc.setColor(passes[p][1], Gfx.COLOR_TRANSPARENT);
-            for (var i = 0; i < n - 1; i++) {
-                dc.drawLine(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]);
-            }
-            if (closed) {
-                dc.drawLine(pts[n - 1][0], pts[n - 1][1], pts[0][0], pts[0][1]);
-            }
-        }
-    }
-
-    // Precision 60-tick chronograph bezel dial (r = 211..224) with cardinal anchors.
+    // Precision 60-tick chronograph bezel dial (r = 213..223) + faint r=218 track + split chevron 12 o'clock index.
     function drawBezelDial(dc as Gfx.Dc, cx as Lang.Number, cy as Lang.Number, accentCol as Lang.Number) as Void {
         dc.setPenWidth(1);
-        dc.setColor(0x111A24, Gfx.COLOR_TRANSPARENT);
-        dc.drawCircle(cx, cy, 211);
+        dc.setColor(0x111922, Gfx.COLOR_TRANSPARENT);
+        dc.drawCircle(cx, cy, 218);
 
-        for (var i = 0; i < 60; i++) {
-            var deg = i * 6;
-            var cardinal = (i % 15 == 0);
-            var major = (i % 5 == 0);
-            var rIn = cardinal ? 213 : (major ? 216 : 219);
-            var p1 = polar(cx, cy, rIn, deg);
-            var p2 = polar(cx, cy, 224, deg);
-            dc.setPenWidth(cardinal ? 2 : (major ? 2 : 1));
-            dc.setColor(i == 0 ? accentCol : (cardinal ? 0x627D98 : (major ? 0x33485D : 0x1B2835)), Gfx.COLOR_TRANSPARENT);
-            dc.drawLine(p1[0], p1[1], p2[0], p2[1]);
+        if (_cachedBezelTicks == null || _cachedBezelCx != cx || _cachedBezelCy != cy) {
+            var ticks = [] as Lang.Array<Lang.Array<Lang.Number> >;
+            for (var i = 1; i < 60; i++) {
+                var deg = i * 6;
+                var cardinal = (i % 15 == 0);
+                var major = (i % 5 == 0);
+                var rIn = cardinal ? 213 : (major ? 216 : 219);
+                var p1 = polar(cx, cy, rIn, deg);
+                var p2 = polar(cx, cy, 223, deg);
+                ticks.add([
+                    p1[0], p1[1], p2[0], p2[1],
+                    cardinal ? 2 : 1,
+                    cardinal ? 0x526980 : (major ? 0x26384A : 0x121C26)
+                ]);
+            }
+            _cachedBezelTicks = ticks;
+            _cachedBezelCx = cx;
+            _cachedBezelCy = cy;
         }
+
+        var ticksArr = _cachedBezelTicks as Lang.Array<Lang.Array<Lang.Number> >;
+        for (var j = 0; j < ticksArr.size(); j++) {
+            var t = ticksArr[j];
+            dc.setPenWidth(t[4]);
+            dc.setColor(t[5], Gfx.COLOR_TRANSPARENT);
+            dc.drawLine(t[0], t[1], t[2], t[3]);
+        }
+
+        // Sharp split-chevron 12 o'clock index in theme accent
+        dc.setColor(accentCol, Gfx.COLOR_TRANSPARENT);
+        dc.fillPolygon([[cx - 6, 4], [cx - 1, 4], [cx - 1, 14]]);
+        dc.fillPolygon([[cx + 6, 4], [cx + 1, 4], [cx + 1, 14]]);
     }
 
-    // Live 1-Hz kinetic plasma comet orbiting the 60-tick bezel at r = 218.
-    function drawSecondsComet(
+    // Continuous sub-pixel sweeping plasma seconds comet orbiting at r = 218.5.
+    function drawSmoothSecondsComet(
         dc as Gfx.Dc,
         cx as Lang.Number,
         cy as Lang.Number,
-        sec as Lang.Number,
+        secDeg as Lang.Float,
         pal as AuraPalette
     ) as Void {
-        var secDeg = (sec % 60) * 6;
-        dc.setPenWidth(5);
-        dc.setColor(pal.halo, Gfx.COLOR_TRANSPARENT);
-        drawDesignArc(dc, cx, cy, 218, secDeg - 26, secDeg);
+        var rComet = 218.5f;
+        var tailSteps = 18;
+        var stepDeg = 1.9f;
 
-        dc.setPenWidth(3);
-        dc.setColor(pal.dimTint, Gfx.COLOR_TRANSPARENT);
-        drawDesignArc(dc, cx, cy, 218, secDeg - 14, secDeg);
+        // 18-segment smoothly tapered RGB-faded plasma tail (back-to-front into 0x000000)
+        for (var i = tailSteps - 1; i >= 0; i--) {
+            var d0 = secDeg - (i + 1).toFloat() * stepDeg;
+            var d1 = secDeg - i.toFloat() * stepDeg;
+            var p0 = polarF(cx, cy, rComet, d0);
+            var p1 = polarF(cx, cy, rComet, d1);
+            var frac = 1.0f - (i.toFloat() / tailSteps.toFloat());
+            var col = fadeColor(pal.primary, 0.85f * frac * frac);
+            var w = 1 + Math.round(2.0f * frac).toNumber();
+            dc.setPenWidth(w);
+            dc.setColor(col, Gfx.COLOR_TRANSPARENT);
+            dc.drawLine(p0[0], p0[1], p1[0], p1[1]);
+        }
 
-        dc.setPenWidth(2);
+        // 3-layer glowing comet head orb
+        var head = polarF(cx, cy, rComet, secDeg);
+        dc.setColor(fadeColor(pal.primary, 0.36f), Gfx.COLOR_TRANSPARENT);
+        dc.fillCircle(head[0], head[1], 5.8f);
         dc.setColor(pal.primary, Gfx.COLOR_TRANSPARENT);
-        drawDesignArc(dc, cx, cy, 218, secDeg - 6, secDeg);
-
-        var sp = polar(cx, cy, 218, secDeg);
-        dc.setColor(pal.halo, Gfx.COLOR_TRANSPARENT);
-        dc.fillCircle(sp[0], sp[1], 5);
-        dc.setColor(pal.primary, Gfx.COLOR_TRANSPARENT);
-        dc.fillCircle(sp[0], sp[1], 3);
+        dc.fillCircle(head[0], head[1], 3.2f);
         dc.setColor(0xFFFFFF, Gfx.COLOR_TRANSPARENT);
-        dc.fillCircle(sp[0], sp[1], 1);
+        dc.fillCircle(head[0], head[1], 1.5f);
     }
 
-    // Tapered segmented curved energy rail on r = 197 inside recessed dark titanium channel.
+    // Razor-crisp segmented curved energy rail on r = 197 (no blurry halo bleed).
     function drawCurvedEnergyRail(
         dc as Gfx.Dc,
         cx as Lang.Number,
@@ -165,59 +150,48 @@ module HudPrimitives {
         primCol as Lang.Number,
         coreCol as Lang.Number,
         cw as Lang.Boolean,
-        fullGlow as Lang.Boolean
+        fullGlow as Lang.Boolean,
+        midNotch as Lang.Boolean
     ) as Void {
-        var minD = startDeg < endDeg ? startDeg : endDeg;
-        var maxD = startDeg > endDeg ? startDeg : endDeg;
-
-        dc.setPenWidth(11);
-        dc.setColor(0x080F17, Gfx.COLOR_TRANSPARENT);
-        drawDesignArc(dc, cx, cy, r, minD - 1, maxD + 1);
-
-        dc.setPenWidth(1);
-        dc.setColor(0x182635, Gfx.COLOR_TRANSPARENT);
-        drawDesignArc(dc, cx, cy, r + 6, minD - 1, maxD + 1);
-        drawDesignArc(dc, cx, cy, r - 6, minD - 1, maxD + 1);
-
         var clamped = fillRatio;
         if (clamped < 0.0f) { clamped = 0.0f; }
         if (clamped > 1.0f) { clamped = 1.0f; }
         var activeCount = Math.round(clamped * cells.toFloat()).toNumber();
 
-        var span = (maxD - minD).toFloat();
-        var step = span / cells.toFloat();
-        var gap = 1.4f;
+        var span = (endDeg - startDeg).toFloat();
+        if (span < 0.0f) { span = -span; }
+        var gap = 1.6f;
+        var segSpan = (span - gap * (cells - 1).toFloat()) / cells.toFloat();
 
         for (var i = 0; i < cells; i++) {
-            var a0f = cw ? (startDeg.toFloat() + i.toFloat() * step) : (startDeg.toFloat() - i.toFloat() * step);
-            var a1f = cw ? (a0f + (step - gap)) : (a0f - (step - gap));
-            var a0 = Math.round(a0f).toNumber();
-            var a1 = Math.round(a1f).toNumber();
+            var a0 = cw
+                ? (startDeg.toFloat() + i.toFloat() * (segSpan + gap))
+                : (startDeg.toFloat() - i.toFloat() * (segSpan + gap));
+            var a1 = cw ? (a0 + segSpan) : (a0 - segSpan);
 
             if (i < activeCount) {
                 var isLead = (i == activeCount - 1);
-                dc.setPenWidth(9);
-                dc.setColor(haloCol, Gfx.COLOR_TRANSPARENT);
+                dc.setPenWidth(isLead ? 7 : 6);
+                dc.setColor((isLead || fullGlow) ? 0xFFFFFF : primCol, Gfx.COLOR_TRANSPARENT);
                 drawDesignArc(dc, cx, cy, r, a0, a1);
-
-                dc.setPenWidth((isLead || fullGlow) ? 6 : 5);
-                dc.setColor((isLead || fullGlow) ? coreCol : primCol, Gfx.COLOR_TRANSPARENT);
-                drawDesignArc(dc, cx, cy, r, a0, a1);
-
-                if (!isLead && !fullGlow) {
-                    dc.setPenWidth(1);
-                    dc.setColor(coreCol, Gfx.COLOR_TRANSPARENT);
-                    drawDesignArc(dc, cx, cy, r, a0, a1);
-                }
             } else {
-                dc.setPenWidth(4);
-                dc.setColor(0x15202C, Gfx.COLOR_TRANSPARENT);
+                dc.setPenWidth(5);
+                dc.setColor(AuraTheme.SLATE_TRACK, Gfx.COLOR_TRANSPARENT);
                 drawDesignArc(dc, cx, cy, r, a0, a1);
             }
         }
+
+        if (midNotch) {
+            var midDeg = (startDeg.toFloat() + endDeg.toFloat()) / 2.0f;
+            var n1 = polarF(cx, cy, (r - 4).toFloat(), midDeg);
+            var n2 = polarF(cx, cy, (r + 4).toFloat(), midDeg);
+            dc.setPenWidth(2);
+            dc.setColor(AuraTheme.BG, Gfx.COLOR_TRANSPARENT);
+            dc.drawLine(n1[0], n1[1], n2[0], n2[1]);
+        }
     }
 
-    // Centered double-beveled Diamond-Shield Monarch Rank Crest + symmetrical wing hairlines.
+    // Centered faceted hexagonal Monarch Rank Shield + ultra-thin symmetrical wing hairlines.
     function drawMonarchCrest(
         dc as Gfx.Dc,
         cx as Lang.Number,
@@ -225,105 +199,74 @@ module HudPrimitives {
         pal as AuraPalette
     ) as Void {
         dc.setPenWidth(1);
-        dc.setColor(pal.dimTint, Gfx.COLOR_TRANSPARENT);
-        dc.drawLine(cx - 24, cy, cx - 69, cy);
-        dc.drawLine(cx - 69, cy, cx - 81, cy + 7);
-        dc.drawLine(cx + 24, cy, cx + 69, cy);
-        dc.drawLine(cx + 69, cy, cx + 81, cy + 7);
+        dc.setColor(fadeColor(pal.primary, 0.45f), Gfx.COLOR_TRANSPARENT);
+        dc.drawLine(cx - 20, cy, cx - 35, cy);
+        dc.drawLine(cx - 35, cy, cx - 42, cy + 5);
+        dc.drawLine(cx + 20, cy, cx + 35, cy);
+        dc.drawLine(cx + 35, cy, cx + 42, cy + 5);
 
-        var outer = [
-            [cx, cy - 23], [cx + 22, cy - 11], [cx + 18, cy + 12],
-            [cx, cy + 23], [cx - 18, cy + 12], [cx - 22, cy - 11]
+        var shield = [
+            [cx, cy - 19], [cx + 17, cy - 10], [cx + 17, cy + 8],
+            [cx, cy + 17], [cx - 17, cy + 8], [cx - 17, cy - 10]
         ];
-        dc.setColor(0x060C13, Gfx.COLOR_TRANSPARENT);
-        dc.fillPolygon(outer);
+        dc.setColor(AuraTheme.POD_BG, Gfx.COLOR_TRANSPARENT);
+        dc.fillPolygon(shield);
 
-        drawGlowPolyWidths(dc, outer, true, pal.halo, pal.primary, pal.primary, 4, 2, 1);
+        drawPolyStroke(dc, shield, 4, fadeColor(pal.primary, 0.25f));
+        drawPolyStroke(dc, shield, 2, pal.primary);
+    }
 
-        var inner = [
-            [cx, cy - 19], [cx + 17, cy - 9], [cx + 14, cy + 9],
-            [cx, cy + 18], [cx - 14, cy + 9], [cx - 17, cy - 9]
-        ];
-        dc.setPenWidth(1);
-        dc.setColor(0x324558, Gfx.COLOR_TRANSPARENT);
-        for (var i = 0; i < inner.size(); i++) {
-            var nxt = (i + 1) % inner.size();
-            dc.drawLine(inner[i][0], inner[i][1], inner[nxt][0], inner[nxt][1]);
+    function drawPolyStroke(
+        dc as Gfx.Dc,
+        pts as Lang.Array<Lang.Array<Lang.Number> >,
+        width as Lang.Number,
+        col as Lang.Number
+    ) as Void {
+        var n = pts.size();
+        if (n < 2) { return; }
+        dc.setPenWidth(width);
+        dc.setColor(col, Gfx.COLOR_TRANSPARENT);
+        for (var i = 0; i < n; i++) {
+            var nxt = (i + 1) % n;
+            dc.drawLine(pts[i][0], pts[i][1], pts[nxt][0], pts[nxt][1]);
         }
     }
 
-    // Minimal vector watch battery icon built solely from fillRectangle (no drawRectangle).
+    // Minimal vector watch battery icon built from fillRectangle (no drawRectangle).
     function drawVectorBattery(
         dc as Gfx.Dc,
         x as Lang.Number,
         y as Lang.Number,
         pct as Lang.Number,
         isCharging as Lang.Boolean,
-        col as Lang.Number
+        outlineCol as Lang.Number,
+        fillCol as Lang.Number
     ) as Void {
-        dc.setColor(col, Gfx.COLOR_TRANSPARENT);
-        dc.fillRectangle(x, y, 14, 1);
-        dc.fillRectangle(x, y + 7, 14, 1);
-        dc.fillRectangle(x, y, 1, 8);
-        dc.fillRectangle(x + 13, y, 1, 8);
-        dc.fillRectangle(x + 14, y + 2, 2, 4);
+        dc.setColor(outlineCol, Gfx.COLOR_TRANSPARENT);
+        dc.fillRectangle(x, y, 19, 1);
+        dc.fillRectangle(x, y + 9, 19, 1);
+        dc.fillRectangle(x, y, 1, 10);
+        dc.fillRectangle(x + 18, y, 1, 10);
+        dc.fillRectangle(x + 20, y + 3, 2, 4);
 
-        var fillW = Math.round((pct.toFloat() / 100.0f) * 10.0f).toNumber();
+        var fillW = Math.round((pct.toFloat() / 100.0f) * 15.0f).toNumber();
         if (fillW < 1 && pct > 0) { fillW = 1; }
-        if (fillW > 10) { fillW = 10; }
-        if (isCharging) {
-            dc.setColor(AuraTheme.TREND_UP, Gfx.COLOR_TRANSPARENT);
-        }
+        if (fillW > 15) { fillW = 15; }
+        dc.setColor(isCharging ? AuraTheme.TREND_UP : fillCol, Gfx.COLOR_TRANSPARENT);
         if (fillW > 0) {
-            dc.fillRectangle(x + 2, y + 2, fillW, 4);
+            dc.fillRectangle(x + 2, y + 2, fillW, 6);
         }
     }
 
-    // Fading horizontal hairline divider for open-HUD cockpit telemetry rail.
-    function drawFadingDivider(dc as Gfx.Dc, y as Lang.Number) as Void {
+    // Vertical fading hairline separator for the open-air 4-column cockpit.
+    function drawVerticalFadeSep(dc as Gfx.Dc, x as Lang.Number, y0 as Lang.Number, h as Lang.Number) as Void {
+        var endFade = h / 4;
         dc.setPenWidth(1);
-        dc.setColor(0x0D1620, Gfx.COLOR_TRANSPARENT);
-        dc.drawLine(64, y, 114, y);
-        dc.drawLine(340, y, 390, y);
-        dc.setColor(0x203245, Gfx.COLOR_TRANSPARENT);
-        dc.drawLine(114, y, 340, y);
-    }
-
-    // Fine hairline corner brackets framing Bio-Wave oscilloscope (no closed box).
-    function drawScopeBrackets(
-        dc as Gfx.Dc,
-        x as Lang.Number,
-        y as Lang.Number,
-        w as Lang.Number,
-        h as Lang.Number,
-        len as Lang.Number,
-        col as Lang.Number
-    ) as Void {
-        var x1 = x + w;
-        var y1 = y + h;
-        dc.setPenWidth(1);
-        dc.setColor(col, Gfx.COLOR_TRANSPARENT);
-        dc.drawLine(x, y + len, x, y);
-        dc.drawLine(x, y, x + len, y);
-        dc.drawLine(x1 - len, y, x1, y);
-        dc.drawLine(x1, y, x1, y + len);
-        dc.drawLine(x, y1 - len, x, y1);
-        dc.drawLine(x, y1, x + len, y1);
-        dc.drawLine(x1 - len, y1, x1, y1);
-        dc.drawLine(x1, y1, x1, y1 - len);
-    }
-
-    // Crisp angled leader line linking outer side rails to HP / STEPS callouts.
-    function drawLeaderTrace(
-        dc as Gfx.Dc,
-        pts as Lang.Array<Lang.Array<Lang.Number> >,
-        col as Lang.Number
-    ) as Void {
-        dc.setPenWidth(1);
-        dc.setColor(col, Gfx.COLOR_TRANSPARENT);
-        for (var i = 0; i < pts.size() - 1; i++) {
-            dc.drawLine(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]);
-        }
+        dc.setColor(0x0E151E, Gfx.COLOR_TRANSPARENT);
+        dc.drawLine(x, y0, x, y0 + endFade);
+        dc.drawLine(x, y0 + h - endFade, x, y0 + h);
+        dc.setColor(AuraTheme.SLATE_BORDER, Gfx.COLOR_TRANSPARENT);
+        dc.drawLine(x, y0 + endFade, x, y0 + h - endFade);
     }
 
     // Clean vector VO2 trend badge: emerald up-triangle, crimson down-triangle, or steady bar.
@@ -342,7 +285,7 @@ module HudPrimitives {
             dc.fillPolygon([[cx, cy + 4], [cx + 4, cy - 4], [cx - 4, cy - 4]]);
         } else {
             dc.setColor(pal.primary, Gfx.COLOR_TRANSPARENT);
-            dc.fillRectangle(cx - 3, cy - 2, 6, 3);
+            dc.fillRectangle(cx - 3, cy - 1, 7, 2);
         }
     }
 

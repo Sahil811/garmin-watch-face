@@ -1,5 +1,6 @@
 <fonts>
     <font id="WarriorSolid" filename="warrior_solid.fnt" antialias="true" filter=" 0123456789:" />
+    <font id="WarriorMid" filename="warrior_mid.fnt" antialias="true" filter=" 0123456789:" />
     <font id="WarriorGlass" filename="warrior_glass.fnt" antialias="true" filter=" 0123456789:" />
     <font id="WarriorHollow" filename="warrior_hollow.fnt" antialias="true" filter=" 0123456789:" />
     <font id="WarriorCore" filename="warrior_core.fnt" antialias="true" filter=" 0123456789:" />
@@ -8,4 +9,5 @@
     <font id="WarriorMicro" filename="warrior_micro.fnt" antialias="true" />
     <font id="WarriorSub" filename="warrior_sub.fnt" antialias="true" />
     <font id="WarriorData" filename="warrior_data.fnt" antialias="true" />
+    <font id="WarriorFocus" filename="warrior_focus.fnt" antialias="true" />
 </fonts>

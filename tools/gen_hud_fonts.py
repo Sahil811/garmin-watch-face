@@ -1,15 +1,17 @@
-"""Generate MK.IV 'Sovereign Monarch' HUD bitmap fonts (.fnt + .png) for fr970.
+"""Generate MK.VIII 'Apex Monarch Ultimate' HUD bitmap fonts (.fnt + .png) for fr970.
 
 Produces Connect IQ compatible grayscale ('L') BMFont pairs in resources/fonts/:
-  - warrior_solid.fnt/.png   : 46x98 tall condensed chamfered digits (vertical titanium sheen + base fill for Minutes)
-  - warrior_glass.fnt/.png   : 46x98 vertical ice-core gradient mask (drawn in pal.core over WarriorSolid in pal.primary!)
-  - warrior_hollow.fnt/.png  : 1.8px crisp luminous neon rim (optional edge pop)
-  - warrior_core.fnt/.png    : 1.6px sleek outline contour (burn-in-safe AOD wireframe)
-  - warrior_halo.fnt/.png    : Soft neon bloom halo mask (Minutes outer glow)
-  - warrior_data.fnt/.png    : 27px Bahnschrift Bold Condensed (REC/SLP/VO2/WK, HP)
-  - warrior_sub.fnt/.png     : 22px Bahnschrift Bold Condensed (Rank, LV, HR, Steps, Sec)
-  - warrior_micro.fnt/.png   : 15px Bahnschrift SemiBold tracked uppercase (Date, XP, Battery)
-  - warrior_tiny.fnt/.png    : 12px Bahnschrift Bold tracked uppercase (Labels, BPM, SEC, Scope)
+  - warrior_solid.fnt/.png   : 50x112 tall condensed rounded-athletic digits (solid base mask)
+  - warrior_mid.fnt/.png     : 50x112 subtle vertical sheen mask
+  - warrior_glass.fnt/.png   : 50x112 top highlight mask
+  - warrior_hollow.fnt/.png  : 1.8px crisp rim
+  - warrior_core.fnt/.png    : 1.7px sleek outline contour (burn-in-safe AOD wireframe)
+  - warrior_halo.fnt/.png    : Soft bloom mask
+  - warrior_focus.fnt/.png   : 42px Bahnschrift Bold Condensed (Center Hero Focus metric)
+  - warrior_data.fnt/.png    : 30px Bahnschrift Bold Condensed (Flanks, HP, Steps)
+  - warrior_sub.fnt/.png     : 26px Bahnschrift Bold Condensed (Rank, Live HR)
+  - warrior_micro.fnt/.png   : 18px Bahnschrift SemiBold Condensed (Lv, Batt%, Date, XP, AOD)
+  - warrior_tiny.fnt/.png    : 15px Bahnschrift SemiBold Condensed (Labels, Status, Scope, bpm)
 """
 
 from pathlib import Path
@@ -19,113 +21,115 @@ ROOT = Path(__file__).resolve().parent.parent
 FONTS_DIR = ROOT / "resources" / "fonts"
 
 SS = 8
-BASE_W = 46
-BASE_H = 98
-GW = 46
-GH = 98
+GW = 50
+GH = 112
 COLON_W = 16
-ADV_DIGIT = 51
+ADV_DIGIT = 53
 ADV_COLON = 18
 
 
 def build_digit_mask(ch: str) -> Image.Image:
-    """Renders tall condensed 2.1:1 athletic-mecha numerals (46x98) with crisp 45-deg chamfers."""
+    """Renders tall condensed Big-Shoulders-Display-inspired numerals (50x112) with smooth curves."""
     w = COLON_W if ch == ":" else GW
     im = Image.new("L", (w * SS, GH * SS), 0)
     d = ImageDraw.Draw(im)
 
-    def sp(pts):
-        return [(x * SS, y * SS) for (x, y) in pts]
+    def sc(v):
+        return int(round(v * SS))
 
-    def fill_poly(pts):
-        d.polygon(sp(pts), fill=255)
+    def rrect(x0, y0, x1, y1, r, fill=255):
+        d.rounded_rectangle((sc(x0), sc(y0), sc(x1), sc(y1)), radius=sc(r), fill=fill)
 
-    def cut_poly(pts):
-        d.polygon(sp(pts), fill=0)
+    def fill_poly(pts, fill=255):
+        d.polygon([(sc(x), sc(y)) for (x, y) in pts], fill=fill)
 
-    # Uniform ~10px stem & bar thickness in 46x98 space
+    # Bold ~11.5px stems & smooth rounded athletic proportions in 50x112 space
     if ch == "0":
-        fill_poly([(10, 2), (36, 2), (44, 10), (44, 88), (36, 96), (10, 96), (2, 88), (2, 10)])
-        cut_poly([(14, 12.5), (32, 12.5), (33.5, 14), (33.5, 84), (32, 85.5), (14, 85.5), (12.5, 84), (12.5, 14)])
+        rrect(2, 2, 48, 110, 14, 255)
+        rrect(13.5, 13.5, 36.5, 98.5, 6, 0)
     elif ch == "1":
-        fill_poly([(11, 16), (25, 2), (35, 2), (35, 96), (24.5, 96), (24.5, 16), (16.5, 23.5), (11, 18)])
+        fill_poly([(10, 17), (26, 2), (38, 2), (38, 110), (26, 110), (26, 17), (16, 25), (10, 19)])
     elif ch == "2":
-        fill_poly([
-            (3, 10), (11, 2), (36, 2), (44, 10), (44, 41), (36, 49),
-            (13, 71), (13, 85.5), (44, 85.5), (44, 96), (2.5, 96), (2.5, 67),
-            (10.5, 59), (33.5, 37.5), (33.5, 14), (32, 12.5), (14, 12.5),
-            (12.5, 14), (12.5, 23), (3, 23),
-        ])
+        rrect(2, 2, 48, 56, 14, 255)
+        rrect(13.5, 13.5, 36.5, 45, 5, 0)
+        d.rectangle((0, sc(27), sc(14), sc(56)), fill=0)
+        d.rectangle((sc(13.5), sc(36), sc(38), sc(58)), fill=0)
+        fill_poly([(2, 82), (35, 42), (48, 42), (48, 52), (14, 98), (2, 98)])
+        d.rectangle((sc(2), sc(98), sc(48), sc(110)), fill=255)
+        rrect(2, 2, 48, 42, 14, 255)
+        rrect(13.5, 13.5, 36.5, 30, 5, 0)
+        d.rectangle((0, sc(26), sc(14), sc(42)), fill=0)
+        # Re-carve clean open 2
+        im = Image.new("L", (w * SS, GH * SS), 0)
+        d = ImageDraw.Draw(im)
+        rrect(2, 2, 48, 54, 14, 255)
+        rrect(13.5, 13.5, 36.5, 46, 5, 0)
+        d.rectangle((0, sc(26), sc(34), sc(56)), fill=0)
+        fill_poly([(2, 86), (36, 40), (48, 40), (48, 51), (15, 99), (2, 99)])
+        d.rectangle((sc(2), sc(98), sc(48), sc(110)), fill=255)
     elif ch == "3":
-        fill_poly([
-            (3, 10), (11, 2), (36, 2), (44, 10), (44, 40), (38, 46.5),
-            (44, 53), (44, 88), (36, 96), (11, 96), (3, 88), (3, 76),
-            (12.5, 76), (12.5, 84), (14, 85.5), (32, 85.5), (33.5, 84),
-            (33.5, 54), (31, 51.5), (17, 51.5), (17, 41.5), (31, 41.5),
-            (33.5, 39), (33.5, 14), (32, 12.5), (14, 12.5), (12.5, 14), (12.5, 21), (3, 21),
-        ])
+        rrect(2, 2, 48, 58, 13, 255)
+        rrect(13.5, 13.5, 36.5, 48, 5, 0)
+        rrect(2, 52, 48, 110, 13, 255)
+        rrect(13.5, 62, 36.5, 98.5, 5, 0)
+        d.rectangle((0, sc(25), sc(17), sc(87)), fill=0)
+        d.rectangle((sc(17), sc(48.5), sc(36), sc(60.5)), fill=255)
     elif ch == "4":
-        fill_poly([
-            (25, 2), (39, 2), (39, 55), (45, 55), (45, 65.5), (39, 65.5),
-            (39, 96), (28.5, 96), (28.5, 65.5), (2, 65.5), (2, 54),
-        ])
-        cut_poly([(28.5, 17), (13, 55), (28.5, 55)])
+        fill_poly([(27, 2), (42, 2), (42, 66), (48.5, 66), (48.5, 78), (42, 78), (42, 110), (30.5, 110), (30.5, 78), (1.5, 78), (1.5, 65)])
+        fill_poly([(30.5, 20), (14, 66), (30.5, 66)], fill=0)
     elif ch == "5":
-        fill_poly([
-            (3, 2), (43, 2), (43, 12.5), (13, 12.5), (13, 41), (36, 41),
-            (44, 49), (44, 88), (36, 96), (11, 96), (3, 88), (3, 76),
-            (12.5, 76), (12.5, 84), (14, 85.5), (32, 85.5), (33.5, 84),
-            (33.5, 53), (32, 51.5), (8, 51.5), (3, 46.5),
-        ])
+        d.rectangle((sc(3), sc(2), sc(46), sc(14)), fill=255)
+        d.rectangle((sc(3), sc(2), sc(14.5), sc(54)), fill=255)
+        rrect(3, 44, 48, 110, 13, 255)
+        rrect(14.5, 55.5, 36.5, 98.5, 5, 0)
+        d.rectangle((0, sc(58), sc(14.5), sc(86)), fill=0)
+        d.rectangle((sc(3), sc(44), sc(24), sc(55.5)), fill=255)
     elif ch == "6":
-        fill_poly([
-            (10, 2), (41, 2), (41, 12.5), (14, 12.5), (12.5, 14),
-            (12.5, 42.5), (36, 42.5), (44, 50.5), (44, 88), (36, 96),
-            (10, 96), (2, 88), (2, 10),
-        ])
-        cut_poly([(14, 53), (32, 53), (33.5, 54.5), (33.5, 84), (32, 85.5), (14, 85.5), (12.5, 84), (12.5, 54.5)])
+        rrect(2, 2, 48, 110, 14, 255)
+        rrect(13.5, 13.5, 36.5, 98.5, 5, 0)
+        d.rectangle((sc(34), sc(25), sc(50), sc(52)), fill=0)
+        rrect(2, 46, 48, 110, 13, 255)
+        rrect(13.5, 57.5, 36.5, 98.5, 5, 0)
+        d.rectangle((sc(2), sc(20), sc(13.5), sc(80)), fill=255)
     elif ch == "7":
-        fill_poly([(2.5, 2), (44, 2), (44, 14), (25, 96), (14, 96), (33, 12.5), (12.5, 12.5), (12.5, 22), (2.5, 22)])
+        fill_poly([(2, 2), (48, 2), (48, 15), (26, 110), (14, 110), (35.5, 14), (13.5, 14), (13.5, 23), (2, 23)])
     elif ch == "8":
-        fill_poly([
-            (10, 2), (36, 2), (43.5, 9.5), (43.5, 41), (38.5, 46),
-            (44, 51.5), (44, 88), (36, 96), (10, 96), (2, 88),
-            (2, 51.5), (7.5, 46), (2.5, 41), (2.5, 9.5),
-        ])
-        cut_poly([(14.5, 12.5), (31.5, 12.5), (33, 14), (33, 39.5), (31.5, 41), (14.5, 41), (13, 39.5), (13, 14)])
-        cut_poly([(14, 51.5), (32, 51.5), (33.5, 53), (33.5, 84), (32, 85.5), (14, 85.5), (12.5, 84), (12.5, 53)])
+        rrect(2.5, 2, 47.5, 58, 13, 255)
+        rrect(14, 13.5, 36, 48, 5, 0)
+        rrect(2, 51, 48, 110, 13, 255)
+        rrect(13.5, 62, 36.5, 98.5, 5, 0)
+        d.rectangle((sc(14), sc(48.5), sc(36), sc(60.5)), fill=255)
     elif ch == "9":
-        fill_poly([
-            (10, 2), (36, 2), (44, 10), (44, 88), (36, 96),
-            (5, 96), (5, 85.5), (32, 85.5), (33.5, 84), (33.5, 55.5),
-            (10, 55.5), (2, 47.5), (2, 10),
-        ])
-        cut_poly([(14, 12.5), (32, 12.5), (33.5, 14), (33.5, 43.5), (32, 45), (14, 45), (12.5, 43.5), (12.5, 14)])
+        rrect(2, 2, 48, 110, 14, 255)
+        rrect(13.5, 13.5, 36.5, 98.5, 5, 0)
+        d.rectangle((0, sc(60), sc(16), sc(87)), fill=0)
+        rrect(2, 2, 48, 66, 13, 255)
+        rrect(13.5, 13.5, 36.5, 54.5, 5, 0)
+        d.rectangle((sc(36.5), sc(32), sc(48), sc(92)), fill=255)
     elif ch == ":":
         cx = COLON_W / 2.0
-        for cy in (32.0, 66.0):
-            r = 4.8
+        for cy in (36.0, 76.0):
+            r = 5.0
             d.polygon(
-                [(cx * SS, (cy - r) * SS), ((cx + r) * SS, cy * SS), (cx * SS, (cy + r) * SS), ((cx - r) * SS, cy * SS)],
+                [(sc(cx), sc(cy - r)), (sc(cx + r), sc(cy)), (sc(cx), sc(cy + r)), (sc(cx - r), sc(cy))],
                 fill=255,
             )
 
     return im
 
 
-def apply_vertical_gradient(mask_1x: Image.Image, top_alpha: float, mid_alpha: float, bot_alpha: float) -> Image.Image:
-    """Applies a 3-stop smooth vertical alpha ramp onto a 1x grayscale glyph mask."""
+def apply_vertical_gradient(mask_1x: Image.Image, stops: list) -> Image.Image:
     w, h = mask_1x.size
     out = mask_1x.copy()
     px = out.load()
     for y in range(h):
         t = y / max(1, h - 1)
-        if t < 0.5:
-            u = t / 0.5
-            scale = top_alpha + (mid_alpha - top_alpha) * u
-        else:
-            u = (t - 0.5) / 0.5
-            scale = mid_alpha + (bot_alpha - mid_alpha) * u
+        scale = stops[-1][1]
+        for (t0, a0), (t1, a1) in zip(stops, stops[1:]):
+            if t <= t1:
+                u = (t - t0) / max(1e-6, t1 - t0)
+                scale = a0 + (a1 - a0) * u
+                break
         for x in range(w):
             v = px[x, y]
             if v > 0:
@@ -134,30 +138,26 @@ def apply_vertical_gradient(mask_1x: Image.Image, top_alpha: float, mid_alpha: f
 
 
 def make_variant_masks(solid_ss: Image.Image):
-    """Produces Solid (brushed metallic / solid base), Glass (ice-core vertical gradient overlay),
-    Hollow (1.8px rim), Core (1.6px AOD outline), and Halo (soft outer bloom).
-    """
-    # 1.8px sharp rim
     eroded_rim = solid_ss.filter(ImageFilter.MinFilter(size=29))
     hollow_ss = ImageChops.subtract(solid_ss, eroded_rim)
 
-    # 1.6px burn-in-safe AOD wireframe outline
     eroded_aod = solid_ss.filter(ImageFilter.MinFilter(size=25))
     core_ss = ImageChops.subtract(solid_ss, eroded_aod)
 
     w1, h1 = solid_ss.width // SS, solid_ss.height // SS
     solid_raw = solid_ss.resize((w1, h1), Image.LANCZOS)
-    solid_sheen = apply_vertical_gradient(solid_raw, 1.00, 0.88, 0.72)
-    # Ice-core top-to-bottom overlay: drawn in pal.core over solid pal.primary for true vertical color gradient!
-    glass_grad = apply_vertical_gradient(solid_raw, 0.96, 0.42, 0.00)
+    mid_grad = apply_vertical_gradient(solid_raw, [(0.0, 1.00), (0.55, 0.85), (1.0, 0.00)])
+    glass_grad = apply_vertical_gradient(solid_raw, [(0.0, 0.96), (0.40, 0.35), (0.75, 0.00), (1.0, 0.00)])
+
     hollow_1x = hollow_ss.resize((w1, h1), Image.LANCZOS)
     core_1x = core_ss.resize((w1, h1), Image.LANCZOS)
 
-    halo_base = solid_ss.filter(ImageFilter.MaxFilter(size=23)).resize((w1, h1), Image.LANCZOS)
-    halo_1x = halo_base.filter(ImageFilter.GaussianBlur(radius=3.2)).point(lambda p: min(255, int(p * 1.15)))
+    halo_base = solid_ss.filter(ImageFilter.MaxFilter(size=25)).resize((w1, h1), Image.LANCZOS)
+    halo_1x = halo_base.filter(ImageFilter.GaussianBlur(radius=3.5)).point(lambda p: min(255, int(p * 1.15)))
 
     return {
-        "solid": solid_sheen,
+        "solid": solid_raw,
+        "mid": mid_grad,
         "glass": glass_grad,
         "hollow": hollow_1x,
         "core": core_1x,
@@ -271,29 +271,33 @@ def write_ttf_font_pair(
 
 def main():
     chars = list("0123456789:")
-    buckets = {"solid": [], "glass": [], "hollow": [], "core": [], "halo": []}
+    buckets = {"solid": [], "mid": [], "glass": [], "hollow": [], "core": [], "halo": []}
     for ch in chars:
         variants = make_variant_masks(build_digit_mask(ch))
         for k, im in variants.items():
             buckets[k].append((ch, im))
 
     write_font_pair("warrior_solid", buckets["solid"], padding_x=1)
+    write_font_pair("warrior_mid", buckets["mid"], padding_x=1)
     write_font_pair("warrior_glass", buckets["glass"], padding_x=1)
     write_font_pair("warrior_hollow", buckets["hollow"], padding_x=1)
     write_font_pair("warrior_core", buckets["core"], padding_x=1)
     write_font_pair("warrior_halo", buckets["halo"], padding_x=5)
 
-    micro_chars = " 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ.:,|/%+-[]^=vx\u00B7"
-    data_chars = " 0123456789+-.,%:|/hm^=vABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    full_chars = " 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz.:,|/%+-[]^=\u00B7"
+    num_chars = " 0123456789+-.,%:|/hmKM^=vABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
-    write_ttf_font_pair("warrior_tiny", r"C:\Windows\Fonts\bahnschrift.ttf", 12, micro_chars, variation_axes=[650, 90], extra_tracking=1)
-    write_ttf_font_pair("warrior_micro", r"C:\Windows\Fonts\bahnschrift.ttf", 15, micro_chars, variation_axes=[650, 90], extra_tracking=1)
-    write_ttf_font_pair("warrior_sub", r"C:\Windows\Fonts\bahnschrift.ttf", 22, data_chars, variation_axes=[700, 88])
-    write_ttf_font_pair("warrior_data", r"C:\Windows\Fonts\bahnschrift.ttf", 27, data_chars, variation_axes=[700, 86])
+    # Bahnschrift width=75 (Condensed) with mixed-case support matching clean Barlow Condensed HUD
+    write_ttf_font_pair("warrior_tiny", r"C:\Windows\Fonts\bahnschrift.ttf", 15, full_chars, variation_axes=[620, 75])
+    write_ttf_font_pair("warrior_micro", r"C:\Windows\Fonts\bahnschrift.ttf", 18, full_chars, variation_axes=[650, 75])
+    write_ttf_font_pair("warrior_sub", r"C:\Windows\Fonts\bahnschrift.ttf", 26, num_chars, variation_axes=[700, 75])
+    write_ttf_font_pair("warrior_data", r"C:\Windows\Fonts\bahnschrift.ttf", 30, num_chars, variation_axes=[700, 75])
+    write_ttf_font_pair("warrior_focus", r"C:\Windows\Fonts\bahnschrift.ttf", 42, num_chars, variation_axes=[700, 75])
 
     fonts_xml = (
         '<fonts>\n'
         '    <font id="WarriorSolid" filename="warrior_solid.fnt" antialias="true" filter=" 0123456789:" />\n'
+        '    <font id="WarriorMid" filename="warrior_mid.fnt" antialias="true" filter=" 0123456789:" />\n'
         '    <font id="WarriorGlass" filename="warrior_glass.fnt" antialias="true" filter=" 0123456789:" />\n'
         '    <font id="WarriorHollow" filename="warrior_hollow.fnt" antialias="true" filter=" 0123456789:" />\n'
         '    <font id="WarriorCore" filename="warrior_core.fnt" antialias="true" filter=" 0123456789:" />\n'
@@ -302,6 +306,7 @@ def main():
         '    <font id="WarriorMicro" filename="warrior_micro.fnt" antialias="true" />\n'
         '    <font id="WarriorSub" filename="warrior_sub.fnt" antialias="true" />\n'
         '    <font id="WarriorData" filename="warrior_data.fnt" antialias="true" />\n'
+        '    <font id="WarriorFocus" filename="warrior_focus.fnt" antialias="true" />\n'
         '</fonts>\n'
     )
     (FONTS_DIR / "fonts.xml").write_text(fonts_xml, encoding="utf-8")

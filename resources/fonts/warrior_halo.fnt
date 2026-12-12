@@ -1,16 +1,16 @@
-info face="warrior_halo" size=98 bold=0 italic=0 smooth=1 spacing=2,2
-common lineHeight=106 base=98 scaleW=608 scaleH=106 pages=1
+info face="warrior_halo" size=112 bold=0 italic=0 smooth=1 spacing=2,2
+common lineHeight=120 base=112 scaleW=648 scaleH=120 pages=1
 page id=0 file="warrior_halo.png"
 chars count=12
-char id=48 x=0 y=0 width=56 height=106 xoffset=-5 yoffset=-4 xadvance=51 page=0
-char id=49 x=58 y=0 width=56 height=106 xoffset=-5 yoffset=-4 xadvance=51 page=0
-char id=50 x=116 y=0 width=56 height=106 xoffset=-5 yoffset=-4 xadvance=51 page=0
-char id=51 x=174 y=0 width=56 height=106 xoffset=-5 yoffset=-4 xadvance=51 page=0
-char id=52 x=232 y=0 width=56 height=106 xoffset=-5 yoffset=-4 xadvance=51 page=0
-char id=53 x=290 y=0 width=56 height=106 xoffset=-5 yoffset=-4 xadvance=51 page=0
-char id=54 x=348 y=0 width=56 height=106 xoffset=-5 yoffset=-4 xadvance=51 page=0
-char id=55 x=406 y=0 width=56 height=106 xoffset=-5 yoffset=-4 xadvance=51 page=0
-char id=56 x=464 y=0 width=56 height=106 xoffset=-5 yoffset=-4 xadvance=51 page=0
-char id=57 x=522 y=0 width=56 height=106 xoffset=-5 yoffset=-4 xadvance=51 page=0
-char id=58 x=580 y=0 width=26 height=106 xoffset=-5 yoffset=-4 xadvance=18 page=0
-char id=32 x=0 y=0 width=0 height=106 xoffset=0 yoffset=0 xadvance=18 page=0
+char id=48 x=0 y=0 width=60 height=120 xoffset=-5 yoffset=-4 xadvance=53 page=0
+char id=49 x=62 y=0 width=60 height=120 xoffset=-5 yoffset=-4 xadvance=53 page=0
+char id=50 x=124 y=0 width=60 height=120 xoffset=-5 yoffset=-4 xadvance=53 page=0
+char id=51 x=186 y=0 width=60 height=120 xoffset=-5 yoffset=-4 xadvance=53 page=0
+char id=52 x=248 y=0 width=60 height=120 xoffset=-5 yoffset=-4 xadvance=53 page=0
+char id=53 x=310 y=0 width=60 height=120 xoffset=-5 yoffset=-4 xadvance=53 page=0
+char id=54 x=372 y=0 width=60 height=120 xoffset=-5 yoffset=-4 xadvance=53 page=0
+char id=55 x=434 y=0 width=60 height=120 xoffset=-5 yoffset=-4 xadvance=53 page=0
+char id=56 x=496 y=0 width=60 height=120 xoffset=-5 yoffset=-4 xadvance=53 page=0
+char id=57 x=558 y=0 width=60 height=120 xoffset=-5 yoffset=-4 xadvance=53 page=0
+char id=58 x=620 y=0 width=26 height=120 xoffset=-5 yoffset=-4 xadvance=18 page=0
+char id=32 x=0 y=0 width=0 height=120 xoffset=0 yoffset=0 xadvance=18 page=0

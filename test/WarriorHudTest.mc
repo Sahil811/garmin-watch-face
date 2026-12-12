@@ -30,9 +30,10 @@ function delegateHitTestsExpectedComplicationZones(logger as Test.Logger) as Lan
     Test.assert(WarriorWatchFaceDelegate.zoneAtPoint(227, 46) == :TRAINING_STATUS);
     Test.assert(WarriorWatchFaceDelegate.zoneAtPoint(35, 227) == :BODY_BATTERY);
     Test.assert(WarriorWatchFaceDelegate.zoneAtPoint(420, 227) == :STEPS);
-    Test.assert(WarriorWatchFaceDelegate.zoneAtPoint(110, 280) == :RECOVERY);
-    Test.assert(WarriorWatchFaceDelegate.zoneAtPoint(185, 280) == :SLEEP);
-    Test.assert(WarriorWatchFaceDelegate.zoneAtPoint(340, 280) == :INTENSITY_MINUTES);
+    Test.assert(WarriorWatchFaceDelegate.zoneAtPoint(110, 280) == :INTENSITY_MINUTES);
+    Test.assert(WarriorWatchFaceDelegate.zoneAtPoint(227, 280) == :SLEEP);
+    Test.assert(WarriorWatchFaceDelegate.zoneAtPoint(340, 280) == :TRAINING_STATUS);
+    Test.assert(WarriorWatchFaceDelegate.zoneAtPoint(227, 340) == :STRESS);
     Test.assert(WarriorWatchFaceDelegate.zoneAtPoint(227, 175) == null);
     return true;
 }
@@ -59,21 +60,48 @@ function telemetryAndViewInstantiateAndRenderOnFr970(logger as Test.Logger) as L
             var dc = buf.getDc();
             view.onLayout(dc);
             view.onShow();
+            // Simulate multiple wake frames (20 FPS comet ticks + static cache hit)
+            view.onUpdate(dc);
+            view.onCometTick();
             view.onUpdate(dc);
             view.onEnterSleep();
             Test.assert(view.isLowPower());
             view.onUpdate(dc);
             view.onExitSleep();
             Test.assert(!view.isLowPower());
+            view.onUpdate(dc);
+            view.onHide();
         }
     } else {
+        view.onShow();
         view.onEnterSleep();
         Test.assert(view.isLowPower());
         view.onExitSleep();
         Test.assert(!view.isLowPower());
+        view.onHide();
     }
 
     var stats = System.getSystemStats();
+    Test.assert(stats.usedMemory < 110000);
     logger.debug("fr970 memory used=" + stats.usedMemory + " free=" + stats.freeMemory);
+    return true;
+}
+
+(:test)
+function smoothCometAndAllAuraPalettesRenderCleanly(logger as Test.Logger) as Lang.Boolean {
+    if (Gfx has :createBufferedBitmap) {
+        var bufRef = Gfx.createBufferedBitmap({ :width => 454, :height => 454 });
+        var buf = bufRef.get() as Gfx.BufferedBitmap?;
+        if (buf != null) {
+            var dc = buf.getDc();
+            var modes = [:SYSTEM_DEFAULT, :AWAKENED, :PEAK_COMBAT, :RECOVERY_FOCUS];
+            var angles = [0.0f, 45.35f, 180.75f, 359.4f];
+            for (var i = 0; i < modes.size(); i++) {
+                var pal = AuraTheme.paletteFor(modes[i]);
+                HudPrimitives.drawBezelDial(dc, 227, 227, pal.primary);
+                HudPrimitives.drawSmoothSecondsComet(dc, 227, 227, angles[i], pal);
+            }
+        }
+    }
     return true;
 }

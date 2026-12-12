@@ -1,7 +1,7 @@
 using Toybox.Lang;
 
 // Central configuration for the Ultimate Warrior fr970 watch face.
-// Tune targets, graph source, XP seed, and display options here.
+// Tune targets, graph source, XP seed, smooth comet frame rate, and display options here.
 module WarriorConfig {
     // Manual XP restore seed (set to your last known totalXP before reinstall/reset)
     const BASE_XP_SEED = 0;
@@ -23,12 +23,22 @@ module WarriorConfig {
     // null | :SYSTEM_DEFAULT | :AWAKENED | :PEAK_COMBAT | :RECOVERY_FOCUS
     const FORCE_THEME = null;
 
-    // Show live seconds during high-power wake mode (1 Hz redraws seconds & live HR only)
+    // Show continuous sweeping seconds comet during high-power wake mode
     const SHOW_SECONDS_IN_WAKE = true;
 
-    // Heavy telemetry & XP refresh interval in seconds (battery guard on 1 Hz AMOLED wake)
+    // Optional digital seconds readout next to minutes (false = clean symmetric clock + comet indicator)
+    const SHOW_DIGITAL_SECONDS = false;
+
+    // Continuous smooth comet timer interval in ms during high-power wake (65ms = ~15.4 FPS, smooth + battery-friendly)
+    // Set to 0 to disable high-FPS timer and fall back to 1 Hz updates.
+    const SMOOTH_COMET_MS = 65;
+
+    // Automatically throttle continuous comet to 1 Hz when watch battery <= this % (unless charging)
+    const LOW_BATTERY_POWER_SAVE_PCT = 15;
+
+    // Heavy telemetry & XP refresh interval in seconds (battery guard on AMOLED wake)
     const CACHE_INTERVAL_SECS = 180;
 
-    // Use custom geometric hero bitmap fonts (Phase 4b) when true, native fonts when false
+    // Use custom geometric hero bitmap fonts when true, native fonts when false
     const USE_CUSTOM_HERO_FONT = true;
 }

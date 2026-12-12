@@ -39,8 +39,8 @@ def main() -> int:
     fonts_root = ET.parse(ROOT / "resources/fonts/fonts.xml").getroot()
     font_ids = {f.attrib["id"]: f.attrib["filename"] for f in fonts_root.findall("font")}
     expected_ids = {
-        "WarriorSolid", "WarriorGlass", "WarriorHollow", "WarriorCore",
-        "WarriorHalo", "WarriorTiny", "WarriorMicro", "WarriorSub", "WarriorData"
+        "WarriorSolid", "WarriorMid", "WarriorGlass", "WarriorHollow", "WarriorCore",
+        "WarriorHalo", "WarriorTiny", "WarriorMicro", "WarriorSub", "WarriorData", "WarriorFocus"
     }
     assert set(font_ids.keys()) == expected_ids, f"Font ID mismatch: {set(font_ids.keys())}"
 
@@ -61,12 +61,12 @@ def main() -> int:
                 char_count += 1
         print(f"Font OK: {fid} ({fname} -> {png_name}, {im.size}, {char_count} glyphs)")
 
-    # 4. Verify MK.IV circular geometry bounds (center 227,227, outer rails r=197, inner HUD r<=190)
+    # 4. Verify MK.VIII circular geometry bounds (center 227,227, outer rails r=197, inner HUD r<=190)
     cx, cy = 227, 227
     core_pts = [
-        (69, 228), (385, 228), (385, 295), (69, 295),
-        (106, 307), (348, 307), (106, 361), (348, 361),
-        (163, 307), (291, 361),
+        (78, 244), (376, 244), (376, 306), (78, 306),
+        (102, 316), (352, 316), (102, 362), (352, 362),
+        (166, 316), (288, 360),
     ]
     max_r = max(math.hypot(px - cx, py - cy) for px, py in core_pts)
     assert max_r <= 198.0, f"Inner HUD point exceeded safe r=198: {max_r:.1f}"

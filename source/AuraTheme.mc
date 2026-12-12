@@ -3,7 +3,7 @@ using Toybox.Lang;
 // Single-hue state-driven palette following the 80 / 15 / 5 OLED discipline:
 //   80% pure OLED black (0x000000) & deep structural titanium slate
 //   15% crisp white / ice-silver readouts
-//    5% focused neon aura with 3-pass bloom (halo -> primary -> core)
+//    5% focused neon aura with luminous bloom
 class AuraPalette {
     public var mode as Lang.Symbol;
     public var halo as Lang.Number;
@@ -27,20 +27,25 @@ class AuraPalette {
 }
 
 module AuraTheme {
-    // Constant structural & neutral readouts (module-level for strict Monkey C compatibility)
+    // Constant structural & neutral readouts (MK.VIII fused AMOLED palette)
     const BG = 0x000000;
     const SLATE = 0x131D27;
-    const SLATE_TRACK = 0x0B131C;
-    const SLATE_BORDER = 0x1D2D3E;
-    const POD_BG = 0x081018;
-    const GRID = 0x1B2B3C;
-    const LABEL_MUTED = 0x8BA4BC;
-    const TEXT_PRIMARY = 0xF6FAFF;
+    const SLATE_TRACK = 0x121A24;
+    const SLATE_BORDER = 0x212E3C;
+    const POD_BG = 0x060B11;
+    const GRID = 0x1E2B38;
+    const LABEL_MUTED = 0x90A7BD;
+    const STEEL = 0xA3B8CC;
+    const TEXT_PRIMARY = 0xF4F8FC;
     const TEXT_SECONDARY = 0xCFE0F0;
-    const TREND_UP = 0x00F5A0;
-    const ALERT_CRIMSON = 0xFF2A55;
+    const TI_SHADOW = 0xEDF3FA;
+    const TI_MID = 0xF7FAFD;
+    const TI_TOP = 0xFFFFFF;
+    const TREND_UP = 0x2EE6A6;
+    const ALERT_CRIMSON = 0xFF3358;
     const ALERT_HALO = 0x470717;
     const ALERT_CORE = 0xFFE8EE;
+    const ALERT_DIM = 0x8C122B;
 
     // Case-insensitive substring helper for Garmin Training Status strings.
     function containsStatus(statusStr as Lang.String?, keywordUpper as Lang.String) as Lang.Boolean {
@@ -91,14 +96,14 @@ module AuraTheme {
 
     function paletteFor(mode as Lang.Symbol) as AuraPalette {
         if (mode == :RECOVERY_FOCUS) {
-            return new AuraPalette(:RECOVERY_FOCUS, 0x471408, 0xFF643B, 0xFFECE6, 0x8F3119);
+            return new AuraPalette(:RECOVERY_FOCUS, 0x3D1208, 0xFF6B4A, 0xFFE3DC, 0xCC4426);
         }
         if (mode == :PEAK_COMBAT) {
-            return new AuraPalette(:PEAK_COMBAT, 0x473400, 0xFFD21F, 0xFFFBE6, 0x8C6F00);
+            return new AuraPalette(:PEAK_COMBAT, 0x3D2A00, 0xFFC933, 0xFFF2C2, 0xCC9500);
         }
         if (mode == :AWAKENED) {
-            return new AuraPalette(:AWAKENED, 0x320A54, 0xBF6BFF, 0xF7EAFF, 0x6E2BA6);
+            return new AuraPalette(:AWAKENED, 0x2B0C47, 0xC084FC, 0xEEDBFF, 0x8F52CF);
         }
-        return new AuraPalette(:SYSTEM_DEFAULT, 0x003B4D, 0x00E5FF, 0xECFEFF, 0x00738A);
+        return new AuraPalette(:SYSTEM_DEFAULT, 0x003442, 0x00E5FF, 0xCCF8FF, 0x00A6C4);
     }
 }
