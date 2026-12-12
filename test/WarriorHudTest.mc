@@ -1,7 +1,9 @@
+using Toybox.Graphics as Gfx;
 using Toybox.Lang;
+using Toybox.System;
 using Toybox.Test;
 
-// Unit tests for WarriorHudView formatting and WarriorWatchFaceDelegate zone hit-testing.
+// Unit tests for WarriorHudView formatting, rendering, and delegate zone hit-testing.
 
 (:test)
 function formatHourHandles12And24HourModes(logger as Test.Logger) as Lang.Boolean {
@@ -36,7 +38,7 @@ function delegateHitTestsExpectedComplicationZones(logger as Test.Logger) as Lan
 }
 
 (:test)
-function telemetryAndViewInstantiateSafelyOnFr970(logger as Test.Logger) as Lang.Boolean {
+function telemetryAndViewInstantiateAndRenderOnFr970(logger as Test.Logger) as Lang.Boolean {
     var mgr = new TelemetryManager();
     var snap = mgr.getSnapshot(true);
     Test.assert(snap != null);
@@ -49,9 +51,29 @@ function telemetryAndViewInstantiateSafelyOnFr970(logger as Test.Logger) as Lang
 
     var view = new WarriorHudView();
     Test.assert(!view.isLowPower());
-    view.onEnterSleep();
-    Test.assert(view.isLowPower());
-    view.onExitSleep();
-    Test.assert(!view.isLowPower());
+
+    if (Gfx has :createBufferedBitmap) {
+        var bufRef = Gfx.createBufferedBitmap({ :width => 454, :height => 454 });
+        var buf = bufRef.get() as Gfx.BufferedBitmap?;
+        if (buf != null) {
+            var dc = buf.getDc();
+            view.onLayout(dc);
+            view.onShow();
+            view.onUpdate(dc);
+            view.onEnterSleep();
+            Test.assert(view.isLowPower());
+            view.onUpdate(dc);
+            view.onExitSleep();
+            Test.assert(!view.isLowPower());
+        }
+    } else {
+        view.onEnterSleep();
+        Test.assert(view.isLowPower());
+        view.onExitSleep();
+        Test.assert(!view.isLowPower());
+    }
+
+    var stats = System.getSystemStats();
+    logger.debug("fr970 memory used=" + stats.usedMemory + " free=" + stats.freeMemory);
     return true;
 }

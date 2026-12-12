@@ -3,281 +3,212 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ULTIMATE WARRIOR // Garmin fr970 System HUD Prototype</title>
+  <title>ULTIMATE WARRIOR // MK.IV SOVEREIGN MONARCH (fr970)</title>
   <style>
     :root {
-      --bg: #06090d;
-      --panel: #0d131b;
-      --border: #1b2836;
-      --text: #e6f0f8;
-      --muted: #6c8094;
+      --bg-deep: #040609;
+      --panel-bg: rgba(10, 14, 20, 0.94);
+      --panel-border: #192432;
+      --panel-border-hi: #2a3e54;
+      --text-main: #eef5fc;
+      --text-muted: #768da5;
       --accent: #00e5ff;
+      --accent-glow: rgba(0, 229, 255, 0.24);
+      --ok: #00f5a0;
+      --warn: #ffd21f;
+      --crit: #ff3b5c;
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; user-select: none; }
     body {
-      margin: 0;
-      min-height: 100vh;
-      background: radial-gradient(circle at 30% 20%, #0e1722 0%, #05080c 70%);
-      color: var(--text);
-      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 36px;
-      padding: 28px;
+      margin: 0; min-height: 100vh;
+      background: radial-gradient(circle at 26% 22%, #0d1622 0%, #05080d 55%, #020305 100%);
+      color: var(--text-main);
+      font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", system-ui, -apple-system, sans-serif;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+      gap: 40px; padding: 28px 24px; overflow-x: hidden;
     }
-    .stage {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
+    .stage { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+    .watch-assembly {
+      position: relative; display: flex; align-items: center; justify-content: center;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), margin 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
+    .watch-assembly.wrist-size { transform: scale(0.31); margin: -168px; }
     .watch-bezel {
-      position: relative;
-      padding: 26px;
-      border-radius: 50%;
-      background:
-        radial-gradient(circle at 35% 30%, #2a333d 0%, #141920 55%, #090c10 100%);
-      box-shadow:
-        0 28px 70px rgba(0, 0, 0, 0.85),
-        inset 0 2px 4px rgba(255, 255, 255, 0.14),
-        inset 0 -4px 10px rgba(0, 0, 0, 0.9);
-      border: 2px solid #26313d;
-      transition: transform 0.25s ease;
+      position: relative; padding: 26px; border-radius: 50%;
+      background: conic-gradient(from 35deg, #1e252e 0deg, #2f3946 48deg, #151b23 115deg, #28323e 180deg, #10151c 245deg, #323c49 308deg, #1e252e 360deg);
+      box-shadow: 0 34px 90px rgba(0,0,0,0.92), 0 0 0 1px rgba(255,255,255,0.08), inset 0 2px 3px rgba(255,255,255,0.22), inset 0 -5px 14px rgba(0,0,0,0.94);
+      z-index: 2;
     }
-    .watch-bezel.wrist-size {
-      transform: scale(0.31);
-      margin: -155px;
+    .bezel-flange {
+      padding: 6px; border-radius: 50%;
+      background: linear-gradient(145deg, #0b0f14 0%, #1d2530 50%, #070a0e 100%);
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.95), 0 1px 1px rgba(255,255,255,0.08);
     }
     .screen-ring {
-      width: 454px;
-      height: 454px;
-      border-radius: 50%;
-      background: #000000;
-      overflow: hidden;
-      box-shadow: inset 0 0 0 2px #0f161f;
+      position: relative; width: 454px; height: 454px; border-radius: 50%;
+      background: #000000; overflow: hidden;
+      box-shadow: inset 0 0 0 1.5px #0d131a, 0 0 18px rgba(0,0,0,0.95);
     }
-    canvas {
-      display: block;
-      width: 454px;
-      height: 454px;
+    canvas#hud { display: block; width: 454px; height: 454px; }
+    .sapphire-glare {
+      position: absolute; inset: 0; border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity 0.25s ease;
+      background: linear-gradient(132deg, rgba(255,255,255,0.14) 0%, rgba(190,230,255,0.06) 24%, rgba(255,255,255,0) 48%, rgba(0,229,255,0.02) 78%, rgba(255,255,255,0.07) 100%);
     }
+    .sapphire-glare.visible { opacity: 1; }
+    .hw-btn {
+      position: absolute; width: 14px; height: 42px; border: 1px solid #303b48; border-radius: 4px;
+      background: linear-gradient(90deg, #1b222b 0%, #343f4d 50%, #141920 100%);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.85); cursor: pointer; z-index: 1; padding: 0;
+    }
+    .hw-btn:hover { border-color: var(--accent); box-shadow: 0 0 14px var(--accent-glow); }
+    .btn-light { left: 20px; top: 106px; transform: rotate(-30deg); }
+    .btn-up { left: -10px; top: 50%; margin-top: -21px; }
+    .btn-down { left: 20px; bottom: 106px; transform: rotate(30deg); }
+    .btn-start { right: 20px; top: 106px; height: 46px; transform: rotate(30deg); background: linear-gradient(90deg, #1b222b 0%, #3a4656 42%, var(--accent) 48%, var(--accent) 56%, #141920 62%); }
+    .btn-back { right: 20px; bottom: 106px; transform: rotate(-30deg); }
     .meta-strip {
-      display: flex;
-      gap: 14px;
-      font-size: 12px;
-      color: var(--muted);
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px;
+      padding: 8px 16px; background: rgba(10,15,22,0.85); border: 1px solid var(--panel-border);
+      border-radius: 999px; font-size: 11px; color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase;
     }
-    .meta-strip strong { color: var(--text); }
-
+    .meta-strip strong { color: var(--text-main); font-variant-numeric: tabular-nums; }
+    .opr-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); margin-right: 4px; }
+    .opr-dot.warn { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
+    .opr-dot.crit { background: var(--crit); box-shadow: 0 0 8px var(--crit); }
     .controls {
-      width: 390px;
-      background: rgba(13, 19, 27, 0.92);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+      width: 420px; max-width: 100%; background: var(--panel-bg); border: 1px solid var(--panel-border);
+      border-radius: 16px; padding: 20px 22px; box-shadow: 0 28px 70px rgba(0,0,0,0.72);
     }
-    .controls h1 {
-      margin: 0 0 4px 0;
-      font-size: 15px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--accent);
+    .panel-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--panel-border); padding-bottom: 12px; margin-bottom: 12px; }
+    .panel-header h1 { margin: 0; font-size: 14px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+    .panel-badge { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; padding: 3px 8px; border-radius: 999px; background: rgba(0,229,255,0.12); border: 1px solid rgba(0,229,255,0.35); color: #dffbff; }
+    .panel-desc { margin: 0 0 12px 0; font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+    .section-label { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); margin: 14px 0 7px; display: flex; align-items: center; gap: 8px; }
+    .section-label::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--panel-border), transparent); }
+    .btn-row { display: flex; gap: 7px; margin-bottom: 7px; }
+    .btn-row button { flex: 1; }
+    .btn-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    .btn-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .ctrl-btn {
+      background: #0f1722; color: #c5d7e8; border: 1px solid #1e2d3e; border-radius: 8px; padding: 8px 9px;
+      font-family: inherit; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; cursor: pointer; transition: all 0.15s ease;
     }
-    .controls p {
-      margin: 0 0 16px 0;
-      font-size: 12px;
-      color: var(--muted);
-    }
-    .section-label {
-      font-size: 11px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin: 14px 0 8px;
-    }
-    .btn-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
-    button {
-      background: #131d27;
-      color: var(--text);
-      border: 1px solid #243446;
-      border-radius: 8px;
-      padding: 9px 10px;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    button:hover { border-color: #4b6b88; }
-    button.active {
-      background: rgba(0, 229, 255, 0.14);
-      border-color: var(--accent);
-      color: #ffffff;
-      box-shadow: 0 0 14px rgba(0, 229, 255, 0.25);
-    }
-    .full-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 8px;
-    }
-    .full-row button { flex: 1; }
-    .slider-row {
-      display: grid;
-      grid-template-columns: 112px 1fr 46px;
-      align-items: center;
-      gap: 10px;
-      margin: 8px 0;
-      font-size: 12px;
-    }
-    .slider-row span:first-child { color: #9ab0c4; }
-    .slider-row span:last-child {
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-      font-weight: 600;
-    }
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--accent);
-    }
+    .ctrl-btn:hover { border-color: #466585; color: #ffffff; }
+    .ctrl-btn.active { background: rgba(0,229,255,0.13); border-color: var(--accent); color: #ffffff; box-shadow: 0 0 12px var(--accent-glow); }
+    .slider-row { display: grid; grid-template-columns: 112px 1fr 48px; align-items: center; gap: 10px; margin: 6px 0; font-size: 12px; }
+    .slider-row span:first-child { color: #9ab2c8; }
+    .slider-row span:last-child { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--text-main); }
+    input[type="range"] { width: 100%; height: 4px; accent-color: var(--accent); cursor: pointer; }
   </style>
 </head>
 <body>
   <div class="stage">
-    <div id="bezel" class="watch-bezel">
-      <div class="screen-ring">
+    <div id="watchAssembly" class="watch-assembly">
+      <button class="hw-btn btn-light" title="LIGHT: Toggle AOD" onclick="toggleAOD()"></button>
+      <button class="hw-btn btn-up" title="UP: Prev State" onclick="cycleMode(-1)"></button>
+      <button class="hw-btn btn-down" title="DOWN: Next State" onclick="cycleMode(1)"></button>
+      <button class="hw-btn btn-start" title="START: Stress / HR" onclick="toggleGraphMode()"></button>
+      <button class="hw-btn btn-back" title="BACK: Wrist Scale" onclick="toggleScale()"></button>
+      <div class="watch-bezel"><div class="bezel-flange"><div class="screen-ring">
         <canvas id="hud" width="454" height="454"></canvas>
-      </div>
+        <div id="sapphireGlare" class="sapphire-glare"></div>
+      </div></div></div>
     </div>
     <div class="meta-strip">
       <span>Target: <strong>fr970 454×454 AMOLED</strong></span>
-      <span>Active Lit Pixels: <strong id="litPct">--%</strong></span>
+      <span><span id="oprDot" class="opr-dot"></span>OPR: <strong id="litPct">--%</strong></span>
       <span id="aodShiftTag"></span>
     </div>
   </div>
 
   <div class="controls">
-    <h1>Ultimate Warrior HUD</h1>
-    <p>Phase 3.5 visual prototype — exact 454×454 coordinates &amp; 3-pass neon bloom ported 1:1 to Monkey C.</p>
+    <div class="panel-header">
+      <h1>WARRIOR MK.IV // SOVEREIGN</h1>
+      <span class="panel-badge">1:1 FR970 SPEC</span>
+    </div>
+    <p class="panel-desc">360° concentric AMOLED horology synced 1:1 with WarriorHudView.mc: tall gradient numerals, open hairline cockpit rail, curved HP/Quest/XP cells &amp; plasma seconds comet.</p>
 
-    <div class="section-label">Display Mode &amp; Scale</div>
-    <div class="full-row">
-      <button id="btnScalePixel" class="active" onclick="setScale(false)">454px Inspect (1:1 px)</button>
-      <button id="btnScaleWrist" onclick="setScale(true)">1.4&quot; Physical Wrist</button>
+    <div class="section-label">Display Scale &amp; Options</div>
+    <div class="btn-row">
+      <button id="btnScalePixel" class="ctrl-btn active" onclick="setScale(false)">454px Inspect (1:1)</button>
+      <button id="btnScaleWrist" class="ctrl-btn" onclick="setScale(true)">1.4&quot; Physical Wrist</button>
+    </div>
+    <div class="btn-grid-3">
+      <button id="btnGraphMode" class="ctrl-btn" onclick="toggleGraphMode()">Graph: STRESS</button>
+      <button id="btnSecSweep" class="ctrl-btn" onclick="toggleSecSweep()">Sec: 1Hz</button>
+      <button id="btnGlare" class="ctrl-btn" onclick="toggleGlare()">Glare: Off</button>
+    </div>
+
+    <div class="section-label">Scenario Presets</div>
+    <div class="btn-grid-2">
+      <button id="btnPresetActive" class="ctrl-btn active" onclick="applyPreset('active')">Active Athlete</button>
+      <button id="btnPresetPeak" class="ctrl-btn" onclick="applyPreset('peak')">Peak Race Day</button>
+      <button id="btnPresetRecovery" class="ctrl-btn" onclick="applyPreset('recovery')">Recovery Alert</button>
+      <button id="btnPresetFresh" class="ctrl-btn" onclick="applyPreset('fresh')">Fresh Boot (0/0)</button>
     </div>
 
     <div class="section-label">System State Preview</div>
-    <div class="btn-grid">
-      <button class="mode-btn active" data-mode="SYSTEM_DEFAULT" onclick="setMode('SYSTEM_DEFAULT')">SYSTEM_DEFAULT</button>
-      <button class="mode-btn" data-mode="AWAKENED" onclick="setMode('AWAKENED')">AWAKENED</button>
-      <button class="mode-btn" data-mode="PEAK_COMBAT" onclick="setMode('PEAK_COMBAT')">PEAK_COMBAT</button>
-      <button class="mode-btn" data-mode="RECOVERY_FOCUS" onclick="setMode('RECOVERY_FOCUS')">RECOVERY_FOCUS</button>
-      <button class="mode-btn" data-mode="AOD" onclick="setMode('AOD')">AOD (Burn-In Safe)</button>
-      <button id="btnGraphMode" onclick="toggleGraphMode()">Graph: STRESS 2H</button>
+    <div class="btn-grid-2">
+      <button class="ctrl-btn mode-btn active" data-mode="SYSTEM_DEFAULT" onclick="setMode('SYSTEM_DEFAULT')">SYSTEM_DEFAULT</button>
+      <button class="ctrl-btn mode-btn" data-mode="AWAKENED" onclick="setMode('AWAKENED')">AWAKENED</button>
+      <button class="ctrl-btn mode-btn" data-mode="PEAK_COMBAT" onclick="setMode('PEAK_COMBAT')">PEAK_COMBAT</button>
+      <button class="ctrl-btn mode-btn" data-mode="RECOVERY_FOCUS" onclick="setMode('RECOVERY_FOCUS')">RECOVERY_FOCUS</button>
+      <button class="ctrl-btn mode-btn" data-mode="AOD" onclick="setMode('AOD')" style="grid-column: span 2;">AOD (Burn-In Safe)</button>
     </div>
 
     <div class="section-label">Simulated Physiology</div>
-    <div class="slider-row"><span>Body Battery</span><input id="slBB" type="range" min="5" max="100" value="84" oninput="onSlider()"><span id="vBB">84</span></div>
+    <div class="slider-row"><span>Body Battery</span><input id="slBB" type="range" min="0" max="100" value="84" oninput="onSlider()"><span id="vBB">84</span></div>
     <div class="slider-row"><span>Daily Steps</span><input id="slSteps" type="range" min="0" max="20000" step="250" value="12400" oninput="onSlider()"><span id="vSteps">12.4K</span></div>
     <div class="slider-row"><span>Recovery (hrs)</span><input id="slRec" type="range" min="0" max="36" value="0" oninput="onSlider()"><span id="vRec">0h</span></div>
-    <div class="slider-row"><span>Sleep Score</span><input id="slSleep" type="range" min="30" max="100" value="86" oninput="onSlider()"><span id="vSleep">86</span></div>
+    <div class="slider-row"><span>Sleep Score</span><input id="slSleep" type="range" min="0" max="100" value="86" oninput="onSlider()"><span id="vSleep">86</span></div>
     <div class="slider-row"><span>VO2 Max</span><input id="slVo2" type="range" min="35" max="68" value="54" oninput="onSlider()"><span id="vVo2">54</span></div>
     <div class="slider-row"><span>Weekly Mins</span><input id="slWk" type="range" min="0" max="350" step="5" value="165" oninput="onSlider()"><span id="vWk">165m</span></div>
     <div class="slider-row"><span>Live HR</span><input id="slHr" type="range" min="42" max="185" value="64" oninput="onSlider()"><span id="vHr">64</span></div>
+    <div class="slider-row"><span>Watch Battery</span><input id="slBatt" type="range" min="0" max="100" value="82" oninput="onSlider()"><span id="vBatt">82%</span></div>
     <div class="slider-row"><span>XP Progress</span><input id="slXp" type="range" min="0" max="100" value="72" oninput="onSlider()"><span id="vXp">72%</span></div>
   </div>
 
   <script>
     const canvas = document.getElementById("hud");
-    const ctx = canvas.getContext("2d");
-    const CX = 227, CY = 227;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    const LOGICAL_SIZE = 454, CX = 227, CY = 227;
+    const DPR = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = LOGICAL_SIZE * DPR; canvas.height = LOGICAL_SIZE * DPR;
+    ctx.scale(DPR, DPR);
+    const FONT_UI = "'Bahnschrift', 'DIN Alternate', 'Segoe UI', system-ui, sans-serif";
 
     const THEMES = {
-      SYSTEM_DEFAULT: { halo: "#002B3D", primary: "#00E5FF", core: "#E6FCFF", dim: "#006680", banner: "SYSTEM ONLINE", tag: "[BUFF: PEAK REC]" },
-      AWAKENED:       { halo: "#2A0845", primary: "#B35CFF", core: "#F6E6FF", dim: "#5A238C", banner: "QUEST CLEARED", tag: "[AWAKENED]" },
-      PEAK_COMBAT:    { halo: "#3D2E00", primary: "#FFD60A", core: "#FFFBE6", dim: "#806800", banner: "COMBAT READY", tag: "[COMBAT READY]" },
-      RECOVERY_FOCUS: { halo: "#3D120A", primary: "#FF5A36", core: "#FFEAE3", dim: "#802D1B", banner: "RECOVERY FOCUS", tag: "[RECOVERY FOCUS]" },
+      SYSTEM_DEFAULT: { halo: "#003B4D", primary: "#00E5FF", core: "#ECFEFF", iceFill: "#A3F3FF", dim: "#006980", banner: "SYSTEM ONLINE" },
+      AWAKENED:       { halo: "#340A59", primary: "#BF6BFF", core: "#F8ECFF", iceFill: "#E2BAFF", dim: "#6C2BA3", banner: "QUEST CLEARED" },
+      PEAK_COMBAT:    { halo: "#4A3600", primary: "#FFD21F", core: "#FFFCE8", iceFill: "#FFEA85", dim: "#8F7000", banner: "COMBAT READY" },
+      RECOVERY_FOCUS: { halo: "#4A1308", primary: "#FF5A36", core: "#FFEDE8", iceFill: "#FFB6A3", dim: "#8F2D18", banner: "RECOVERY FOCUS" }
     };
 
-    const SLATE = "#131D27";
-    const GRID = "#1B2836";
-    const MUTED = "#5C6F82";
-    const WHITE = "#F4F8FB";
-    const ICE = "#C8D6E5";
-    const CRIMSON = "#FF2A55";
+    const MODE_ORDER = ["SYSTEM_DEFAULT", "AWAKENED", "PEAK_COMBAT", "RECOVERY_FOCUS", "AOD"];
+    const WHITE = "#F6FAFF", ICE = "#CFE0F0", STEEL = "#8BA4BC", CRIMSON = "#FF2A55", EMERALD = "#00F5A0";
 
-    let state = {
-      mode: "SYSTEM_DEFAULT",
-      graphMode: "STRESS",
-      bb: 84,
-      steps: 12400,
-      stepGoal: 15000,
-      rec: 0,
-      sleep: 86,
-      vo2: 54,
-      wk: 165,
-      hr: 64,
-      xpPct: 72,
-      level: 14,
-      totalXP: 14250,
-      battPct: 82,
-      aodMinuteTick: 0,
+    const state = {
+      mode: "SYSTEM_DEFAULT", lastActiveMode: "SYSTEM_DEFAULT", graphMode: "STRESS",
+      smoothSweep: false, wristScale: false, glareOn: false, emptyGraph: false,
+      bb: 84, steps: 12400, stepGoal: 15000, rec: 0, sleep: 86, vo2: 54, vo2Trend: "^",
+      wk: 165, hr: 64, battPct: 82, xpPct: 72, level: 14, totalXP: 14250
     };
 
     const STRESS_DATA = [22,25,28,31,40,55,62,48,35,30,26,24,19,21,29,44,52,68,74,58,42,33,28,24,20,18,22,26,31,34,29,25,21,19,23,20];
     const HR_DATA     = [58,60,59,62,75,92,110,98,74,66,61,59,57,58,64,82,95,122,135,112,84,70,65,61,59,58,62,67,72,70,66,63,60,61,64,63];
 
-    // Exact chamfered glyph polygons matching tools/gen_hud_fonts.py (58x88 digit space)
-    const DIGIT_POLYS = {
-      "0": [
-        { type: "evenodd", paths: [
-          [[14,2],[44,2],[56,14],[56,74],[44,86],[14,86],[2,74],[2,14]],
-          [[19,14],[39,14],[44,19],[44,69],[39,74],[19,74],[14,69],[14,19]]
-        ]},
-        { type: "fill", path: [[23,52],[35,36],[35,44],[23,60]] }
-      ],
-      "1": [
-        { type: "fill", path: [[13,19],[30,2],[43,2],[43,75],[50,75],[50,86],[11,86],[11,75],[30,75],[30,19],[20,29],[13,22]] }
-      ],
-      "2": [
-        { type: "fill", path: [[4,14],[16,2],[44,2],[56,14],[56,36],[45,47],[16,65],[16,74],[56,74],[56,86],[2,86],[2,60],[14,49],[43,32],[43,15],[40,14],[17,14],[15,16],[15,25],[4,25]] }
-      ],
-      "3": [
-        { type: "fill", path: [[4,12],[14,2],[44,2],[56,14],[56,34],[47,43],[56,52],[56,74],[44,86],[14,86],[4,76],[4,65],[16,65],[16,74],[43,74],[43,52],[38,49],[20,49],[20,38],[38,38],[43,34],[43,14],[16,14],[16,23],[4,23]] }
-      ],
-      "4": [
-        { type: "evenodd", paths: [
-          [[29,2],[50,2],[50,46],[56,46],[56,58],[50,58],[50,86],[37,86],[37,58],[2,58],[2,46]],
-          [[37,15],[17,46],[37,46]]
-        ]}
-      ],
-      "5": [
-        { type: "fill", path: [[4,2],[55,2],[55,14],[16,14],[16,35],[45,35],[56,46],[56,74],[44,86],[14,86],[3,75],[3,64],[16,64],[16,74],[43,74],[43,47],[11,47],[4,40]] }
-      ],
-      "6": [
-        { type: "fill", path: [[14,2],[52,2],[52,14],[14,14],[14,38],[46,38],[56,48],[56,74],[44,86],[14,86],[2,74],[2,14]] },
-        { type: "cut",  path: [[18,52],[40,52],[44,56],[44,70],[40,74],[18,74],[14,70],[14,56]] }
-      ],
-      "7": [
-        { type: "fill", path: [[3,2],[56,2],[56,16],[30,86],[16,86],[42,15],[14,15],[14,25],[3,25]] }
-      ],
-      "8": [
-        { type: "fill", path: [[14,2],[44,2],[54,12],[54,39],[49,44],[56,51],[56,74],[44,86],[14,86],[2,74],[2,51],[9,44],[4,39],[4,12]] },
-        { type: "cut",  path: [[19.5,13.5],[38.5,13.5],[42.5,17.5],[42.5,33.5],[38.5,37.5],[19.5,37.5],[15.5,33.5],[15.5,17.5]] },
-        { type: "cut",  path: [[17.5,50.5],[40.5,50.5],[44.5,54.5],[44.5,70.5],[40.5,74.5],[17.5,74.5],[13.5,70.5],[13.5,54.5]] }
-      ],
-      "9": [
-        { type: "fill", path: [[14,2],[44,2],[56,14],[56,74],[44,86],[6,86],[6,74],[44,74],[44,50],[12,50],[2,40],[2,14]] },
-        { type: "cut",  path: [[18,14],[40,14],[44,18],[44,32],[40,36],[18,36],[14,32],[14,18]] }
-      ]
+    // Exact 46x98 tall condensed chamfered glyphs matching tools/gen_hud_fonts.py
+    const DIGIT_PATHS = {
+      "0": [{ type: "evenodd", paths: [[[10,2],[36,2],[44,10],[44,88],[36,96],[10,96],[2,88],[2,10]], [[14,12.5],[32,12.5],[33.5,14],[33.5,84],[32,85.5],[14,85.5],[12.5,84],[12.5,14]]] }],
+      "1": [{ type: "fill", path: [[11,16],[25,2],[35,2],[35,96],[24.5,96],[24.5,16],[16.5,23.5],[11,18]] }],
+      "2": [{ type: "fill", path: [[3,10],[11,2],[36,2],[44,10],[44,41],[36,49],[13,71],[13,85.5],[44,85.5],[44,96],[2.5,96],[2.5,67],[10.5,59],[33.5,37.5],[33.5,14],[32,12.5],[14,12.5],[12.5,14],[12.5,23],[3,23]] }],
+      "3": [{ type: "fill", path: [[3,10],[11,2],[36,2],[44,10],[44,40],[38,46.5],[44,53],[44,88],[36,96],[11,96],[3,88],[3,76],[12.5,76],[12.5,84],[14,85.5],[32,85.5],[33.5,84],[33.5,54],[31,51.5],[17,51.5],[17,41.5],[31,41.5],[33.5,39],[33.5,14],[32,12.5],[14,12.5],[12.5,14],[12.5,21],[3,21]] }],
+      "4": [{ type: "evenodd", paths: [[[25,2],[39,2],[39,55],[45,55],[45,65.5],[39,65.5],[39,96],[28.5,96],[28.5,65.5],[2,65.5],[2,54]], [[28.5,17],[13,55],[28.5,55]]] }],
+      "5": [{ type: "fill", path: [[3,2],[43,2],[43,12.5],[13,12.5],[13,41],[36,41],[44,49],[44,88],[36,96],[11,96],[3,88],[3,76],[12.5,76],[12.5,84],[14,85.5],[32,85.5],[33.5,84],[33.5,53],[32,51.5],[8,51.5],[3,46.5]] }],
+      "6": [{ type: "evenodd", paths: [[[10,2],[41,2],[41,12.5],[14,12.5],[12.5,14],[12.5,42.5],[36,42.5],[44,50.5],[44,88],[36,96],[10,96],[2,88],[2,10]], [[14,53],[32,53],[33.5,54.5],[33.5,84],[32,85.5],[14,85.5],[12.5,84],[12.5,54.5]]] }],
+      "7": [{ type: "fill", path: [[2.5,2],[44,2],[44,14],[25,96],[14,96],[33,12.5],[12.5,12.5],[12.5,22],[2.5,22]] }],
+      "8": [{ type: "evenodd", paths: [[[10,2],[36,2],[43.5,9.5],[43.5,41],[38.5,46],[44,51.5],[44,88],[36,96],[10,96],[2,88],[2,51.5],[7.5,46],[2.5,41],[2.5,9.5]], [[14.5,12.5],[31.5,12.5],[33,14],[33,39.5],[31.5,41],[14.5,41],[13,39.5],[13,14]], [[14,51.5],[32,51.5],[33.5,53],[33.5,84],[32,85.5],[14,85.5],[12.5,84],[12.5,53]]] }],
+      "9": [{ type: "evenodd", paths: [[[10,2],[36,2],[44,10],[44,88],[36,96],[5,96],[5,85.5],[32,85.5],[33.5,84],[33.5,55.5],[10,55.5],[2,47.5],[2,10]], [[14,12.5],[32,12.5],[33.5,14],[33.5,43.5],[32,45],[14,45],[12.5,43.5],[12.5,14]]] }]
     };
 
     function polar(ox, oy, r, degDesign) {
@@ -285,479 +216,414 @@
       return [ox + r * Math.cos(rad), oy + r * Math.sin(rad)];
     }
 
-    function drawDesignArc(r, startDeg, endDeg, color, width, cw = true) {
+    function drawDesignArc(r, startDeg, endDeg, color, width, cw = true, cap = "butt") {
       const a0 = ((startDeg - 90) * Math.PI) / 180;
       const a1 = ((endDeg - 90) * Math.PI) / 180;
-      ctx.beginPath();
-      ctx.arc(CX, CY, r, a0, a1, !cw);
-      ctx.strokeStyle = color;
-      ctx.lineWidth = width;
-      ctx.lineCap = "butt";
-      ctx.stroke();
+      ctx.beginPath(); ctx.arc(CX, CY, r, a0, a1, !cw);
+      ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = cap; ctx.stroke();
     }
 
-    function drawGlowArcSegment(r, startDeg, endDeg, cw, theme) {
-      drawDesignArc(r, startDeg, endDeg, theme.halo, 8, cw);
-      drawDesignArc(r, startDeg, endDeg, theme.primary, 4, cw);
-      drawDesignArc(r, startDeg, endDeg, theme.core, 1.5, cw);
-    }
-
-    function drawGlowPoly(pts, closed, theme) {
-      const trace = () => {
-        ctx.beginPath();
-        ctx.moveTo(pts[0][0], pts[0][1]);
-        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
-        if (closed) ctx.closePath();
-      };
-      ctx.lineJoin = "miter";
-      ctx.lineCap = "square";
-      trace(); ctx.strokeStyle = theme.halo; ctx.lineWidth = 6.5; ctx.stroke();
-      trace(); ctx.strokeStyle = theme.primary; ctx.lineWidth = 3.2; ctx.stroke();
-      trace(); ctx.strokeStyle = theme.core; ctx.lineWidth = 1.2; ctx.stroke();
-    }
-
-    function drawDigitSolid(ch, ox, oy, color) {
-      const ops = DIGIT_POLYS[ch];
-      if (!ops) return;
-      ctx.save();
-      ctx.translate(ox, oy);
-      for (const op of ops) {
-        if (op.type === "evenodd") {
-          ctx.beginPath();
-          for (const p of op.paths) {
-            ctx.moveTo(p[0][0], p[0][1]);
-            for (let i = 1; i < p.length; i++) ctx.lineTo(p[i][0], p[i][1]);
-            ctx.closePath();
-          }
-          ctx.fillStyle = color;
-          ctx.fill("evenodd");
-        } else if (op.type === "fill") {
-          ctx.beginPath();
-          ctx.moveTo(op.path[0][0], op.path[0][1]);
-          for (let i = 1; i < op.path.length; i++) ctx.lineTo(op.path[i][0], op.path[i][1]);
-          ctx.closePath();
-          ctx.fillStyle = color;
-          ctx.fill();
-        } else if (op.type === "cut") {
-          ctx.beginPath();
-          ctx.moveTo(op.path[0][0], op.path[0][1]);
-          for (let i = 1; i < op.path.length; i++) ctx.lineTo(op.path[i][0], op.path[i][1]);
-          ctx.closePath();
-          ctx.fillStyle = "#000000";
-          ctx.fill();
-        }
+    function drawRadialLabel(text, angleDeg, radius, color, size = 10.5, dir = 1) {
+      ctx.save(); ctx.font = `700 ${size}px ${FONT_UI}`; ctx.fillStyle = color;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      const totalRad = ctx.measureText(text).width / radius;
+      const centerRad = ((angleDeg - 90) * Math.PI) / 180;
+      let cursor = centerRad - dir * (totalRad / 2);
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i], cw = ctx.measureText(ch).width, step = cw / radius, a = cursor + dir * (step / 2);
+        ctx.save(); ctx.translate(CX + radius * Math.cos(a), CY + radius * Math.sin(a));
+        ctx.rotate(a + (dir > 0 ? Math.PI / 2 : -Math.PI / 2)); ctx.fillText(ch, 0, 0); ctx.restore();
+        cursor += dir * step;
       }
       ctx.restore();
     }
 
-    function drawDigitHollowGlow(ch, ox, oy, theme, aodOnly = false) {
-      const ops = DIGIT_POLYS[ch];
-      if (!ops) return;
+    function computeRank() {
+      let s = state.vo2 >= 58 ? 60 : state.vo2 >= 54 ? 50 : state.vo2 >= 50 ? 42 : state.vo2 >= 46 ? 32 : 22;
+      s += Math.min(25, state.level * 2);
+      s += state.wk >= 150 ? 15 : state.wk >= 100 ? 10 : state.wk >= 50 ? 5 : 0;
+      if (state.mode === "PEAK_COMBAT" && s >= 75) return "S+";
+      if (s >= 82) return "S"; if (s >= 68) return "A"; if (s >= 54) return "B"; if (s >= 40) return "C"; return "E";
+    }
+
+    function drawDigitTitanium(ch, ox, oy) {
+      const ops = DIGIT_PATHS[ch]; if (!ops) return;
+      ctx.save(); ctx.translate(ox, oy);
+      const grad = ctx.createLinearGradient(0, 0, 0, 98);
+      grad.addColorStop(0, "#FFFFFF"); grad.addColorStop(0.5, "#DCE8F5"); grad.addColorStop(1, "#AEBFD2");
+      for (const op of ops) {
+        ctx.beginPath();
+        const paths = op.type === "evenodd" ? op.paths : [op.path];
+        for (const p of paths) { ctx.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length; i++) ctx.lineTo(p[i][0], p[i][1]); ctx.closePath(); }
+        ctx.fillStyle = grad; ctx.fill(op.type === "evenodd" ? "evenodd" : "nonzero");
+      }
+      ctx.restore();
+    }
+
+    function drawDigitMinutes(ch, ox, oy, theme, isAod = false) {
+      const ops = DIGIT_PATHS[ch]; if (!ops) return;
+      ctx.save(); ctx.translate(ox, oy);
       const strokeContour = (color, lw) => {
-        ctx.save();
-        ctx.translate(ox, oy);
-        ctx.strokeStyle = color;
-        ctx.lineWidth = lw;
-        ctx.lineJoin = "miter";
+        ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineJoin = "miter";
         for (const op of ops) {
           const paths = op.type === "evenodd" ? op.paths : [op.path];
           for (const p of paths) {
-            ctx.beginPath();
-            ctx.moveTo(p[0][0], p[0][1]);
+            ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]);
             for (let i = 1; i < p.length; i++) ctx.lineTo(p[i][0], p[i][1]);
-            ctx.closePath();
-            ctx.stroke();
+            ctx.closePath(); ctx.stroke();
           }
         }
-        ctx.restore();
       };
-      if (aodOnly) {
-        strokeContour("#536171", 2.2);
-        return;
+      if (isAod) { strokeContour("#6B8299", 1.7); ctx.restore(); return; }
+
+      strokeContour(theme.halo, 5.0);
+      const coreGrad = ctx.createLinearGradient(0, 0, 0, 98);
+      coreGrad.addColorStop(0, theme.core); coreGrad.addColorStop(0.5, theme.iceFill); coreGrad.addColorStop(1, theme.primary);
+      for (const op of ops) {
+        ctx.beginPath();
+        const paths = op.type === "evenodd" ? op.paths : [op.path];
+        for (const p of paths) { ctx.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length; i++) ctx.lineTo(p[i][0], p[i][1]); ctx.closePath(); }
+        ctx.fillStyle = coreGrad; ctx.fill(op.type === "evenodd" ? "evenodd" : "nonzero");
       }
-      strokeContour(theme.halo, 6.5);
-      strokeContour(theme.primary, 3.2);
-      strokeContour(theme.core, 1.1);
+      strokeContour(theme.primary, 1.5);
+      ctx.restore();
     }
 
-    function computeRank() {
-      let score = state.vo2 >= 58 ? 60 : state.vo2 >= 54 ? 50 : state.vo2 >= 50 ? 42 : state.vo2 >= 46 ? 32 : 22;
-      score += Math.min(25, state.level * 2);
-      score += state.wk >= 150 ? 15 : state.wk >= 100 ? 10 : state.wk >= 50 ? 5 : 0;
-      if (state.mode === "PEAK_COMBAT" && score >= 75) return "S+";
-      if (score >= 82) return "S";
-      if (score >= 68) return "A";
-      if (score >= 54) return "B";
-      if (score >= 40) return "C";
-      return "D";
-    }
+    let lastOprTime = 0;
 
-    function drawHUD() {
-      ctx.fillStyle = "#000000";
-      ctx.fillRect(0, 0, 454, 454);
-
-      const now = new Date();
-      const hh = String(now.getHours()).padStart(2, "0");
-      const mm = String(now.getMinutes()).padStart(2, "0");
-      const ss = String(now.getSeconds()).padStart(2, "0");
-      const rank = computeRank();
+    function drawHUD(nowMs = performance.now()) {
+      ctx.fillStyle = "#000000"; ctx.fillRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
+      const now = new Date(), hh = String(now.getHours()).padStart(2, "0"), mm = String(now.getMinutes()).padStart(2, "0");
+      const sec = now.getSeconds(), ms = now.getMilliseconds(), ss = String(sec).padStart(2, "0"), rank = computeRank();
+      const stLabel = state.steps >= 1000 ? `${(state.steps / 1000).toFixed(1)}K` : `${state.steps}`;
 
       if (state.mode === "AOD") {
-        const min = now.getMinutes();
-        const dx = ((min % 5) - 2) * 3;
-        const dy = ((Math.floor(min / 5) % 5) - 2) * 3;
-        document.getElementById("aodShiftTag").textContent = `AOD Shift: (${dx >= 0 ? "+"+dx : dx}, ${dy >= 0 ? "+"+dy : dy})px`;
-
-        const totalW = 58 * 4 + 18 + 6 * 4;
-        const startX = CX - totalW / 2 + dx;
-        const topY = 164 + dy;
-        drawDigitHollowGlow(hh[0], startX, topY, null, true);
-        drawDigitHollowGlow(hh[1], startX + 64, topY, null, true);
-        // Dim colon nodes
-        for (const cy of [topY + 28, topY + 60]) {
-          ctx.strokeStyle = "#536171";
-          ctx.lineWidth = 1.8;
-          ctx.beginPath();
-          ctx.moveTo(startX + 137, cy - 5);
-          ctx.lineTo(startX + 142, cy);
-          ctx.lineTo(startX + 137, cy + 5);
-          ctx.lineTo(startX + 132, cy);
-          ctx.closePath();
-          ctx.stroke();
+        const min = now.getMinutes(), dx = ((min % 5) - 2) * 3, dy = ((Math.floor(min / 5) % 5) - 2) * 3;
+        document.getElementById("aodShiftTag").textContent = `AOD Shift: (${dx >= 0 ? "+" + dx : dx}, ${dy >= 0 ? "+" + dy : dy})px`;
+        for (const deg of [0, 90, 180, 270]) {
+          const p1 = polar(CX + dx, CY + dy, 215, deg), p2 = polar(CX + dx, CY + dy, 222, deg);
+          ctx.strokeStyle = "#3A4C5E"; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke();
         }
-        drawDigitHollowGlow(mm[0], startX + 152, topY, null, true);
-        drawDigitHollowGlow(mm[1], startX + 216, topY, null, true);
-
-        ctx.fillStyle = "#536171";
-        ctx.font = "600 13px Consolas, monospace";
-        ctx.textAlign = "center";
-        ctx.fillText(`[RANK ${rank}]  LV.${state.level}  |  HP ${state.bb}`, CX + dx, 276 + dy);
-        measureLitPixels();
+        const startX = CX - 110 + dx, topY = 158 + dy;
+        drawDigitMinutes(hh[0], startX, topY, null, true);
+        drawDigitMinutes(hh[1], startX + 51, topY, null, true);
+        drawDigitMinutes(mm[0], startX + 120, topY, null, true);
+        drawDigitMinutes(mm[1], startX + 171, topY, null, true);
+        for (const cy of [topY + 32, topY + 66]) {
+          ctx.strokeStyle = "#6B8299"; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(startX + 109, cy - 4); ctx.lineTo(startX + 113, cy); ctx.lineTo(startX + 109, cy + 4); ctx.lineTo(startX + 105, cy); ctx.closePath(); ctx.stroke();
+        }
+        ctx.fillStyle = "#6B8299"; ctx.font = `600 13px ${FONT_UI}`; ctx.textAlign = "center";
+        ctx.fillText(`RANK ${rank}  ·  LV.${state.level}  ·  HP ${state.bb}  ·  ${stLabel}`, CX + dx, 282 + dy);
+        maybeMeasureOPR(nowMs, true);
         return;
       }
 
       document.getElementById("aodShiftTag").textContent = "";
       const theme = THEMES[state.mode];
 
-      // 1. 60-tick chronograph watch track (r = 215..223)
+      // 1. 60-Tick Precision Chronograph Bezel & Kinetic Seconds Comet (r = 211..224)
+      ctx.beginPath(); ctx.arc(CX, CY, 211, 0, Math.PI * 2); ctx.strokeStyle = "#111A24"; ctx.lineWidth = 1; ctx.stroke();
       for (let i = 0; i < 60; i++) {
-        const deg = i * 6;
-        const major = (i % 5 === 0);
-        const p1 = polar(CX, CY, major ? 215 : 218, deg);
-        const p2 = polar(CX, CY, 223, deg);
-        ctx.beginPath();
-        ctx.moveTo(p1[0], p1[1]);
-        ctx.lineTo(p2[0], p2[1]);
-        ctx.strokeStyle = i === 0 ? theme.primary : (major ? "#30455A" : "#182430");
-        ctx.lineWidth = major ? 2 : 1;
-        ctx.stroke();
+        const deg = i * 6, cardinal = i % 15 === 0, major = i % 5 === 0, rIn = cardinal ? 213 : major ? 215.5 : 219;
+        const p1 = polar(CX, CY, rIn, deg), p2 = polar(CX, CY, 224, deg);
+        ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]);
+        ctx.strokeStyle = i === 0 ? theme.primary : cardinal ? "#627D98" : major ? "#33485D" : "#1B2835";
+        ctx.lineWidth = cardinal ? 2.4 : major ? 1.6 : 1; ctx.stroke();
       }
+      const secVal = state.smoothSweep ? sec + ms / 1000 : sec, secDeg = secVal * 6;
+      drawDesignArc(218, secDeg - 26, secDeg, theme.halo, 4.5, true, "round");
+      drawDesignArc(218, secDeg - 14, secDeg, theme.dim, 2.6, true, "round");
+      drawDesignArc(218, secDeg - 6, secDeg, theme.primary, 2.0, true, "round");
+      const sp = polar(CX, CY, 218, secDeg);
+      ctx.fillStyle = theme.halo; ctx.beginPath(); ctx.arc(sp[0], sp[1], 5.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = theme.primary; ctx.beginPath(); ctx.arc(sp[0], sp[1], 3.0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(sp[0], sp[1], 1.4, 0, Math.PI * 2); ctx.fill();
 
-      // 2. Chunky Sculpted Outer Bezel Energy Tanks (r = 204, 10 cells each)
-      const cellCount = 10;
-      const bbActive = Math.round((state.bb / 100) * cellCount);
-      const hpTheme = (state.bb > 0 && state.bb < 20) ? { halo: "#450615", primary: CRIMSON, core: "#FFE6EC" } : theme;
-      for (let i = 0; i < cellCount; i++) {
-        const a0 = 212 + i * 12;
-        const a1 = a0 + 8;
-        if (i < bbActive) {
-          drawDesignArc(204, a0, a1, hpTheme.halo, 11, true);
-          drawDesignArc(204, a0, a1, hpTheme.primary, 6, true);
-          drawDesignArc(204, a0, a1, hpTheme.core, 2, true);
-        } else {
-          drawDesignArc(204, a0, a1, SLATE, 5, true);
+      // 2. Three Concentric Curved Energy Rails (r = 197)
+      const hpCrit = state.bb > 0 && state.bb < 20;
+      const hpTheme = hpCrit ? { halo: "#4D0819", primary: CRIMSON, core: "#FFE8EE", dim: "#7D0E2A" } : theme;
+
+      function drawCurvedEnergyRail(startDeg, endDeg, cells, fillRatio, railTheme, cw, fullGlow) {
+        const minD = Math.min(startDeg, endDeg), maxD = Math.max(startDeg, endDeg);
+        drawDesignArc(197, minD - 1, maxD + 1, "#080F17", 11, true);
+        drawDesignArc(203, minD - 1, maxD + 1, "#182635", 0.9, true);
+        drawDesignArc(191, minD - 1, maxD + 1, "#182635", 0.9, true);
+        const span = Math.abs(endDeg - startDeg), step = span / cells, gap = 1.4, activeCount = Math.round(fillRatio * cells);
+        for (let i = 0; i < cells; i++) {
+          const a0 = cw ? startDeg + i * step : startDeg - i * step;
+          const a1 = cw ? a0 + (step - gap) : a0 - (step - gap);
+          const isLit = i < activeCount, isLeading = i === activeCount - 1;
+          if (isLit) {
+            drawDesignArc(197, a0, a1, railTheme.halo, 9.5, cw);
+            drawDesignArc(197, a0, a1, fullGlow || isLeading ? railTheme.core : railTheme.primary, isLeading ? 6.0 : 5.0, cw);
+            if (!isLeading && !fullGlow) drawDesignArc(197, a0, a1, railTheme.core, 1.4, cw);
+          } else {
+            drawDesignArc(197, a0, a1, "#15202C", 4.5, cw);
+          }
         }
       }
 
-      const questPct = Math.min(1, state.steps / state.stepGoal);
-      const qActive = Math.round(questPct * cellCount);
-      for (let i = 0; i < cellCount; i++) {
-        const a0 = 148 - i * 12;
-        const a1 = a0 - 8;
-        if (i < qActive) {
-          drawDesignArc(204, a0, a1, theme.halo, 11, false);
-          drawDesignArc(204, a0, a1, theme.primary, 6, false);
-          drawDesignArc(204, a0, a1, theme.core, 2, false);
-        } else {
-          drawDesignArc(204, a0, a1, SLATE, 5, false);
-        }
+      drawCurvedEnergyRail(214, 316, 20, state.bb / 100, hpTheme, true, false);
+      drawRadialLabel("HP", 323, 197, hpTheme.primary, 10.5, 1);
+      const questRatio = Math.min(1, state.steps / state.stepGoal);
+      drawCurvedEnergyRail(146, 44, 20, questRatio, theme, false, questRatio >= 1);
+      drawRadialLabel("QUEST", 36, 197, theme.primary, 10.5, 1);
+      drawCurvedEnergyRail(208, 152, 12, state.xpPct / 100, theme, false, state.xpPct >= 100);
+
+      // 3. Top Apex Monarch Crown (y = 22..86)
+      ctx.strokeStyle = theme.dim; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(203, 45); ctx.lineTo(158, 45); ctx.lineTo(146, 52); ctx.moveTo(251, 45); ctx.lineTo(296, 45); ctx.lineTo(308, 52); ctx.stroke();
+      ctx.fillStyle = theme.primary; ctx.fillRect(156, 33, 3, 9);
+      ctx.fillStyle = WHITE; ctx.font = `700 16px ${FONT_UI}`; ctx.textAlign = "right"; ctx.fillText(`LV.${state.level}`, 197, 41);
+
+      const battCol = state.battPct <= 20 ? CRIMSON : ICE;
+      ctx.fillStyle = battCol; ctx.font = `700 15px ${FONT_UI}`; ctx.textAlign = "left"; ctx.fillText(`${state.battPct}%`, 257, 41);
+      const bx = 293, by = 32;
+      ctx.strokeStyle = battCol; ctx.lineWidth = 1.2; ctx.strokeRect(bx, by, 14, 8);
+      ctx.fillStyle = battCol; ctx.fillRect(bx + 14.5, by + 2.5, 2, 3);
+      ctx.fillRect(bx + 2, by + 2, Math.max(0, Math.round((state.battPct / 100) * 10)), 4);
+
+      const outerCrest = [[CX,22],[CX+22,34],[CX+18,57],[CX,68],[CX-18,57],[CX-22,34]];
+      const innerCrest = [[CX,26],[CX+17.5,36],[CX+14.5,54.5],[CX,63.5],[CX-14.5,54.5],[CX-17.5,36]];
+      ctx.beginPath(); outerCrest.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath();
+      ctx.fillStyle = "#060C13"; ctx.fill(); ctx.strokeStyle = theme.halo; ctx.lineWidth = 4.2; ctx.stroke(); ctx.strokeStyle = theme.primary; ctx.lineWidth = 1.8; ctx.stroke();
+      ctx.beginPath(); innerCrest.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath();
+      ctx.strokeStyle = "rgba(255,255,255,0.22)"; ctx.lineWidth = 0.8; ctx.stroke();
+      ctx.fillStyle = WHITE; ctx.font = `700 21px ${FONT_UI}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(rank, CX, 45.5); ctx.textBaseline = "alphabetic";
+
+      const statusText = state.rec > 0 && state.mode === "SYSTEM_DEFAULT" ? `REC ${state.rec}H COOLDOWN` : theme.banner;
+      ctx.font = `700 12px ${FONT_UI}`; const stWidth = ctx.measureText(statusText).width;
+      ctx.fillStyle = theme.primary; ctx.beginPath(); ctx.arc(CX - stWidth / 2 - 9, 80.5, 2.8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = theme.core; ctx.textAlign = "center"; ctx.fillText(statusText, CX + 3, 84);
+
+      // 4. Upper Shoulder Horizon (y = 96..118)
+      const days = ["SUN","MON","TUE","WED","THU","FRI","SAT"], months = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+      const dateStr = `${days[now.getDay()]} ${String(now.getDate()).padStart(2, "0")} ${months[now.getMonth()]}`;
+      ctx.fillStyle = theme.primary; ctx.fillRect(96, 102, 3, 12);
+      ctx.font = `700 15px ${FONT_UI}`; ctx.fillStyle = "#B8CCE0"; ctx.textAlign = "left"; ctx.fillText(dateStr, 105, 113);
+
+      const hrCol = state.hr >= 150 ? CRIMSON : theme.primary;
+      ctx.font = `700 10.5px ${FONT_UI}`; ctx.fillStyle = STEEL; ctx.textAlign = "right"; ctx.fillText("BPM", 358, 113);
+      ctx.font = `700 22px ${FONT_UI}`; const hrStr = `${state.hr}`, hrW = ctx.measureText(hrStr).width;
+      ctx.fillStyle = state.hr >= 150 ? CRIMSON : WHITE; ctx.fillText(hrStr, 333, 113);
+      const hx = 333 - hrW - 12, hy = 105;
+      ctx.fillStyle = hrCol; ctx.beginPath(); ctx.arc(hx - 2.8, hy - 1.8, 2.8, 0, Math.PI * 2); ctx.arc(hx + 2.8, hy - 1.8, 2.8, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(hx - 5.6, hy - 0.8); ctx.lineTo(hx + 5.6, hy - 0.8); ctx.lineTo(hx, hy + 5.6); ctx.closePath(); ctx.fill();
+
+      // 5. Commanding Tall Hero Clock (46x98 numerals, y = 122..220) + Slim SEC Rail
+      ctx.strokeStyle = theme.primary; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(50, 171); ctx.lineTo(62, 171); ctx.moveTo(392, 171); ctx.lineTo(404, 171); ctx.stroke();
+
+      const startX = 95, topY = 122;
+      drawDigitTitanium(hh[0], startX, topY);
+      drawDigitTitanium(hh[1], startX + 51, topY);
+      for (const cy of [topY + 32, topY + 66]) {
+        ctx.beginPath(); ctx.moveTo(startX + 109, cy - 5); ctx.lineTo(startX + 113.5, cy); ctx.lineTo(startX + 109, cy + 5); ctx.lineTo(startX + 104.5, cy); ctx.closePath();
+        ctx.fillStyle = theme.primary; ctx.fill();
+        ctx.fillStyle = theme.core; ctx.beginPath(); ctx.arc(startX + 109, cy, 1.3, 0, Math.PI * 2); ctx.fill();
       }
+      drawDigitMinutes(mm[0], startX + 120, topY, theme, false);
+      drawDigitMinutes(mm[1], startX + 171, topY, theme, false);
 
-      // 3. Top Apex: Rank Shield + LV.N side-by-side + Status Tag
-      const crest = [[186, 27], [205, 46], [186, 65], [167, 46]];
-      ctx.fillStyle = "#0A131C";
-      ctx.beginPath();
-      crest.forEach((p, idx) => idx ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
-      ctx.closePath();
-      ctx.fill();
-      drawGlowPoly(crest, true, theme);
+      const sx = startX + 228;
+      ctx.fillStyle = theme.primary; ctx.fillRect(sx, topY + 32, 2, 62);
+      ctx.textAlign = "left"; ctx.font = `700 9.5px ${FONT_UI}`; ctx.fillStyle = STEEL;
+      ctx.fillText("24H", sx + 7, topY + 41); ctx.fillText("SEC", sx + 7, topY + 56);
+      ctx.font = `700 24px ${FONT_UI}`; ctx.fillStyle = theme.core; ctx.fillText(ss, sx + 6, topY + 89);
 
-      ctx.fillStyle = WHITE;
-      ctx.font = "700 21px 'Bahnschrift', 'Segoe UI', sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(rank, 186, 47);
-
-      ctx.textAlign = "left";
-      ctx.fillText(`LV.${state.level}`, 218, 47);
-
-      ctx.textBaseline = "alphabetic";
-      ctx.font = "700 15px 'Bahnschrift', 'Segoe UI', sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillStyle = theme.primary;
-      const recStr = state.rec > 0 && state.mode === "SYSTEM_DEFAULT" ? `REC: ${state.rec}H COOLDOWN` : theme.banner;
-      ctx.fillText(recStr, CX, 84);
-
-      // 4. Top Telemetry Bar: Date + Big Live HR + Seconds
-      ctx.font = "600 15px 'Bahnschrift', 'Segoe UI', sans-serif";
-      ctx.fillStyle = "#A4B8CC";
-      ctx.textAlign = "left";
-      ctx.fillText("SAT 12 DEC", 92, 113);
-
-      const secTxt = ` :${ss}`;
-      ctx.font = "600 15px 'Bahnschrift', 'Segoe UI', sans-serif";
-      const secW = ctx.measureText(secTxt).width;
-      ctx.fillStyle = theme.primary;
-      ctx.textAlign = "right";
-      ctx.fillText(secTxt, 362, 113);
-
-      ctx.font = "700 22px 'Bahnschrift', 'Segoe UI', sans-serif";
-      const hrTxt = `${state.hr}`;
-      const hrW = ctx.measureText(hrTxt).width;
-      ctx.fillStyle = WHITE;
-      ctx.fillText(hrTxt, 362 - secW, 113);
-
-      const hx = 362 - secW - hrW - 11, hy = 107;
-      ctx.fillStyle = state.hr >= 150 ? CRIMSON : theme.primary;
-      ctx.beginPath(); ctx.arc(hx - 3, hy - 2, 3, 0, Math.PI * 2); ctx.arc(hx + 3, hy - 2, 3, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(hx - 6, hy - 1); ctx.lineTo(hx + 6, hy - 1); ctx.lineTo(hx, hy + 6); ctx.closePath(); ctx.fill();
-
-      // 5. Open Side Blade Brackets + Hero Clock (62x98 scaled ~1.06x)
-      drawGlowPoly([[72, 134], [61, 145], [61, 203], [72, 214]], false, theme);
-      drawGlowPoly([[382, 134], [393, 145], [393, 203], [382, 214]], false, theme);
-      ctx.strokeStyle = theme.primary; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(53, 174); ctx.lineTo(61, 174); ctx.moveTo(393, 174); ctx.lineTo(401, 174); ctx.stroke();
-
-      const totalW = 62 * 4 + 22 + 4 * 4;
-      const startX = CX - totalW / 2;
-      const topY = 123;
-      ctx.save();
-      ctx.translate(startX, topY);
-      ctx.scale(62 / 58, 98 / 88);
-      drawDigitSolid(hh[0], 0, 0, WHITE);
-      drawDigitSolid(hh[1], 62, 0, WHITE);
-      ctx.restore();
-
-      for (const cy of [topY + 30, topY + 66]) {
-        const dPts = [[startX + 141, cy - 6], [startX + 147, cy], [startX + 141, cy + 6], [startX + 135, cy]];
-        drawGlowPoly(dPts, true, theme);
-      }
-
-      ctx.save();
-      ctx.translate(startX + 154, topY);
-      ctx.scale(62 / 58, 98 / 88);
-      drawDigitHollowGlow(mm[0], 0, 0, theme);
-      drawDigitHollowGlow(mm[1], 62, 0, theme);
-      ctx.restore();
-
-      // 6. Sculpted Obsidian Glass Telemetry Deck (x=62..392, y=236..318)
-      ctx.fillStyle = "#091119";
-      ctx.beginPath();
-      ctx.moveTo(74, 236); ctx.lineTo(380, 236); ctx.lineTo(392, 248); ctx.lineTo(392, 306);
-      ctx.lineTo(380, 318); ctx.lineTo(74, 318); ctx.lineTo(62, 306); ctx.lineTo(62, 248);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = "#1A2938";
-      ctx.lineWidth = 1;
-      ctx.stroke();
-
-      ctx.strokeStyle = theme.primary;
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(153, 236); ctx.lineTo(301, 236); ctx.stroke();
-
-      ctx.strokeStyle = "#162432";
-      ctx.lineWidth = 1;
-      for (const vx of [145, 227, 309]) {
-        ctx.beginPath(); ctx.moveTo(vx, 246); ctx.lineTo(vx, 308); ctx.stroke();
-      }
+      // 6. Open-HUD Instrument Telemetry Rail (y = 228..295)
+      const drawDivider = (yPos) => {
+        const g = ctx.createLinearGradient(64, yPos, 390, yPos);
+        g.addColorStop(0, "rgba(33,50,68,0)"); g.addColorStop(0.18, "#203245"); g.addColorStop(0.82, "#203245"); g.addColorStop(1, "rgba(33,50,68,0)");
+        ctx.strokeStyle = g; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(64, yPos); ctx.lineTo(390, yPos); ctx.stroke();
+      };
+      drawDivider(228); drawDivider(295);
 
       const cols = [
-        { lbl: "REC", val: state.rec === 0 ? "0h" : `${state.rec}h`, hi: state.rec === 0 },
-        { lbl: "SLP", val: `${state.sleep}`, hi: state.sleep >= 80 },
-        { lbl: "VO2", val: `${state.vo2}^`, hi: false },
-        { lbl: "WK",  val: `${state.wk}m`, hi: state.wk >= 150 },
+        { lbl: "REC", val: `${state.rec}h`, hi: state.rec === 0, frac: Math.max(0.08, 1 - Math.min(1, state.rec / 24)), dots: 0 },
+        { lbl: "SLP", val: `${state.sleep}`, hi: state.sleep >= 80, frac: Math.min(1, state.sleep / 100), dots: 0 },
+        { lbl: "VO2", val: `${state.vo2}`, hi: false, frac: Math.max(0.15, Math.min(1, (state.vo2 - 34) / 34)), trend: state.vo2Trend, dots: 5 },
+        { lbl: "WK",  val: `${state.wk}m`, hi: state.wk >= 150, frac: Math.min(1, state.wk / 150), dots: 0 }
       ];
+      const colW = 79, railLeft = CX - colW * 2;
       cols.forEach((c, idx) => {
-        const x = 105 + idx * 81;
-        ctx.font = "600 15px 'Bahnschrift', 'Segoe UI', sans-serif";
-        ctx.fillStyle = "#7C95AD";
-        ctx.textAlign = "center";
-        ctx.fillText(c.lbl, x, 257);
-
-        ctx.font = "700 30px 'Bahnschrift', 'Segoe UI', sans-serif";
-        ctx.fillStyle = c.hi ? theme.core : WHITE;
-        ctx.fillText(c.val, x, 297);
+        const cxP = railLeft + idx * colW + colW / 2;
+        if (idx > 0) {
+          const sxSep = railLeft + idx * colW; ctx.strokeStyle = "#192837"; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(sxSep, 240); ctx.lineTo(sxSep, 282); ctx.stroke();
+        }
+        ctx.font = `700 11.5px ${FONT_UI}`; ctx.fillStyle = STEEL; ctx.textAlign = "center"; ctx.fillText(c.lbl, cxP, 244);
+        ctx.font = `700 27px ${FONT_UI}`; ctx.fillStyle = c.hi ? (c.lbl === "REC" ? EMERALD : theme.core) : WHITE;
+        if (c.trend) {
+          const vw = ctx.measureText(c.val).width; ctx.fillText(c.val, cxP - 4, 275);
+          const tx = cxP + vw / 2 + 2, ty = 266;
+          if (c.trend === "^") { ctx.fillStyle = EMERALD; ctx.beginPath(); ctx.moveTo(tx, ty-5); ctx.lineTo(tx+4.5, ty+3); ctx.lineTo(tx-4.5, ty+3); ctx.closePath(); ctx.fill(); }
+          else if (c.trend === "v") { ctx.fillStyle = CRIMSON; ctx.beginPath(); ctx.moveTo(tx, ty+4); ctx.lineTo(tx+4.5, ty-4); ctx.lineTo(tx-4.5, ty-4); ctx.closePath(); ctx.fill(); }
+          else { ctx.fillStyle = theme.primary; ctx.fillRect(tx - 3, ty - 1.5, 6, 2.5); }
+        } else ctx.fillText(c.val, cxP, 275);
+        const bw = 48, bx0 = cxP - bw / 2;
+        if (c.dots > 0) {
+          const activeDots = Math.max(1, Math.round(c.frac * c.dots));
+          for (let d = 0; d < c.dots; d++) {
+            const dxDot = bx0 + 4 + d * ((bw - 8) / (c.dots - 1));
+            ctx.fillStyle = d < activeDots ? theme.primary : "#182534";
+            ctx.beginPath(); ctx.arc(dxDot, 286, d < activeDots ? 2.3 : 1.8, 0, Math.PI * 2); ctx.fill();
+          }
+        } else {
+          ctx.fillStyle = "#131F2C"; ctx.fillRect(bx0, 284.5, bw, 3);
+          const fw = Math.round(bw * c.frac);
+          if (fw > 0) {
+            ctx.fillStyle = c.lbl === "REC" && c.hi ? EMERALD : theme.primary; ctx.fillRect(bx0, 284.5, fw, 3);
+            ctx.fillStyle = theme.core; ctx.fillRect(bx0 + Math.max(0, fw - 3), 284.5, Math.min(3, fw), 3);
+          }
+        }
       });
 
-      // 7. Lower Vitals + Bio-Sparkline (HP | Sparkline | STEPS)
+      // 7. Lower Bio-Wave Scope + Leader-Linked Open HP / STEPS (y = 304..366)
+      const leftArcEnd = polar(CX, CY, 191, 216);
+      ctx.strokeStyle = hpTheme.dim; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(leftArcEnd[0] + 2, leftArcEnd[1] - 12); ctx.lineTo(96, 338); ctx.lineTo(106, 338); ctx.stroke();
+      const rightArcEnd = polar(CX, CY, 191, 144);
+      ctx.strokeStyle = theme.dim;
+      ctx.beginPath(); ctx.moveTo(rightArcEnd[0] - 2, rightArcEnd[1] - 12); ctx.lineTo(358, 338); ctx.lineTo(348, 338); ctx.stroke();
+
       ctx.textAlign = "center";
-      ctx.font = "600 15px 'Bahnschrift', 'Segoe UI', sans-serif";
-      ctx.fillStyle = (state.bb > 0 && state.bb < 20) ? CRIMSON : theme.primary;
-      ctx.fillText("HP", 128, 339);
-      ctx.font = "700 22px 'Bahnschrift', 'Segoe UI', sans-serif";
-      ctx.fillStyle = (state.bb > 0 && state.bb < 20) ? CRIMSON : WHITE;
-      ctx.fillText(`${state.bb}`, 128, 365);
+      ctx.font = `700 11px ${FONT_UI}`; ctx.fillStyle = hpCrit ? CRIMSON : hpTheme.primary; ctx.fillText("HP", 132, 323);
+      ctx.font = `700 25px ${FONT_UI}`; ctx.fillStyle = hpCrit ? CRIMSON : WHITE; ctx.fillText(`${state.bb}`, 132, 349);
+      ctx.font = `700 11px ${FONT_UI}`; ctx.fillStyle = STEEL; ctx.fillText("STEPS", 322, 323);
+      ctx.font = `700 22px ${FONT_UI}`; ctx.fillStyle = state.steps >= state.stepGoal ? theme.core : WHITE; ctx.fillText(stLabel, 322, 349);
 
-      ctx.font = "600 15px 'Bahnschrift', 'Segoe UI', sans-serif";
-      ctx.fillStyle = "#7C95AD";
-      ctx.fillText("STEPS", 326, 339);
-      ctx.font = "700 22px 'Bahnschrift', 'Segoe UI', sans-serif";
-      ctx.fillStyle = WHITE;
-      ctx.fillText(`${(state.steps / 1000).toFixed(1)}K`, 326, 365);
-
-      const spX = 166, spY = 334, spW = 122, spH = 34;
-      ctx.strokeStyle = "#16212C";
-      ctx.lineWidth = 1;
+      const spX = 163, spY = 307, spW = 128, spH = 54;
+      ctx.fillStyle = "#050B11"; ctx.fillRect(spX, spY, spW, spH);
+      ctx.strokeStyle = "#1E3144"; ctx.lineWidth = 1; const cLen = 7;
       ctx.beginPath();
-      ctx.moveTo(spX, spY + spH); ctx.lineTo(spX + spW, spY + spH);
-      ctx.moveTo(spX, spY + spH / 2); ctx.lineTo(spX + spW, spY + spH / 2);
+      ctx.moveTo(spX, spY + cLen); ctx.lineTo(spX, spY); ctx.lineTo(spX + cLen, spY);
+      ctx.moveTo(spX + spW - cLen, spY); ctx.lineTo(spX + spW, spY); ctx.lineTo(spX + spW, spY + cLen);
+      ctx.moveTo(spX, spY + spH - cLen); ctx.lineTo(spX, spY + spH); ctx.lineTo(spX + cLen, spY + spH);
+      ctx.moveTo(spX + spW - cLen, spY + spH); ctx.lineTo(spX + spW, spY + spH); ctx.lineTo(spX + spW, spY + spH - cLen);
       ctx.stroke();
 
-      const arr = state.graphMode === "STRESS" ? STRESS_DATA : HR_DATA;
-      const maxVal = state.graphMode === "STRESS" ? 100 : 150;
-      const minVal = state.graphMode === "STRESS" ? 0 : 45;
-      const pts = arr.map((v, i) => {
-        const px = spX + (i / (arr.length - 1)) * spW;
-        const norm = Math.max(0, Math.min(1, (v - minVal) / (maxVal - minVal)));
-        const py = spY + spH - norm * (spH - 2);
-        return [px, py];
-      });
+      ctx.fillStyle = "#182838";
+      for (let gx = spX + 10; gx < spX + spW - 8; gx += 12) { ctx.fillRect(gx, spY + 24, 1.5, 1); ctx.fillRect(gx, spY + 39, 1.5, 1); }
+      ctx.font = `700 9.5px ${FONT_UI}`; ctx.fillStyle = STEEL; ctx.textAlign = "left";
+      ctx.fillText(state.graphMode === "STRESS" ? "STRESS 2H" : "HR 2H", spX + 6, spY + 11);
 
-      ctx.beginPath();
-      ctx.moveTo(pts[0][0], spY + spH);
-      pts.forEach(p => ctx.lineTo(p[0], p[1]));
-      ctx.lineTo(pts[pts.length - 1][0], spY + spH);
-      ctx.closePath();
-      ctx.fillStyle = theme.halo + "88";
-      ctx.fill();
-
-      const drawSpark = (col, lw) => {
-        ctx.beginPath();
-        pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
-        ctx.strokeStyle = col;
-        ctx.lineWidth = lw;
-        ctx.stroke();
-      };
-      drawSpark(theme.halo, 5);
-      drawSpark(theme.primary, 2);
-      drawSpark(theme.core, 0.8);
-
-      // 8. Bottom XP Anchor + 10-Cell Horizontal Neon Power Bar
-      ctx.font = "600 15px 'Bahnschrift', 'Segoe UI', sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillStyle = ICE;
-      ctx.fillText(`${state.totalXP.toLocaleString()} XP  |  ${state.battPct}%`, CX, 395);
-
-      const xpCells = 10, xpActive = Math.round((state.xpPct / 100) * xpCells);
-      const barW = 150, gap = 4, cellW = (barW - (xpCells - 1) * gap) / xpCells;
-      for (let i = 0; i < xpCells; i++) {
-        const x0 = 152 + i * (cellW + gap), x1 = x0 + cellW;
-        if (i < xpActive) {
-          ctx.lineCap = "butt";
-          ctx.beginPath(); ctx.moveTo(x0, 410); ctx.lineTo(x1, 410); ctx.strokeStyle = theme.halo; ctx.lineWidth = 7; ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(x0, 410); ctx.lineTo(x1, 410); ctx.strokeStyle = theme.primary; ctx.lineWidth = 4; ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(x0, 410); ctx.lineTo(x1, 410); ctx.strokeStyle = theme.core; ctx.lineWidth = 1.2; ctx.stroke();
-        } else {
-          ctx.beginPath(); ctx.moveTo(x0, 410); ctx.lineTo(x1, 410); ctx.strokeStyle = SLATE; ctx.lineWidth = 4; ctx.stroke();
-        }
+      if (state.emptyGraph) {
+        const midY = spY + 36; ctx.strokeStyle = theme.primary; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(spX+8, midY); ctx.lineTo(spX+46, midY); ctx.lineTo(spX+52, midY-9); ctx.lineTo(spX+58, midY+7); ctx.lineTo(spX+64, midY-3); ctx.lineTo(spX+69, midY); ctx.lineTo(spX+spW-8, midY); ctx.stroke();
+        ctx.fillStyle = theme.primary; ctx.textAlign = "right"; ctx.fillText("SYNC", spX + spW - 6, spY + 11);
+      } else {
+        const arr = state.graphMode === "STRESS" ? STRESS_DATA : HR_DATA;
+        const maxVal = state.graphMode === "STRESS" ? 100 : 150, minVal = state.graphMode === "STRESS" ? 0 : 45;
+        const gx0 = spX + 6, gw = spW - 12, gy0 = spY + 16, gh = 33;
+        const pts = arr.map((v, i) => [gx0 + (i / (arr.length - 1)) * gw, gy0 + gh - Math.max(0, Math.min(1, (v - minVal) / (maxVal - minVal))) * (gh - 3)]);
+        const peak = Math.max(...arr), low = Math.min(...arr);
+        ctx.fillStyle = theme.primary; ctx.textAlign = "right"; ctx.fillText(`${arr[arr.length - 1]}`, spX + spW - 6, spY + 11);
+        ctx.font = `600 8px ${FONT_UI}`; ctx.fillStyle = "#566F88"; ctx.textAlign = "left"; ctx.fillText(`H:${peak} L:${low}`, spX + 6, spY + spH - 3);
+        pts.forEach((p, idx) => { if (idx % 2 === 0) { ctx.strokeStyle = theme.halo; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(p[0], p[1] + 1); ctx.lineTo(p[0], gy0 + gh); ctx.stroke(); } });
+        const drawLine = (col, lw) => { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.stroke(); };
+        drawLine(theme.halo, 3.6); drawLine(theme.primary, 1.6);
+        const last = pts[pts.length - 1];
+        ctx.fillStyle = theme.primary; ctx.beginPath(); ctx.arc(last[0], last[1], 3.0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(last[0], last[1], 1.4, 0, Math.PI * 2); ctx.fill();
       }
 
-      measureLitPixels();
+      // 8. Bottom XP Anchor (curved XP reactor rail sits below at r = 197)
+      ctx.font = `700 13px ${FONT_UI}`; ctx.textAlign = "center"; ctx.fillStyle = ICE;
+      ctx.fillText(`${state.totalXP.toLocaleString()} XP  ·  ${state.xpPct}%`, CX, 386);
+      maybeMeasureOPR(nowMs, false);
     }
 
-    function measureLitPixels() {
-      const data = ctx.getImageData(0, 0, 454, 454).data;
-      let lit = 0;
-      const totalCircle = Math.PI * 227 * 227;
-      for (let i = 0; i < data.length; i += 4) {
-        if (data[i] > 18 || data[i + 1] > 18 || data[i + 2] > 18) lit++;
-      }
-      const pct = ((lit / totalCircle) * 100).toFixed(1);
-      document.getElementById("litPct").textContent = `${pct}%`;
+    function maybeMeasureOPR(nowMs, force) {
+      if (!force && nowMs - lastOprTime < 280) return;
+      lastOprTime = nowMs;
+      const w = canvas.width, h = canvas.height, data = ctx.getImageData(0, 0, w, h).data;
+      let lit = 0; const rPx = (LOGICAL_SIZE / 2) * DPR, totalCircle = Math.PI * rPx * rPx;
+      for (let i = 0; i < data.length; i += 4) if (data[i] > 16 || data[i + 1] > 16 || data[i + 2] > 16) lit++;
+      const pct = (lit / totalCircle) * 100;
+      document.getElementById("litPct").textContent = `${pct.toFixed(1)}%`;
+      const dot = document.getElementById("oprDot"); dot.classList.remove("warn", "crit");
+      if (state.mode === "AOD") { if (pct >= 10) dot.classList.add("crit"); else if (pct >= 8) dot.classList.add("warn"); }
+      else { if (pct >= 32) dot.classList.add("crit"); else if (pct >= 28) dot.classList.add("warn"); }
     }
 
     function setScale(wrist) {
-      document.getElementById("bezel").classList.toggle("wrist-size", wrist);
+      state.wristScale = wrist;
+      document.getElementById("watchAssembly").classList.toggle("wrist-size", wrist);
       document.getElementById("btnScalePixel").classList.toggle("active", !wrist);
       document.getElementById("btnScaleWrist").classList.toggle("active", wrist);
     }
+    function toggleScale() { setScale(!state.wristScale); }
+    function toggleSecSweep() { state.smoothSweep = !state.smoothSweep; const b = document.getElementById("btnSecSweep"); b.textContent = state.smoothSweep ? "Sec: 60fps" : "Sec: 1Hz"; b.classList.toggle("active", state.smoothSweep); }
+    function toggleGlare() { state.glareOn = !state.glareOn; document.getElementById("sapphireGlare").classList.toggle("visible", state.glareOn); const b = document.getElementById("btnGlare"); b.textContent = state.glareOn ? "Glare: On" : "Glare: Off"; b.classList.toggle("active", state.glareOn); }
+    function toggleAOD() { if (state.mode === "AOD") setMode(state.lastActiveMode || "SYSTEM_DEFAULT"); else { state.lastActiveMode = state.mode; setMode("AOD"); } }
+    function cycleMode(dir) { const idx = MODE_ORDER.indexOf(state.mode); setMode(MODE_ORDER[(idx + dir + MODE_ORDER.length) % MODE_ORDER.length]); }
+    function toggleGraphMode() { state.graphMode = state.graphMode === "STRESS" ? "HR" : "STRESS"; document.getElementById("btnGraphMode").textContent = `Graph: ${state.graphMode}`; drawHUD(); }
 
     function setMode(mode) {
+      if (mode !== "AOD") state.lastActiveMode = mode;
       state.mode = mode;
-      document.querySelectorAll(".mode-btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.mode === mode);
-      });
-      if (mode === "AWAKENED" && state.steps < state.stepGoal) {
-        state.steps = 15400;
-        document.getElementById("slSteps").value = 15400;
-        document.getElementById("vSteps").textContent = "15.4K";
-      } else if (mode === "PEAK_COMBAT") {
-        state.rec = 0;
-        document.getElementById("slRec").value = 0;
-        document.getElementById("vRec").textContent = "0h";
-      } else if (mode === "RECOVERY_FOCUS") {
-        state.bb = 18;
-        document.getElementById("slBB").value = 18;
-        document.getElementById("vBB").textContent = "18";
-      }
-      drawHUD();
+      document.querySelectorAll(".mode-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+      if (mode === "AWAKENED" && state.steps < state.stepGoal) state.steps = 15500;
+      else if (mode === "PEAK_COMBAT") { state.rec = 0; if (state.bb < 75) state.bb = 90; }
+      else if (mode === "RECOVERY_FOCUS") state.bb = 16;
+      const activeTheme = THEMES[mode === "AOD" ? state.lastActiveMode : mode];
+      if (activeTheme) { document.documentElement.style.setProperty("--accent", activeTheme.primary); document.documentElement.style.setProperty("--accent-glow", activeTheme.primary + "3D"); }
+      syncSliders(); drawHUD();
     }
 
-    function toggleGraphMode() {
-      state.graphMode = state.graphMode === "STRESS" ? "HR" : "STRESS";
-      document.getElementById("btnGraphMode").textContent = `Graph: ${state.graphMode} 2H`;
-      drawHUD();
+    function applyPreset(kind) {
+      ["Active", "Peak", "Recovery", "Fresh"].forEach(n => document.getElementById(`btnPreset${n}`).classList.toggle("active", n.toLowerCase() === kind));
+      if (kind === "fresh") { state.bb=0; state.steps=0; state.rec=5; state.sleep=19; state.vo2=40; state.vo2Trend="="; state.wk=0; state.hr=78; state.battPct=50; state.xpPct=10; state.level=1; state.totalXP=240; state.emptyGraph=true; setMode("SYSTEM_DEFAULT"); }
+      else if (kind === "peak") { state.bb=96; state.steps=16250; state.rec=0; state.sleep=94; state.vo2=62; state.vo2Trend="^"; state.wk=240; state.hr=52; state.battPct=95; state.xpPct=88; state.level=24; state.totalXP=48900; state.emptyGraph=false; setMode("PEAK_COMBAT"); }
+      else if (kind === "recovery") { state.bb=14; state.steps=6200; state.rec=28; state.sleep=54; state.vo2=52; state.vo2Trend="v"; state.wk=195; state.hr=156; state.battPct=18; state.xpPct=42; state.level=14; state.totalXP=14250; state.emptyGraph=false; setMode("RECOVERY_FOCUS"); }
+      else { state.bb=84; state.steps=12400; state.rec=0; state.sleep=86; state.vo2=54; state.vo2Trend="^"; state.wk=165; state.hr=64; state.battPct=82; state.xpPct=72; state.level=14; state.totalXP=14250; state.emptyGraph=false; setMode("SYSTEM_DEFAULT"); }
+      syncSliders(); drawHUD();
+    }
+
+    function syncSliders() {
+      document.getElementById("slBB").value = state.bb; document.getElementById("vBB").textContent = state.bb;
+      document.getElementById("slSteps").value = state.steps; document.getElementById("vSteps").textContent = `${(state.steps / 1000).toFixed(1)}K`;
+      document.getElementById("slRec").value = state.rec; document.getElementById("vRec").textContent = `${state.rec}h`;
+      document.getElementById("slSleep").value = state.sleep; document.getElementById("vSleep").textContent = state.sleep;
+      document.getElementById("slVo2").value = state.vo2; document.getElementById("vVo2").textContent = state.vo2;
+      document.getElementById("slWk").value = state.wk; document.getElementById("vWk").textContent = `${state.wk}m`;
+      document.getElementById("slHr").value = state.hr; document.getElementById("vHr").textContent = state.hr;
+      document.getElementById("slBatt").value = state.battPct; document.getElementById("vBatt").textContent = `${state.battPct}%`;
+      document.getElementById("slXp").value = state.xpPct; document.getElementById("vXp").textContent = `${state.xpPct}%`;
     }
 
     function onSlider() {
-      state.bb = +document.getElementById("slBB").value;
-      state.steps = +document.getElementById("slSteps").value;
-      state.rec = +document.getElementById("slRec").value;
-      state.sleep = +document.getElementById("slSleep").value;
-      state.vo2 = +document.getElementById("slVo2").value;
-      state.wk = +document.getElementById("slWk").value;
-      state.hr = +document.getElementById("slHr").value;
-      state.xpPct = +document.getElementById("slXp").value;
-
-      document.getElementById("vBB").textContent = state.bb;
-      document.getElementById("vSteps").textContent = `${(state.steps / 1000).toFixed(1)}K`;
-      document.getElementById("vRec").textContent = `${state.rec}h`;
-      document.getElementById("vSleep").textContent = state.sleep;
-      document.getElementById("vVo2").textContent = state.vo2;
-      document.getElementById("vWk").textContent = `${state.wk}m`;
-      document.getElementById("vHr").textContent = state.hr;
-      document.getElementById("vXp").textContent = `${state.xpPct}%`;
-
+      state.bb = +document.getElementById("slBB").value; state.steps = +document.getElementById("slSteps").value;
+      state.rec = +document.getElementById("slRec").value; state.sleep = +document.getElementById("slSleep").value;
+      state.vo2 = +document.getElementById("slVo2").value; state.wk = +document.getElementById("slWk").value;
+      state.hr = +document.getElementById("slHr").value; state.battPct = +document.getElementById("slBatt").value;
+      state.xpPct = +document.getElementById("slXp").value; syncSliders();
       if (state.mode !== "AOD") {
-        if (state.bb < 20) state.mode = "RECOVERY_FOCUS";
-        else if (state.rec === 0 && state.bb >= 75) state.mode = "PEAK_COMBAT";
-        else if (state.steps >= state.stepGoal) state.mode = "AWAKENED";
-        else state.mode = "SYSTEM_DEFAULT";
-        document.querySelectorAll(".mode-btn").forEach(b => {
-          b.classList.toggle("active", b.dataset.mode === state.mode);
-        });
+        let autoMode = "SYSTEM_DEFAULT";
+        if (state.bb > 0 && state.bb < 20) autoMode = "RECOVERY_FOCUS";
+        else if (state.rec === 0 && state.bb >= 75) autoMode = "PEAK_COMBAT";
+        else if (state.steps >= state.stepGoal) autoMode = "AWAKENED";
+        state.mode = autoMode; state.lastActiveMode = autoMode;
+        document.querySelectorAll(".mode-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === autoMode));
+        const activeTheme = THEMES[autoMode];
+        document.documentElement.style.setProperty("--accent", activeTheme.primary);
+        document.documentElement.style.setProperty("--accent-glow", activeTheme.primary + "3D");
       }
       drawHUD();
     }
 
-    const params = new URLSearchParams(window.location.search);
-    const initialMode = params.get("mode");
-    if (initialMode && (THEMES[initialMode] || initialMode === "AOD")) {
-      setMode(initialMode);
-    } else {
-      drawHUD();
-    }
-    setInterval(drawHUD, 1000);
+    function animate(nowMs) { drawHUD(nowMs); requestAnimationFrame(animate); }
+    window.onload = function () {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("preset") === "fresh") applyPreset("fresh");
+      const initialMode = params.get("mode");
+      if (initialMode && (THEMES[initialMode] || initialMode === "AOD")) setMode(initialMode);
+      else syncSliders();
+      requestAnimationFrame(animate);
+    };
   </script>
 </body>
 </html>

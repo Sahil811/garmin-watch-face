@@ -1,8 +1,8 @@
 using Toybox.Lang;
 
 // Single-hue state-driven palette following the 80 / 15 / 5 OLED discipline:
-//   80% pure OLED black (0x000000) & deep structural slate
-//   15% crisp white / ice-grey readouts
+//   80% pure OLED black (0x000000) & deep structural titanium slate
+//   15% crisp white / ice-silver readouts
 //    5% focused neon aura with 3-pass bloom (halo -> primary -> core)
 class AuraPalette {
     public var mode as Lang.Symbol;
@@ -30,13 +30,18 @@ module AuraTheme {
     // Constant structural & neutral readouts (module-level for strict Monkey C compatibility)
     const BG = 0x000000;
     const SLATE = 0x131D27;
-    const GRID = 0x1B2836;
-    const LABEL_MUTED = 0x5C6F82;
-    const TEXT_PRIMARY = 0xF4F8FB;
-    const TEXT_SECONDARY = 0xC8D6E5;
+    const SLATE_TRACK = 0x0B131C;
+    const SLATE_BORDER = 0x1D2D3E;
+    const POD_BG = 0x081018;
+    const GRID = 0x1B2B3C;
+    const LABEL_MUTED = 0x8BA4BC;
+    const TEXT_PRIMARY = 0xF6FAFF;
+    const TEXT_SECONDARY = 0xCFE0F0;
+    const TREND_UP = 0x00F5A0;
     const ALERT_CRIMSON = 0xFF2A55;
-    const ALERT_HALO = 0x450615;
-    const ALERT_CORE = 0xFFE6EC;
+    const ALERT_HALO = 0x470717;
+    const ALERT_CORE = 0xFFE8EE;
+
     // Case-insensitive substring helper for Garmin Training Status strings.
     function containsStatus(statusStr as Lang.String?, keywordUpper as Lang.String) as Lang.Boolean {
         if (statusStr == null) {
@@ -86,14 +91,14 @@ module AuraTheme {
 
     function paletteFor(mode as Lang.Symbol) as AuraPalette {
         if (mode == :RECOVERY_FOCUS) {
-            return new AuraPalette(:RECOVERY_FOCUS, 0x3D120A, 0xFF5A36, 0xFFEAE3, 0x802D1B);
+            return new AuraPalette(:RECOVERY_FOCUS, 0x471408, 0xFF643B, 0xFFECE6, 0x8F3119);
         }
         if (mode == :PEAK_COMBAT) {
-            return new AuraPalette(:PEAK_COMBAT, 0x3D2E00, 0xFFD60A, 0xFFFBE6, 0x806800);
+            return new AuraPalette(:PEAK_COMBAT, 0x473400, 0xFFD21F, 0xFFFBE6, 0x8C6F00);
         }
         if (mode == :AWAKENED) {
-            return new AuraPalette(:AWAKENED, 0x2A0845, 0xB35CFF, 0xF6E6FF, 0x5A238C);
+            return new AuraPalette(:AWAKENED, 0x320A54, 0xBF6BFF, 0xF7EAFF, 0x6E2BA6);
         }
-        return new AuraPalette(:SYSTEM_DEFAULT, 0x002B3D, 0x00E5FF, 0xE6FCFF, 0x006680);
+        return new AuraPalette(:SYSTEM_DEFAULT, 0x003B4D, 0x00E5FF, 0xECFEFF, 0x00738A);
     }
 }
