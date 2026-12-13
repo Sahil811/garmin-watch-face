@@ -4,7 +4,7 @@ using Toybox.System;
 using Toybox.Test;
 using Toybox.WatchUi;
 
-// Unit tests for WarriorHudView formatting, rendering, and delegate zone hit-testing.
+// Unit tests for WarriorHudView formatting, rendering, and dynamic delegate zone hit-testing.
 
 (:test)
 function formatHourHandles12And24HourModes(logger as Test.Logger) as Lang.Boolean {
@@ -28,15 +28,25 @@ function formatCompactStepsAndThousands(logger as Test.Logger) as Lang.Boolean {
 
 (:test)
 function delegateHitTestsExpectedComplicationZones(logger as Test.Logger) as Lang.Boolean {
+    // Default SYSTEM_DEFAULT: Week | Sleep | VO2
     Test.assert(WarriorWatchFaceDelegate.zoneAtPoint(227, 46) == :TRAINING_STATUS);
-    Test.assert(WarriorWatchFaceDelegate.zoneAtPoint(30, 227) == :BODY_BATTERY);
-    Test.assert(WarriorWatchFaceDelegate.zoneAtPoint(424, 227) == :STEPS);
-    Test.assert(WarriorWatchFaceDelegate.zoneAtPoint(110, 280) == :SLEEP);
-    Test.assert(WarriorWatchFaceDelegate.zoneAtPoint(227, 280) == :TRAINING_STATUS);
-    Test.assert(WarriorWatchFaceDelegate.zoneAtPoint(340, 280) == :INTENSITY_MINUTES);
+    Test.assert(WarriorWatchFaceDelegate.zoneAtPoint(35, 227) == :BODY_BATTERY);
+    Test.assert(WarriorWatchFaceDelegate.zoneAtPoint(420, 227) == :STEPS);
+    Test.assert(WarriorWatchFaceDelegate.zoneAtPoint(110, 280) == :INTENSITY_MINUTES);
+    Test.assert(WarriorWatchFaceDelegate.zoneAtPoint(227, 280) == :SLEEP);
+    Test.assert(WarriorWatchFaceDelegate.zoneAtPoint(340, 280) == :TRAINING_STATUS);
     Test.assert(WarriorWatchFaceDelegate.zoneAtPoint(227, 340) == :STRESS);
     Test.assert(WarriorWatchFaceDelegate.zoneAtPoint(227, 175) == :CLOCK_SURGE);
     Test.assert(WarriorWatchFaceDelegate.zoneAtPoint(10, 10) == null);
+
+    // Dynamic mode-aware Focus Band routing across all transformation states
+    Test.assert(WarriorWatchFaceDelegate.zoneAtPointForMode(227, 280, :AWAKENED) == :STEPS);
+    Test.assert(WarriorWatchFaceDelegate.zoneAtPointForMode(110, 280, :AWAKENED) == :SLEEP);
+    Test.assert(WarriorWatchFaceDelegate.zoneAtPointForMode(110, 280, :PEAK_COMBAT) == :RECOVERY);
+    Test.assert(WarriorWatchFaceDelegate.zoneAtPointForMode(227, 280, :PEAK_COMBAT) == :TRAINING_STATUS);
+    Test.assert(WarriorWatchFaceDelegate.zoneAtPointForMode(110, 280, :ULTRA_INSTINCT) == :STEPS);
+    Test.assert(WarriorWatchFaceDelegate.zoneAtPointForMode(227, 280, :ULTRA_INSTINCT) == :TRAINING_STATUS);
+    Test.assert(WarriorWatchFaceDelegate.zoneAtPointForMode(227, 280, :RECOVERY_FOCUS) == :RECOVERY);
     return true;
 }
 
@@ -63,7 +73,7 @@ function telemetryAndViewInstantiateAndRenderOnFr970(logger as Test.Logger) as L
             view.onLayout(dc);
             view.onShow();
             view.triggerAuraSurge();
-            // Simulate multiple wake frames (12.5 FPS comet/aura + static cache hit)
+            // Simulate multiple wake frames (12.5 FPS comet + 2.2s Nakamura surge + static cache hit)
             view.onUpdate(dc);
             view.onCometTick();
             view.onUpdate(dc);
@@ -103,19 +113,17 @@ function smoothCometAndAllAuraPalettesRenderCleanly(logger as Test.Logger) as La
                 var pal = AuraTheme.paletteFor(modes[i]);
                 HudPrimitives.drawBezelDial(dc, 227, 227, pal.primary);
                 HudPrimitives.drawSmoothSecondsComet(dc, 227, 227, angles[i], pal);
-                HudPrimitives.drawLiveKiAura(dc, 227, 227, 1200 + i * 250, 1800, pal);
+                HudPrimitives.drawNakamuraSakugaSurge(dc, 227, 227, 1200 + i * 250, 1900, pal);
                 HudPrimitives.drawSaiyanCrest(dc, 227, 46, pal);
-                HudPrimitives.drawSlimEnergyRail(dc, 227, 227, 196, 222, 316, 16, 0.75f, pal.primary, true, true);
+                HudPrimitives.drawCurvedEnergyRail(dc, 227, 227, 197, 220, 318, 16, 0.75f, pal.primary, true, false, true);
             }
         }
     }
-    Test.assertEqual(WarriorEngine.saiyanBadgeForRank("S+"), "MUI");
-    Test.assertEqual(WarriorEngine.saiyanBadgeForRank("S"), "SSJ GOD");
-    Test.assertEqual(WarriorEngine.saiyanBadgeForRank("A"), "SAIYAN");
+    Test.assertEqual(AuraTheme.paletteFor(:ULTRA_INSTINCT).primary, 0xB8D4FF);
     Test.assertEqual(HudPrimitives.sampleRamp([0x000000, 0xFFFFFF], [0.0f, 1.0f], 0.0f), 0x000000);
     Test.assertEqual(HudPrimitives.sampleRamp([0x000000, 0xFFFFFF], [0.0f, 1.0f], 1.0f), 0xFFFFFF);
 
-    // Verify all 5 mode-specific Goku backdrop resources load cleanly on fr970
+    // Verify all 5 compact 160x152 Goku bust resources load cleanly on fr970
     var bgRes = [
         Rez.Drawables.GokuBgDefault,
         Rez.Drawables.GokuBgAwakened,
@@ -126,6 +134,10 @@ function smoothCometAndAllAuraPalettesRenderCleanly(logger as Test.Logger) as La
     for (var j = 0; j < bgRes.size(); j++) {
         var bmp = WatchUi.loadResource(bgRes[j]) as WatchUi.BitmapResource?;
         Test.assert(bmp != null);
+        if (bmp != null) {
+            Test.assertEqual(bmp.getWidth(), 160);
+            Test.assertEqual(bmp.getHeight(), 152);
+        }
     }
     return true;
 }

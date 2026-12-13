@@ -27,19 +27,19 @@ class AuraPalette {
 }
 
 module AuraTheme {
-    // Constant structural & dual-aura accents (MK.IX Ultra Instinct fr970)
+    // Constant structural & neutral readouts (Google OLED + Nakamura Edition)
     const BG = 0x000000;
     const SLATE = 0x131D27;
-    const SLATE_TRACK = 0x141D28;
-    const SLATE_BORDER = 0x283748;
-    const POD_BG = 0x070C14;
-    const GRID = 0x263547;
-    const LABEL_MUTED = 0x9BB1C7;
+    const SLATE_TRACK = 0x121A24;
+    const SLATE_BORDER = 0x212E3C;
+    const POD_BG = 0x060B11;
+    const GRID = 0x1E2B38;
+    const LABEL_MUTED = 0x90A7BD;
     const STEEL = 0xD8E6F5;
     const TEXT_PRIMARY = 0xF4F8FC;
     const TEXT_SECONDARY = 0xCFE0F0;
-    const TI_SHADOW = 0xE6F0FA;
-    const TI_MID = 0xF5FAFF;
+    const TI_SHADOW = 0xEDF3FA;
+    const TI_MID = 0xF7FAFD;
     const TI_TOP = 0xFFFFFF;
     const TREND_UP = 0x2EE6A6;
     const GOLD = 0xFFD166;
@@ -110,7 +110,7 @@ module AuraTheme {
             return new AuraPalette(:RECOVERY_FOCUS, 0x420906, 0xFF453A, 0xFFE3DC, 0x991510);
         }
         if (mode == :ULTRA_INSTINCT) {
-            return new AuraPalette(:ULTRA_INSTINCT, 0x003442, 0x00E5FF, 0xFFFFFF, 0x007A99);
+            return new AuraPalette(:ULTRA_INSTINCT, 0x1D2A42, 0xB8D4FF, 0xFFFFFF, 0x637CA6);
         }
         if (mode == :PEAK_COMBAT) {
             return new AuraPalette(:PEAK_COMBAT, 0x422E00, 0xFFC933, 0xFFF7D6, 0x996B00);

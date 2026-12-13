@@ -36,8 +36,8 @@ def main() -> int:
     bg_names = ["goku_bg_ssb.png", "goku_bg_ui_sign.png", "goku_bg_ssj.png", "goku_bg_mui.png", "goku_bg_ssg.png"]
     for bg_name in bg_names:
         im_bg = Image.open(ROOT / "resources/images" / bg_name)
-        assert im_bg.size == (454, 454), f"Expected 454x454 backdrop for {bg_name}, got {im_bg.size}"
-    print(f"Manifest OK: products={prods}, entry={app.attrib['entry']}, perms={perms}, icon={im_icon.size}, bgs={len(bg_names)}x(454, 454)")
+        assert im_bg.size == (160, 152), f"Expected 160x152 bust portrait for {bg_name}, got {im_bg.size}"
+    print(f"Manifest OK: products={prods}, entry={app.attrib['entry']}, perms={perms}, icon={im_icon.size}, bgs={len(bg_names)}x(160, 152)")
 
     # 3. Verify fonts.xml IDs and all .fnt + .png atlas bounds
     fonts_root = ET.parse(ROOT / "resources/fonts/fonts.xml").getroot()
@@ -65,16 +65,18 @@ def main() -> int:
                 char_count += 1
         print(f"Font OK: {fid} ({fname} -> {png_name}, {im.size}, {char_count} glyphs)")
 
-    # 4. Verify MK.VIII circular geometry bounds (center 227,227, outer rails r=197, inner HUD r<=190)
+    # 4. Verify circular geometry bounds (center 227,227, outer rails r=197, inner HUD r<=190, Lv<=212)
     cx, cy = 227, 227
     core_pts = [
         (78, 244), (376, 244), (376, 306), (78, 306),
         (102, 316), (352, 316), (102, 362), (352, 362),
-        (166, 316), (288, 360),
+        (166, 316), (288, 360), (147, 84), (307, 84),
     ]
     max_r = max(math.hypot(px - cx, py - cy) for px, py in core_pts)
     assert max_r <= 198.0, f"Inner HUD point exceeded safe r=198: {max_r:.1f}"
-    print(f"Geometry OK: max inner HUD radius = {max_r:.1f} px")
+    lv_r = math.hypot(148 - cx, 36 - cy)
+    assert lv_r <= 212.0, f"Top-left Lv label exceeded safe r=212: {lv_r:.1f}"
+    print(f"Geometry OK: max inner HUD radius = {max_r:.1f} px, Lv crown radius = {lv_r:.1f} px")
 
     # 5. Check source/ & test/ Monkey C files exist and have zero Arches leftovers
     mc_files = sorted(list((ROOT / "source").glob("*.mc")) + list((ROOT / "test").glob("*.mc")))

@@ -36,7 +36,7 @@ module WarriorConfig {
     // Automatically throttle continuous comet & suppress live aura surges when watch battery <= this % (unless charging)
     const LOW_BATTERY_POWER_SAVE_PCT = 20;
 
-    // Battery-safe procedural Ki aura motes, drifting rim wisps & clock-hold/wake Ki surge
+    // Battery-safe Yutaka Nakamura sakuga surge (wrist-wake & clock-hold kinetic burst)
     const ENABLE_LIVE_AURA = true;
     const AURA_SURGE_DURATION_MS = 2200;
 

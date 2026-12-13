@@ -2,8 +2,8 @@ using Toybox.Complications;
 using Toybox.Lang;
 using Toybox.WatchUi;
 
-// Touch-and-hold complication launcher for Ultimate Warrior MK.X HUD zones.
-// Maps outer r=196 rails, Saiyan crest, focus band, and bio-wave scope to native fr970 glances.
+// Touch-and-hold complication launcher & Sakuga Surge trigger for Ultimate Warrior fr970.
+// Adapts 3-slot Focus Band hit targets dynamically to the active AuraMode.
 class WarriorWatchFaceDelegate extends WatchUi.WatchFaceDelegate {
     private var _view as WarriorHudView;
 
@@ -14,11 +14,11 @@ class WarriorWatchFaceDelegate extends WatchUi.WatchFaceDelegate {
 
     function onPress(evt as WatchUi.ClickEvent) as Lang.Boolean {
         try {
-            if (!(Toybox has :Complications) || _view.isLowPower()) {
+            if (_view.isLowPower()) {
                 return false;
             }
             var xy = evt.getCoordinates();
-            var zone = zoneAtPoint(xy[0], xy[1]);
+            var zone = zoneAtPointForMode(xy[0], xy[1], _view.getCurrentAuraMode());
             if (zone == null) {
                 return false;
             }
@@ -26,6 +26,9 @@ class WarriorWatchFaceDelegate extends WatchUi.WatchFaceDelegate {
                 _view.triggerAuraSurge();
                 WatchUi.requestUpdate();
                 return true;
+            }
+            if (!(Toybox has :Complications)) {
+                return false;
             }
             var mgr = _view.getTelemetryManager();
             var id = mgr.getComplicationIdForZone(zone);
@@ -40,38 +43,66 @@ class WarriorWatchFaceDelegate extends WatchUi.WatchFaceDelegate {
     }
 
     static function zoneAtPoint(x as Lang.Number, y as Lang.Number) as Lang.Symbol? {
+        return zoneAtPointForMode(x, y, :SYSTEM_DEFAULT);
+    }
+
+    static function zoneAtPointForMode(
+        x as Lang.Number,
+        y as Lang.Number,
+        auraMode as Lang.Symbol
+    ) as Lang.Symbol? {
         // Top Saiyan Crest & Status -> Training Status
-        if (y < 86 && x >= 135 && x <= 319) {
+        if (y < 90 && x >= 140 && x <= 314) {
             return :TRAINING_STATUS;
         }
         // Left Outer HP Rail -> Body Battery
-        if (x < 78 && y >= 75 && y <= 375) {
+        if (x < 86 && y >= 82 && y <= 368) {
             return :BODY_BATTERY;
         }
         // Right Outer Quest Rail -> Steps
-        if (x > 376 && y >= 75 && y <= 375) {
+        if (x > 368 && y >= 82 && y <= 368) {
             return :STEPS;
         }
         // Upper Right Live HR -> Heart Rate
-        if (x >= 230 && x <= 370 && y >= 86 && y <= 116) {
+        if (x >= 230 && x <= 368 && y >= 90 && y <= 120) {
             return :HEART_RATE;
         }
-        // Center Hero Clock & Goku -> Interactive Ki Power-Up Surge on touch-and-hold
-        if (x >= 88 && x <= 366 && y >= 116 && y <= 234) {
+        // Center Hero Clock & Goku Bust -> Interactive Nakamura Sakuga Surge
+        if (x >= 94 && x <= 360 && y >= 118 && y <= 236) {
             return :CLOCK_SURGE;
         }
-        // 3-Slot Focus Band: Sleep | VO2 Max | Week (x = 62..392, y = 244..310)
-        if (y >= 244 && y <= 310) {
-            if (x >= 62 && x < 168) { return :SLEEP; }
-            if (x >= 168 && x <= 286) { return :TRAINING_STATUS; }
-            if (x > 286 && x <= 392) { return :INTENSITY_MINUTES; }
+        // 3-Slot Focus Band (x = 70..384, y = 242..308) adapted to active AuraMode
+        if (y >= 242 && y <= 308 && x >= 70 && x <= 384) {
+            var slot = (x < 171) ? 0 : ((x <= 283) ? 1 : 2);
+            return focusZoneForSlot(auraMode, slot);
         }
-        // Lower Bio-Bridge: HP | Bio-Wave Sparkline | Steps (y = 314..372)
-        if (y >= 314 && y <= 372) {
-            if (x >= 84 && x < 164) { return :BODY_BATTERY; }
+        // Lower Bio-Bridge: HP | Bio-Wave Sparkline | Steps (y = 312..368)
+        if (y >= 312 && y <= 368) {
+            if (x >= 94 && x < 164) { return :BODY_BATTERY; }
             if (x >= 164 && x <= 290) { return (WarriorConfig.GRAPH_MODE == :HR) ? :HEART_RATE : :STRESS; }
-            if (x > 290 && x <= 370) { return :STEPS; }
+            if (x > 290 && x <= 362) { return :STEPS; }
         }
         return null;
+    }
+
+    private static function focusZoneForSlot(auraMode as Lang.Symbol, slot as Lang.Number) as Lang.Symbol {
+        if (auraMode == :AWAKENED) {
+            // Sleep | Goal % | Week
+            return (slot == 0) ? :SLEEP : ((slot == 1) ? :STEPS : :INTENSITY_MINUTES);
+        }
+        if (auraMode == :PEAK_COMBAT) {
+            // Recover | VO2 | Week
+            return (slot == 0) ? :RECOVERY : ((slot == 1) ? :TRAINING_STATUS : :INTENSITY_MINUTES);
+        }
+        if (auraMode == :ULTRA_INSTINCT) {
+            // Goal % | VO2 | Week
+            return (slot == 0) ? :STEPS : ((slot == 1) ? :TRAINING_STATUS : :INTENSITY_MINUTES);
+        }
+        if (auraMode == :RECOVERY_FOCUS) {
+            // Sleep | Recover | Week
+            return (slot == 0) ? :SLEEP : ((slot == 1) ? :RECOVERY : :INTENSITY_MINUTES);
+        }
+        // SYSTEM_DEFAULT: Week | Sleep | VO2
+        return (slot == 0) ? :INTENSITY_MINUTES : ((slot == 1) ? :SLEEP : :TRAINING_STATUS);
     }
 }

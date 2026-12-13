@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Ultimate Warrior // MK.X Sleek Titanium OLED — Garmin fr970</title>
+  <title>Ultimate Warrior // Google OLED + Yutaka Nakamura Edition — Garmin fr970</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Big+Shoulders+Display:wght@800&display=swap" rel="stylesheet" />
@@ -15,7 +15,7 @@
       --pill-border: #1e2836;
       --ink: #eef4fa;
       --mute: #7c90a6;
-      --track: #141d28;
+      --track: #121a24;
       --accent: #00D8FF;
     }
 
@@ -114,7 +114,7 @@
       transform: scale(0.31);
       margin: -156px 0;
     }
-    canvas#hud { display: block; width: 454px; height: 454px; }
+    canvas#hud { display: block; width: 454px; height: 454px; cursor: pointer; }
 
     .pill-wrap { position: relative; display: flex; flex-direction: column; align-items: center; }
     .pill-bar {
@@ -206,7 +206,7 @@
   </style>
 </head>
 <body>
-  <div class="corner-title"><strong>ULTIMATE WARRIOR // MK.X</strong> · fr970 454×454 · Sleek Titanium OLED</div>
+  <div class="corner-title"><strong>ULTIMATE WARRIOR // NAKAMURA OLED</strong> · fr970 454×454 · Click Clock to Surge</div>
   <div class="corner-meta" id="cornerMeta">
     <span id="aodShiftMeta"></span>
     <span class="opr-wrap" title="AMOLED 80/15/5 discipline & AOD < 10%">
@@ -220,7 +220,7 @@
 
   <main class="stage">
     <div id="screenFrame" class="screen-frame">
-      <canvas id="hud" aria-label="Ultimate Warrior MK.X 454x454 AMOLED watch face"></canvas>
+      <canvas id="hud" aria-label="Ultimate Warrior fr970 454x454 AMOLED watch face"></canvas>
     </div>
 
     <div class="pill-wrap">
@@ -236,14 +236,14 @@
         <button class="pill-btn mode-btn active" data-mode="SYSTEM_DEFAULT" onclick="setMode('SYSTEM_DEFAULT')"><i class="dot" style="--sw:#00D8FF"></i>SSB</button>
         <button class="pill-btn mode-btn" data-mode="AWAKENED" onclick="setMode('AWAKENED')"><i class="dot" style="--sw:#C084FC"></i>UI Sign</button>
         <button class="pill-btn mode-btn" data-mode="PEAK_COMBAT" onclick="setMode('PEAK_COMBAT')"><i class="dot" style="--sw:#FFC933"></i>SSJ</button>
-        <button class="pill-btn mode-btn" data-mode="ULTRA_INSTINCT" onclick="setMode('ULTRA_INSTINCT')"><i class="dot" style="--sw:#E8FBFF"></i>MUI</button>
+        <button class="pill-btn mode-btn" data-mode="ULTRA_INSTINCT" onclick="setMode('ULTRA_INSTINCT')"><i class="dot" style="--sw:#B8D4FF"></i>MUI</button>
         <button class="pill-btn mode-btn" data-mode="RECOVERY_FOCUS" onclick="setMode('RECOVERY_FOCUS')"><i class="dot" style="--sw:#FF453A"></i>SSG</button>
         <button class="pill-btn mode-btn" data-mode="AOD" onclick="setMode('AOD')"><i class="dot" style="--sw:#7c90a6"></i>AOD</button>
 
         <span class="pill-sep"></span>
 
         <button id="btnScale" class="pill-btn" onclick="toggleScale()">1:1 (454px)</button>
-        <button id="btnSurge" class="pill-btn" onclick="triggerSurge()">Ki Surge</button>
+        <button id="btnSurge" class="pill-btn" onclick="triggerSurge()">Sakuga Surge</button>
         <button id="btnGraph" class="pill-btn" onclick="toggleGraph()">Stress 2h</button>
         <button id="btnPreset" class="pill-btn" onclick="cyclePreset()">Active</button>
         <button id="btnBlueprint" class="pill-btn" onclick="toggleBlueprint()">Blueprint</button>
@@ -265,18 +265,18 @@
     canvas.height = SIZE * DPR;
 
     const GEO = {
-      R_BEZEL_OUTER: 221,
-      R_COMET:       216,
-      R_RAIL:        196,
+      R_BEZEL_OUTER: 223,
+      R_COMET:       218,
+      R_RAIL:        197,
       Y_CREST_CTR:   46,
-      Y_STATUS:      76,
-      Y_SHOULDER:    100,
-      Y_HERO_TOP:    116,
-      Y_HERO_BASE:   228,
-      Y_COCKPIT_TOP: 248,
+      Y_STATUS:      84,
+      Y_SHOULDER:    114,
+      Y_HERO_TOP:    121,
+      Y_HERO_BASE:   233,
+      Y_COCKPIT_TOP: 246,
       Y_COCKPIT_BAR: 304,
-      Y_BIO_LBL:     330,
-      Y_BIO_VAL:     358,
+      Y_BIO_LBL:     329,
+      Y_BIO_VAL:     357,
       Y_XP_CAPTION:  384
     };
 
@@ -284,14 +284,14 @@
       SYSTEM_DEFAULT: { p: "#00D8FF", c: "#E8FBFF", d: "#006B80", h: "#003442" },
       AWAKENED:       { p: "#C084FC", c: "#F5EBFF", d: "#6B21A8", h: "#2E0C4D" },
       PEAK_COMBAT:    { p: "#FFC933", c: "#FFF7D6", d: "#996B00", h: "#422E00" },
-      ULTRA_INSTINCT: { p: "#00E5FF", c: "#FFFFFF", d: "#007A99", h: "#003442" },
+      ULTRA_INSTINCT: { p: "#B8D4FF", c: "#FFFFFF", d: "#637CA6", h: "#1D2A42" },
       RECOVERY_FOCUS: { p: "#FF453A", c: "#FFE3DC", d: "#991510", h: "#420906" }
     };
 
     const WHITE = "#F4F8FC";
     const STEEL = "#B8CADB";
-    const LABEL = "#8FA6BC";
-    const TRACK = "#141D28";
+    const LABEL = "#90A7BD";
+    const TRACK = "#121A24";
     const HAIR  = "#212E3C";
     const CRIMSON = "#FF3358";
     const EMERALD = "#2EE6A6";
@@ -373,23 +373,23 @@
       ctx.restore();
     }
 
-    function computeSaiyanTier() {
-      let s = state.vo2 >= 58 ? 60 : state.vo2 >= 54 ? 50 : state.vo2 >= 50 ? 42 : state.vo2 >= 46 ? 32 : 22;
+    function computeRank() {
+      let s = state.vo2 >= 58 ? 60 : state.vo2 >= 54 ? 50 : state.vo2 >= 50 ? 42 : state.vo2 >= 46 ? 32 : state.vo2 >= 42 ? 22 : 12;
       s += Math.min(25, state.level * 2);
       s += state.wk >= 150 ? 15 : state.wk >= 100 ? 10 : state.wk >= 50 ? 5 : 0;
-      if (state.mode === "ULTRA_INSTINCT" || (state.mode === "PEAK_COMBAT" && s >= 75)) return { badge: "MUI", full: "ULTRA INSTINCT" };
-      if (s >= 82) return { badge: "SSJ GOD", full: "SUPER SAIYAN GOD" };
-      if (s >= 68) return { badge: "SAIYAN", full: "ELITE SAIYAN" };
-      if (s >= 54) return { badge: "WARRIOR", full: "SAIYAN WARRIOR" };
-      if (s >= 40) return { badge: "ELITE", full: "LOW-CLASS ELITE" };
-      return { badge: "ROOKIE", full: "INITIATE" };
+      if (state.mode === "ULTRA_INSTINCT" || (state.mode === "PEAK_COMBAT" && s >= 75)) return "S+";
+      if (s >= 82) return "S";
+      if (s >= 68) return "A";
+      if (s >= 54) return "B";
+      if (s >= 40) return "C";
+      if (s >= 28) return "D";
+      return "E";
     }
 
-    function drawSaiyanCrest(cx, cy, pal) {
-      const r = 15;
+    function drawSaiyanCrest(cx, cy, pal, impactGlow = 0) {
       const pts = [
-        [cx, cy - r], [cx + r * 0.92, cy - r * 0.48], [cx + r * 0.92, cy + r * 0.48],
-        [cx, cy + r], [cx - r * 0.92, cy + r * 0.48], [cx - r * 0.92, cy - r * 0.48]
+        [cx, cy - 18], [cx + 18, cy - 9], [cx + 18, cy + 8],
+        [cx, cy + 17], [cx - 18, cy + 8], [cx - 18, cy - 9]
       ];
       ctx.save();
       ctx.beginPath();
@@ -397,42 +397,127 @@
       ctx.closePath();
       ctx.fillStyle = "#060B11";
       ctx.fill();
-      ctx.strokeStyle = alphaHex(pal.p, 0.25);
-      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = alphaHex(pal.p, 0.28 + 0.45 * impactGlow);
+      ctx.lineWidth = 4;
       ctx.stroke();
-      ctx.strokeStyle = pal.p;
-      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = impactGlow > 0.5 ? "#FFFFFF" : pal.p;
+      ctx.lineWidth = 1.8;
       ctx.stroke();
 
-      ctx.strokeStyle = "#FFFFFF";
-      ctx.fillStyle = "#FFFFFF";
-      ctx.lineWidth = 1.5;
-      ctx.lineJoin = "round";
-      ctx.beginPath();
-      ctx.moveTo(cx - 7.5, cy - 2.5);
-      ctx.lineTo(cx - 5.0, cy + 3.5);
-      ctx.lineTo(cx, cy + 7.5);
-      ctx.lineTo(cx + 5.0, cy + 3.5);
-      ctx.lineTo(cx + 7.5, cy - 2.5);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(cx, cy - 7.5);
-      ctx.lineTo(cx + 2.2, cy + 1);
-      ctx.lineTo(cx, cy + 6.5);
-      ctx.lineTo(cx - 2.2, cy + 1);
-      ctx.closePath();
-      ctx.fill();
-
-      // Subtle 4-star Dragon Ball accent on crest corner
-      const dbX = cx + 12.5, dbY = cy - 10.5;
+      // Subtle 4-star Dragon Ball pip on upper-right crest edge
+      const dbX = cx + 15, dbY = cy - 11;
       ctx.fillStyle = "#FFB703";
-      ctx.beginPath(); ctx.arc(dbX, dbY, 4.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(dbX, dbY, 3.8, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = "#B80D24";
-      ctx.fillRect(dbX - 1.4, dbY - 1.2, 1.1, 1.1);
-      ctx.fillRect(dbX + 0.6, dbY - 1.2, 1.1, 1.1);
-      ctx.fillRect(dbX - 1.2, dbY + 0.8, 1.1, 1.1);
-      ctx.fillRect(dbX + 0.8, dbY + 0.8, 1.1, 1.1);
+      ctx.fillRect(dbX - 1.3, dbY - 1.1, 1, 1);
+      ctx.fillRect(dbX + 0.5, dbY - 1.1, 1, 1);
+      ctx.fillRect(dbX - 1.1, dbY + 0.7, 1, 1);
+      ctx.fillRect(dbX + 0.7, dbY + 0.7, 1, 1);
       ctx.restore();
+    }
+
+    function drawYutaponShard(cx, cy, sz, rotDeg, primHex, coreHex, alpha) {
+      if (alpha <= 0.02 || sz <= 0.8) return;
+      const pts = [];
+      for (let k = 0; k < 4; k++) {
+        const a = ((rotDeg + k * 90 + (k % 2 === 0 ? 16 : -16)) * Math.PI) / 180;
+        const rk = sz * (k % 2 === 0 ? 1.18 : 0.76);
+        pts.push([cx + rk * Math.cos(a), cy + rk * Math.sin(a)]);
+      }
+      ctx.save();
+      ctx.beginPath();
+      pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+      ctx.closePath();
+      ctx.fillStyle = alphaHex(primHex, 0.90 * alpha);
+      ctx.fill();
+      ctx.strokeStyle = alphaHex(coreHex, 0.95 * alpha);
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+
+      ctx.beginPath();
+      pts.forEach((p, i) => {
+        const ix = cx + (p[0] - cx) * 0.44;
+        const iy = cy + (p[1] - cy) * 0.44;
+        i ? ctx.lineTo(ix, iy) : ctx.moveTo(ix, iy);
+      });
+      ctx.closePath();
+      ctx.fillStyle = alphaHex("#FFFFFF", 0.95 * alpha);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawNakamuraSakugaSurge(nowMs, surgeRem, pal) {
+      if (surgeRem <= 0) return;
+      const dur = 2200;
+      const t = Math.max(0, Math.min(1, 1 - surgeRem / dur));
+      const ease = 1 - Math.pow(1 - t, 3);
+      const fade = 1 - t;
+      const impactFlash = t < 0.09 ? 1 - t / 0.09 : 0;
+
+      // 1. Impact frame bezel flash (0-200ms) + 4 counter-rotating kinetic slash arcs on r = 218
+      if (impactFlash > 0) {
+        drawArc(GEO.R_COMET, 0, 359.9, alphaHex("#FFFFFF", 0.55 * impactFlash), 3.0, true, "butt");
+      }
+      for (const base of [45, 135, 225, 315]) {
+        const dir = base === 45 || base === 225 ? 1 : -1;
+        const a0 = base + dir * ease * 72;
+        drawArc(GEO.R_COMET, a0 - 11, a0 + 11, alphaHex(pal.p, 0.88 * fade), 4.0, true, "round");
+        drawArc(GEO.R_COMET, a0 - 2, a0 + 11, alphaHex("#FFFFFF", 0.95 * fade), 1.8, true, "round");
+      }
+
+      // 2. Flanking pure-black speed lanes (x = 54..92 and 362..400, strictly clear of 00..23:59 digits & rails)
+      for (const side of [-1, 1]) {
+        const slashes = [
+          [142, -10, 22],
+          [174, -3, 28],
+          [206, 9, 22]
+        ];
+        slashes.forEach(([y0, dy, len], idx) => {
+          const travel = Math.round(ease * 12);
+          const xIn = CX + side * (138 + travel);
+          const xOut = xIn + side * len;
+          ctx.strokeStyle = alphaHex(pal.p, 0.85 * fade);
+          ctx.lineWidth = 2.0;
+          ctx.beginPath(); ctx.moveTo(xIn, y0); ctx.lineTo(xOut, y0 + dy); ctx.stroke();
+
+          ctx.strokeStyle = alphaHex("#FFFFFF", 0.95 * fade);
+          ctx.lineWidth = 1.0;
+          ctx.beginPath(); ctx.moveTo(xIn + side * 6, y0 + dy * 0.25); ctx.lineTo(xOut, y0 + dy); ctx.stroke();
+        });
+
+        // Stepped Nakamura angular lightning inside flanking pocket (x = CX +/- 138..162)
+        const flick = (Math.floor(nowMs / 85) % 3) - 1;
+        const lx = CX + side * 140;
+        const pts = [
+          [lx, 146 + flick * 3],
+          [lx + side * 16, 162],
+          [lx + side * 6, 176 - flick * 2],
+          [lx + side * 22, 194],
+          [lx + side * 10, 212 + flick * 3]
+        ];
+        ctx.lineJoin = "miter";
+        ctx.strokeStyle = alphaHex(pal.p, 0.90 * fade);
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+        ctx.stroke();
+        ctx.strokeStyle = alphaHex("#FFFFFF", 0.96 * fade);
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+      }
+
+      // 3. Yutapon Diamond Debris Shards launching into safe black pockets
+      const shards = [
+        [78 - ease * 16, 152 - ease * 8, 6.2, 24 + t * 75],
+        [82 - ease * 12, 210 + ease * 10, 5.4, -32 + t * 55],
+        [376 + ease * 16, 150 - ease * 8, 6.2, -26 - t * 75],
+        [372 + ease * 12, 212 + ease * 10, 5.4, 38 - t * 55],
+        [154 - ease * 10, 358 + ease * 8, 4.6, 18 + t * 50],
+        [300 + ease * 10, 358 + ease * 8, 4.6, -18 - t * 50]
+      ];
+      shards.forEach(([sx, sy, sz, rot]) => {
+        drawYutaponShard(sx, sy, sz * (0.65 + 0.35 * fade), rot, pal.p, pal.c, fade);
+      });
     }
 
     function drawBlueprintOverlay() {
@@ -451,13 +536,13 @@
 
       const bands = [
         [GEO.Y_CREST_CTR, "Y=46 CREST"],
-        [GEO.Y_STATUS,    "Y=76 STATUS"],
-        [GEO.Y_SHOULDER,  "Y=100 DATE/HR"],
-        [GEO.Y_HERO_TOP,  "Y=116 HERO"],
-        [GEO.Y_HERO_BASE, "Y=228 BASE"],
-        [GEO.Y_COCKPIT_TOP,"Y=248 FOCUS"],
-        [GEO.Y_BIO_LBL,   "Y=330 BIO"],
-        [GEO.Y_XP_CAPTION,"Y=386 XP"]
+        [GEO.Y_STATUS,    "Y=84 STATUS"],
+        [GEO.Y_SHOULDER,  "Y=114 DATE/HR"],
+        [GEO.Y_HERO_TOP,  "Y=121 HERO"],
+        [GEO.Y_HERO_BASE, "Y=233 BASE"],
+        [GEO.Y_COCKPIT_TOP,"Y=246 FOCUS"],
+        [GEO.Y_BIO_LBL,   "Y=329 BIO"],
+        [GEO.Y_XP_CAPTION,"Y=384 XP"]
       ];
       ctx.font = "600 9.5px monospace";
       ctx.textAlign = "left";
@@ -469,8 +554,8 @@
       });
       ctx.fillStyle = "rgba(255, 209, 102, 0.95)";
       ctx.textAlign = "right";
-      ctx.fillText("R=216 COMET", SIZE - 34, 150);
-      ctx.fillText("R=196 RAIL", SIZE - 44, 172);
+      ctx.fillText("R=218 COMET", SIZE - 34, 150);
+      ctx.fillText("R=197 RAIL", SIZE - 44, 172);
       ctx.restore();
     }
 
@@ -486,7 +571,7 @@
       const mm = String(now.getMinutes()).padStart(2, "0");
       const sec = now.getSeconds();
       const ms = now.getMilliseconds();
-      const tier = computeSaiyanTier();
+      const rank = computeRank();
 
       document.getElementById("cornerMeta").classList.toggle("aod-active", state.mode === "AOD");
 
@@ -508,11 +593,11 @@
           ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke();
         }
 
-        const sz = 142;
+        const sz = 144;
         ctx.font = HERO(sz);
-        const asc = ctx.measureText("0").actualBoundingBoxAscent || 102;
+        const asc = ctx.measureText("0").actualBoundingBoxAscent || 104;
         const baseY = CY + dy + asc / 2 - 8;
-        const gap = 26;
+        const gap = 32;
 
         ctx.lineJoin = "round";
         ctx.lineWidth = 1.6;
@@ -531,7 +616,7 @@
           ctx.stroke();
         }
 
-        drawText(`${tier.badge}  ·  LV ${state.level}  ·  HP ${state.bb}`, CX + dx, baseY + 34, COND(600, 15), "#6D8298", "center");
+        drawText(`RANK ${rank}  ·  LV ${state.level}  ·  HP ${state.bb}`, CX + dx, baseY + 34, COND(600, 15), "#6D8298", "center");
         if (state.blueprint) drawBlueprintOverlay();
         measureOPR(nowMs, forceOpr);
         return;
@@ -541,29 +626,33 @@
       const T = THEMES[state.mode];
       const hpLow = state.bb > 0 && state.bb < 20;
       const HT = hpLow ? { p: CRIMSON, c: "#FFE8EE" } : T;
+      const surgeRem = Math.max(0, state.surgeUntil - nowMs);
+      const impactGlow = surgeRem > 2000 ? (surgeRem - 2000) / 200 : 0;
 
       /* -----------------------------------------------------------------------
-         0. DEEP-CONTRAST GOKU BUST & ATMOSPHERIC KI BACKDROP (pure black perimeter)
+         0. CRISP 160x152 GOKU UPPER-BUST PORTRAIT (fades cleanly to #000000 by y=236)
          ----------------------------------------------------------------------- */
       const modeImg = MODE_IMAGES[state.mode];
       if (modeImg && modeImg.complete && modeImg.naturalWidth > 0) {
-        ctx.drawImage(modeImg, 0, 0, SIZE, SIZE);
+        ctx.drawImage(modeImg, CX - 80, 84, 160, 152);
       }
 
       /* -----------------------------------------------------------------------
-         1. OUTER 60-TICK CHRONOGRAPH BEZEL + SMOOTH COMET (r = 218.5)
+         1. VECTOR RIM AURA + 60-TICK CHRONOGRAPH BEZEL + SMOOTH COMET (r = 218)
          ----------------------------------------------------------------------- */
-      drawArc(GEO.R_COMET, 0, 359.9, "rgba(255, 255, 255, 0.08)", 1, true, "butt");
+      drawArc(GEO.R_COMET, 0, 359.9, alphaHex(T.p, 0.16), 4.0, true, "butt");
+      drawArc(GEO.R_COMET, 0, 359.9, alphaHex(T.p, 0.42), 1.0, true, "butt");
+
       for (let i = 1; i < 60; i++) {
         const cardinal = i % 15 === 0;
         const major = i % 5 === 0;
-        const rIn = cardinal ? 210 : major ? 213 : 216;
+        const rIn = cardinal ? 212 : major ? 215 : 218;
         const p1 = polar(rIn, i * 6);
         const p2 = polar(GEO.R_BEZEL_OUTER, i * 6);
         ctx.beginPath();
         ctx.moveTo(p1[0], p1[1]);
         ctx.lineTo(p2[0], p2[1]);
-        ctx.strokeStyle = cardinal ? "rgba(220, 236, 252, 0.55)" : major ? "rgba(180, 205, 230, 0.30)" : "rgba(140, 165, 190, 0.14)";
+        ctx.strokeStyle = cardinal ? "rgba(170, 195, 220, 0.50)" : major ? "rgba(130, 160, 190, 0.25)" : "rgba(100, 125, 155, 0.12)";
         ctx.lineWidth = cardinal ? 2.0 : 1.0;
         ctx.lineCap = "butt";
         ctx.stroke();
@@ -578,88 +667,21 @@
       for (let i = 0; i < tailSteps; i++) {
         const a1 = secDeg - i * 1.9;
         const a0 = a1 - 2.1;
-        const a = 0.82 * Math.pow(1 - i / tailSteps, 2.0);
-        drawArc(GEO.R_COMET, a0, a1, alphaHex(T.p, a), 2.8 * (1 - i / (tailSteps * 1.35)), true, "round");
+        const a = 0.85 * Math.pow(1 - i / tailSteps, 2.0);
+        drawArc(GEO.R_COMET, a0, a1, alphaHex(T.p, a), 3.0 * (1 - i / (tailSteps * 1.35)), true, "round");
       }
       const sp = polar(GEO.R_COMET, secDeg);
-      ctx.fillStyle = alphaHex(T.p, 0.34);
-      ctx.beginPath(); ctx.arc(sp[0], sp[1], 5.4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = alphaHex(T.p, 0.36);
+      ctx.beginPath(); ctx.arc(sp[0], sp[1], 5.6, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = T.p;
-      ctx.beginPath(); ctx.arc(sp[0], sp[1], 3.0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(sp[0], sp[1], 3.2, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = "#FFFFFF";
-      ctx.beginPath(); ctx.arc(sp[0], sp[1], 1.4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(sp[0], sp[1], 1.5, 0, Math.PI * 2); ctx.fill();
 
       /* -----------------------------------------------------------------------
-         1b. LIVE MOVING RIM AURA + GOKU KI MOTES + CLICK-ON-CLOCK SURGE
+         2. CRISP SEGMENTED ENERGY RAILS (r = 197, pure #000000 backdrop)
          ----------------------------------------------------------------------- */
-      const surgeRem = Math.max(0, state.surgeUntil - nowMs);
-      const surgeFrac = surgeRem > 0 ? Math.min(1, surgeRem / 2200) : 0;
-
-      // Drifting counter-rotating outer rim energy wisps (r = 216)
-      const driftDeg = -(nowMs * 0.028) % 360;
-      for (const offset of [0, 180]) {
-        const dBase = driftDeg + offset;
-        drawArc(GEO.R_COMET, dBase - 7, dBase + 7, alphaHex(T.p, 0.32 + 0.28 * surgeFrac), 2.2, true, "round");
-        const wp = polar(GEO.R_COMET, dBase + 7);
-        ctx.fillStyle = alphaHex(T.c, 0.55 + 0.35 * surgeFrac);
-        ctx.beginPath(); ctx.arc(wp[0], wp[1], 1.6, 0, Math.PI * 2); ctx.fill();
-      }
-
-      // Subtle rising Ki energy motes & crackling shoulder sparks around Goku
-      const moteOffsets = [-32, -21, -11, 12, 23, 34];
-      for (let i = 0; i < moteOffsets.length; i++) {
-        const phase = ((nowMs * (0.00042 + i * 0.00005) + i * 0.19) % 1);
-        const mx = CX + moteOffsets[i] + Math.sin(phase * Math.PI * 2 + i) * 3.5;
-        const my = 248 - phase * 144;
-        const fade = Math.sin(phase * Math.PI);
-        ctx.fillStyle = alphaHex(i % 2 === 0 ? T.c : T.p, (0.52 + 0.38 * surgeFrac) * fade);
-        ctx.beginPath(); ctx.arc(mx, my, (i % 2 === 0 ? 1.7 : 1.3) + 0.7 * surgeFrac, 0, Math.PI * 2); ctx.fill();
-      }
-
-      // Flickering shoulder lightning wisps near Goku
-      const sparkStep = Math.floor(nowMs / 170) % 4;
-      const sxFlip = sparkStep % 2 === 0 ? 1 : -1;
-      const syOff = (sparkStep % 3) * 14;
-      ctx.strokeStyle = alphaHex(T.c, 0.45 + 0.45 * surgeFrac);
-      ctx.lineWidth = 1.2 + 0.5 * surgeFrac;
-      ctx.beginPath();
-      ctx.moveTo(CX - 34, 152 + syOff);
-      ctx.lineTo(CX - 43, 144 + syOff - 4 * sxFlip);
-      ctx.lineTo(CX - 37, 134 + syOff);
-      ctx.moveTo(CX + 34, 146 + syOff);
-      ctx.lineTo(CX + 43, 138 + syOff + 4 * sxFlip);
-      ctx.lineTo(CX + 37, 128 + syOff);
-      ctx.stroke();
-
-      // Power-Up Ki Surge shockwave + crackling digit aura when triggered
-      if (surgeFrac > 0) {
-        const elapsed = 2200 - surgeRem;
-        if (elapsed < 950) {
-          const wt = elapsed / 950;
-          const wr = 34 + wt * 172;
-          ctx.strokeStyle = alphaHex(T.p, (1 - wt) * 0.65);
-          ctx.lineWidth = 2.6 * (1 - wt * 0.5);
-          ctx.beginPath(); ctx.arc(CX, 174, wr, 0, Math.PI * 2); ctx.stroke();
-          ctx.strokeStyle = alphaHex(T.c, (1 - wt) * 0.85);
-          ctx.lineWidth = 1.1;
-          ctx.beginPath(); ctx.arc(CX, 174, wr, 0, Math.PI * 2); ctx.stroke();
-        }
-        const boltPhase = Math.floor(nowMs / 90) % 3;
-        const j = (boltPhase - 1) * 5;
-        ctx.strokeStyle = alphaHex(T.c, surgeFrac * 0.85);
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.moveTo(CX - 118, 142 + j); ctx.lineTo(CX - 127, 156); ctx.lineTo(CX - 117, 168 - j);
-        ctx.moveTo(CX + 118, 138 - j); ctx.lineTo(CX + 128, 154); ctx.lineTo(CX + 119, 168 + j);
-        ctx.moveTo(CX - 114, 198 + j); ctx.lineTo(CX - 123, 210); ctx.lineTo(CX - 115, 222);
-        ctx.moveTo(CX + 114, 196 - j); ctx.lineTo(CX + 124, 210); ctx.lineTo(CX + 115, 224);
-        ctx.stroke();
-      }
-
-      /* -----------------------------------------------------------------------
-         2. SLIM PRECISION SEGMENTED ENERGY RAILS (r = 204, 4.5px crisp arcs)
-         ----------------------------------------------------------------------- */
-      function drawSlimRail(startDeg, endDeg, segs, gapDeg, ratio, col, cw, midNotch) {
+      function drawRail(startDeg, endDeg, segs, gapDeg, ratio, col, cw, midNotch) {
         const span = Math.abs(endDeg - startDeg);
         const segSpan = (span - gapDeg * (segs - 1)) / segs;
         const lit = Math.round(Math.max(0, Math.min(1, ratio)) * segs);
@@ -669,9 +691,9 @@
           const a1 = cw ? a0 + segSpan : a0 - segSpan;
           if (i < lit) {
             const isTip = i === lit - 1;
-            drawArc(GEO.R_RAIL, a0, a1, isTip ? "#FFFFFF" : col, isTip ? 5.8 : 4.5, cw, "butt");
+            drawArc(GEO.R_RAIL, a0, a1, isTip ? "#FFFFFF" : col, isTip ? 6.6 : 5.4, cw, "butt");
           } else {
-            drawArc(GEO.R_RAIL, a0, a1, TRACK, 3.8, cw, "butt");
+            drawArc(GEO.R_RAIL, a0, a1, TRACK, 4.6, cw, "butt");
           }
         }
         if (midNotch) {
@@ -683,77 +705,77 @@
         }
       }
 
-      drawSlimRail(222, 316, 16, 1.6, state.bb / 100, HT.p, true, true);
-      drawSlimRail(138, 44, 16, 1.6, state.steps / state.stepGoal, T.p, false, true);
-      drawSlimRail(206, 154, 12, 1.6, state.xpPct / 100, T.p, false, false);
+      drawRail(220, 318, 16, 1.6, state.bb / 100, HT.p, true, true);
+      drawRail(140, 42, 16, 1.6, state.steps / state.stepGoal, T.p, false, true);
+      drawRail(208, 152, 12, 1.6, state.xpPct / 100, T.p, false, false);
 
-      drawText(`${state.totalXP.toLocaleString()} XP`, CX, 386, COND(700, 16.5), WHITE, "center");
+      drawText(`${state.totalXP.toLocaleString()} XP`, CX, 384, COND(700, 17.5), WHITE, "center");
 
       /* -----------------------------------------------------------------------
-         3. CLEAN TOP APEX CROWN (y = 26..80, pure OLED black background)
+         3. CLEAN TOP APEX CROWN (compact Lv + Hex Saiyan Crest + Battery + Status)
          ----------------------------------------------------------------------- */
-      ctx.strokeStyle = alphaHex(T.p, 0.38);
+      ctx.strokeStyle = alphaHex(T.p, 0.42);
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(CX - 18, GEO.Y_CREST_CTR); ctx.lineTo(CX - 32, GEO.Y_CREST_CTR); ctx.lineTo(CX - 38, GEO.Y_CREST_CTR + 4);
-      ctx.moveTo(CX + 18, GEO.Y_CREST_CTR); ctx.lineTo(CX + 32, GEO.Y_CREST_CTR); ctx.lineTo(CX + 38, GEO.Y_CREST_CTR + 4);
+      ctx.moveTo(CX - 20, GEO.Y_CREST_CTR); ctx.lineTo(CX - 35, GEO.Y_CREST_CTR); ctx.lineTo(CX - 42, GEO.Y_CREST_CTR + 5);
+      ctx.moveTo(CX + 20, GEO.Y_CREST_CTR); ctx.lineTo(CX + 35, GEO.Y_CREST_CTR); ctx.lineTo(CX + 42, GEO.Y_CREST_CTR + 5);
       ctx.stroke();
 
-      drawSaiyanCrest(CX, GEO.Y_CREST_CTR, T);
-
-      drawText(`Lv ${state.level} · ${tier.badge}`, 196, 51, COND(700, 16), WHITE, "right");
+      drawSaiyanCrest(CX, GEO.Y_CREST_CTR, T, impactGlow);
+      drawText(rank, CX, 53, COND(700, rank.length > 1 ? 18 : 22), WHITE, "center");
+      drawText(`Lv ${state.level}`, 190, 51, COND(700, 17.5), WHITE, "right");
 
       const batLow = state.bat <= 20;
       const batCol = batLow ? CRIMSON : STEEL;
       ctx.strokeStyle = batCol;
       ctx.lineWidth = 1.4;
-      ctx.strokeRect(259, 41, 18, 9);
+      ctx.strokeRect(259, 41, 19, 10);
       ctx.fillStyle = batCol;
-      ctx.fillRect(278, 43.5, 2, 4);
+      ctx.fillRect(279, 43.5, 2, 5);
       ctx.fillStyle = batLow ? CRIMSON : T.p;
-      ctx.fillRect(261, 43, Math.max(1, (14 * state.bat) / 100), 5);
-      drawText(`${state.bat}%`, 284, 51, COND(700, 16), batLow ? CRIMSON : WHITE, "left");
+      ctx.fillRect(261, 43, Math.max(1, (15 * state.bat) / 100), 6);
+      drawText(`${state.bat}%`, 286, 51, COND(700, 17.5), batLow ? CRIMSON : WHITE, "left");
 
-      const pwrTag = state.totalXP >= 9000 ? "OVER 9000" : state.totalXP.toLocaleString();
+      const pwrTag = state.totalXP.toLocaleString();
       const statusTxt =
         state.mode === "RECOVERY_FOCUS" ? "SSG · RECOVERY FOCUS" :
-        state.mode === "ULTRA_INSTINCT" ? `ULTRA INSTINCT · POWER ${pwrTag}` :
+        state.mode === "ULTRA_INSTINCT" ? `ULTRA INSTINCT · ${pwrTag}` :
         state.mode === "PEAK_COMBAT" ? "SUPER SAIYAN · COMBAT READY" :
         state.mode === "AWAKENED" ? "UI SIGN · QUEST CLEARED" :
         state.rec > 0 ? `SSB · COOLDOWN ${state.rec}H` :
         `SSB · POWER ${pwrTag}`;
-      ctx.font = COND(600, 13);
+      ctx.font = COND(600, 14);
       const stW = ctx.measureText(statusTxt).width;
       const stX = CX - (stW + 10) / 2;
       ctx.fillStyle = T.p;
-      ctx.beginPath(); ctx.arc(stX + 3, 73, 2.5, 0, Math.PI * 2); ctx.fill();
-      drawText(statusTxt, stX + 10, 77, COND(600, 13), STEEL, "left");
+      ctx.beginPath(); ctx.arc(stX + 3, 76, 2.8, 0, Math.PI * 2); ctx.fill();
+      drawText(statusTxt, stX + 10, 81, COND(600, 14), STEEL, "left");
 
       /* -----------------------------------------------------------------------
-         4. SHOULDER CONTEXT ROW (y = 100, wide open inside r = 204)
+         4. SHOULDER CONTEXT ROW (y = 104)
          ----------------------------------------------------------------------- */
       const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
       const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
       const dateStr = `${days[now.getDay()]} ${String(now.getDate()).padStart(2, "0")} ${months[now.getMonth()]}`;
 
-      drawText(dateStr, 96, 102, COND(600, 16.5), STEEL, "left");
+      drawText(dateStr, 98, 108, COND(600, 17.5), STEEL, "left");
 
-      drawText("bpm", 358, 102, COND(600, 13), LABEL, "right");
+      drawText("bpm", 354, 108, COND(600, 14), LABEL, "right");
       const hrStr = String(state.hr);
-      ctx.font = COND(700, 24);
+      ctx.font = COND(700, 25);
       const hrW = ctx.measureText(hrStr).width;
-      drawText(hrStr, 330, 102, COND(700, 24), state.hr >= 150 ? CRIMSON : WHITE, "right");
+      drawText(hrStr, 324, 108, COND(700, 25), state.hr >= 150 ? CRIMSON : WHITE, "right");
       const pulse = 1 + 0.08 * Math.sin(nowMs * 0.006);
-      drawHeart(330 - hrW - 11, 95, 4.8 * pulse, state.hr >= 150 ? CRIMSON : T.p);
+      drawHeart(324 - hrW - 12, 101, 5.0 * pulse, state.hr >= 150 ? CRIMSON : T.p);
 
       /* -----------------------------------------------------------------------
-         5. CRISP SOLID HERO TIME BLOCK (y = 116..228, framing Goku's face)
+         5. HERO TIME BLOCK (CX +/- 24 channel cleanly framing Goku's portrait)
          ----------------------------------------------------------------------- */
-      const heroSz = 148;
+      const heroSz = 152;
       ctx.font = HERO(heroSz);
-      const asc = ctx.measureText("0").actualBoundingBoxAscent || 106;
-      const baseY = 120 + asc;
-      const gap = 38;
+      const asc = ctx.measureText("0").actualBoundingBoxAscent || 110;
+      const baseY = 123 + asc;
+      const gap = 48;
 
       ctx.textAlign = "right";
       ctx.fillStyle = "#F7FAFF";
@@ -767,27 +789,24 @@
       ctx.fillStyle = mGrad;
       ctx.fillText(mm, CX + gap / 2, baseY);
 
-      for (const cy of [170, 202]) {
-        ctx.fillStyle = T.p;
-        ctx.beginPath();
-        ctx.moveTo(CX, cy - 4.8); ctx.lineTo(CX + 4.0, cy); ctx.lineTo(CX, cy + 4.8); ctx.lineTo(CX - 4.0, cy);
-        ctx.closePath();
-        ctx.fill();
-      }
+      /* -----------------------------------------------------------------------
+         5b. YUTAKA NAKAMURA SAKUGA SURGE (2.2s wrist-wake / click-on-clock burst)
+         ----------------------------------------------------------------------- */
+      drawNakamuraSakugaSurge(nowMs, surgeRem, T);
 
       /* -----------------------------------------------------------------------
-         6. AIRY 3-SLOT FOCUS BAND (pure #000000 OLED black)
+         6. PURE #000000 3-SLOT FOCUS BAND (Google Wear OS hierarchy)
          ----------------------------------------------------------------------- */
       const goalPct = Math.round((state.steps / state.stepGoal) * 100);
       const mMap = {
         WEEK:  { lbl: "Week",    val: `${state.wk}m`,  frac: Math.min(1, state.wk / 150) },
         SLEEP: { lbl: "Sleep",   val: `${state.sleep}`, frac: state.sleep / 100 },
-        VO2:   { lbl: "VO2 Max", val: `${state.vo2}`,   frac: Math.max(0.10, Math.min(1, (state.vo2 - 34) / 34)), trend: state.vo2Trend },
+        VO2:   { lbl: "VO2",     val: `${state.vo2}`,   frac: Math.max(0.10, Math.min(1, (state.vo2 - 34) / 34)), trend: state.vo2Trend },
         REC:   { lbl: "Recover", val: `${state.rec}h`,  frac: Math.max(0.06, 1 - Math.min(1, state.rec / 24)) },
         GOAL:  { lbl: "Goal",    val: `${goalPct}%`,    frac: Math.min(1, goalPct / 100) }
       };
       const slots = {
-        SYSTEM_DEFAULT: [mMap.SLEEP, mMap.VO2, mMap.WEEK],
+        SYSTEM_DEFAULT: [mMap.WEEK, mMap.SLEEP, mMap.VO2],
         AWAKENED:       [mMap.SLEEP, mMap.GOAL, mMap.WEEK],
         PEAK_COMBAT:    [mMap.REC, mMap.VO2, mMap.WEEK],
         ULTRA_INSTINCT: [mMap.GOAL, mMap.VO2, mMap.WEEK],
@@ -795,17 +814,17 @@
       }[state.mode];
 
       ctx.fillStyle = HAIR;
-      ctx.fillRect(CX - 58, 248, 1, 56);
-      ctx.fillRect(CX + 58, 248, 1, 56);
+      ctx.fillRect(CX - 56, 246, 1, 56);
+      ctx.fillRect(CX + 56, 246, 1, 56);
 
-      const xSlots = [118, CX, 336];
+      const xSlots = [122, CX, 332];
       slots.forEach((c, i) => {
         const isHero = i === 1;
         const x = xSlots[i];
-        drawText(c.lbl, x, isHero ? 258 : 263, COND(600, 14), isHero ? T.p : LABEL, "center");
+        drawText(c.lbl, x, isHero ? 256 : 262, COND(600, 14.5), isHero ? T.p : LABEL, "center");
 
         const valSz = isHero ? 42 : 30;
-        const valY = isHero ? 295 : 294;
+        const valY = isHero ? 294 : 293;
         ctx.font = COND(700, valSz);
         const vw = ctx.measureText(c.val).width;
         const xOff = c.trend ? -5 : 0;
@@ -839,15 +858,15 @@
       /* -----------------------------------------------------------------------
          7. LOWER BIO-BRIDGE (pure #000000 OLED black)
          ----------------------------------------------------------------------- */
-      drawText("HP", 118, 330, COND(600, 14), hpLow ? CRIMSON : LABEL, "center");
-      drawText(String(state.bb), 118, 360, COND(700, 30), hpLow ? CRIMSON : WHITE, "center");
+      drawText("HP", 122, 329, COND(600, 14.5), hpLow ? CRIMSON : LABEL, "center");
+      drawText(String(state.bb), 122, 359, COND(700, 30), hpLow ? CRIMSON : WHITE, "center");
 
       const stLabel = state.steps >= 1000 ? `${(state.steps / 1000).toFixed(1)}K` : String(state.steps);
-      drawText("Steps", 336, 330, COND(600, 14), LABEL, "center");
-      drawText(stLabel, 336, 360, COND(700, 30), state.steps >= state.stepGoal ? T.c : WHITE, "center");
+      drawText("Steps", 332, 329, COND(600, 14.5), LABEL, "center");
+      drawText(stLabel, 332, 359, COND(700, 30), state.steps >= state.stepGoal ? T.c : WHITE, "center");
 
-      const gx = 166, gw = 122, gy = 336, gh = 24;
-      drawText(state.graph === "STRESS" ? "Stress" : "HR", gx, 330, COND(600, 14), LABEL, "left");
+      const gx = 166, gw = 122, gy = 335, gh = 24;
+      drawText(state.graph === "STRESS" ? "Stress" : "HR", gx, 329, COND(600, 14.5), LABEL, "left");
 
       ctx.fillStyle = "#1E2B38";
       for (let dx = gx; dx <= gx + gw; dx += 8) {
@@ -855,7 +874,7 @@
       }
 
       if (state.emptyGraph) {
-        drawText("SYNC", gx + gw, 330, COND(700, 12), T.p, "right");
+        drawText("SYNC", gx + gw, 329, COND(700, 12.5), T.p, "right");
         ctx.setLineDash([3, 4]);
         ctx.strokeStyle = T.d;
         ctx.lineWidth = 1.5;
@@ -868,7 +887,7 @@
         const lastVal = state.graph === "STRESS" ? arr[arr.length - 1] : state.hr;
         const series = [...arr.slice(0, -1), lastVal];
 
-        drawText(String(lastVal), gx + gw, 330, COND(700, 13), T.p, "right");
+        drawText(String(lastVal), gx + gw, 329, COND(700, 13.5), T.p, "right");
 
         const pts = series.map((v, i) => [
           gx + (i / (series.length - 1)) * gw,
@@ -1019,7 +1038,7 @@
       const scaleY = SIZE / rect.height;
       const x = (e.clientX - rect.left) * scaleX;
       const y = (e.clientY - rect.top) * scaleY;
-      if (state.mode !== "AOD" && x >= 88 && x <= 366 && y >= 116 && y <= 234) {
+      if (state.mode !== "AOD" && x >= 94 && x <= 360 && y >= 118 && y <= 236) {
         triggerSurge();
       }
     });
@@ -1098,10 +1117,10 @@
       syncSliders();
 
       Promise.allSettled([
-        document.fonts.load('800 148px "Big Shoulders Display"'),
-        document.fonts.load('700 28px "Barlow Condensed"'),
-        document.fonts.load('600 16px "Barlow Condensed"'),
-        document.fonts.load('500 14px "Barlow Condensed"'),
+        document.fonts.load('800 152px "Big Shoulders Display"'),
+        document.fonts.load('700 30px "Barlow Condensed"'),
+        document.fonts.load('600 18px "Barlow Condensed"'),
+        document.fonts.load('500 15px "Barlow Condensed"'),
         document.fonts.ready
       ]).then(() => {
         drawHUD(performance.now(), true);
