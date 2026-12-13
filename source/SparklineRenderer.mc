@@ -2,10 +2,9 @@ using Toybox.Graphics as Gfx;
 using Toybox.Lang;
 using Toybox.Math;
 
-// MK.VIII Open, Borderless Bio-Wave Sparkline renderer for 2h Stress or HR biofeedback.
-// Connects sparse SensorHistory samples continuously without breaking on empty buckets,
-// renders an RGB-faded vertical gradient wash against 0x000000, a 2-pass luminous curve,
-// glowing endpoint bead, and an intentional standby ECG pulse ('SYNC') when < 3 samples exist.
+// MK.IX Dual-Aura Bio-Wave Sparkline renderer for 2h Stress or HR biofeedback.
+// Renders gold-to-cyan gradient curve over an RGB-faded area wash with crisp shadowed labels
+// so values remain legible over the Goku backdrop.
 module SparklineRenderer {
     function drawBioScope(
         dc as Gfx.Dc,
@@ -19,7 +18,10 @@ module SparklineRenderer {
         pal as AuraPalette,
         tinyFont
     ) as Void {
-        dc.setColor(AuraTheme.LABEL_MUTED, Gfx.COLOR_TRANSPARENT);
+        // Dark halo shadow + warm gold title for readability over lower artwork
+        dc.setColor(0x000000, Gfx.COLOR_TRANSPARENT);
+        dc.drawText(x + 1, y + 1, tinyFont, title, Gfx.TEXT_JUSTIFY_LEFT);
+        dc.setColor(AuraTheme.GOLD_TEXT, Gfx.COLOR_TRANSPARENT);
         dc.drawText(x, y, tinyFont, title, Gfx.TEXT_JUSTIFY_LEFT);
 
         var gx0 = x;
@@ -57,12 +59,14 @@ module SparklineRenderer {
         var spanX = count >= 2 ? (validX[count - 1] - validX[0]) : 0;
 
         if (count < 3 || spanX < 14) {
+            dc.setColor(0x000000, Gfx.COLOR_TRANSPARENT);
+            dc.drawText(x + w + 1, y + 1, tinyFont, "SYNC", Gfx.TEXT_JUSTIFY_RIGHT);
             dc.setColor(pal.primary, Gfx.COLOR_TRANSPARENT);
             dc.drawText(x + w, y, tinyFont, "SYNC", Gfx.TEXT_JUSTIFY_RIGHT);
 
             var midY = gy0 + gh / 2;
             dc.setPenWidth(1);
-            dc.setColor(HudPrimitives.fadeColor(pal.primary, 0.45f), Gfx.COLOR_TRANSPARENT);
+            dc.setColor(HudPrimitives.fadeColor(pal.primary, 0.50f), Gfx.COLOR_TRANSPARENT);
             for (var sx = gx0; sx < gx0 + gw; sx += 7) {
                 var ex = sx + 3;
                 if (ex > gx0 + gw) { ex = gx0 + gw; }
@@ -72,15 +76,18 @@ module SparklineRenderer {
         }
 
         var topVal = liveOverride != null ? liveOverride : lastVal;
-        dc.setColor(pal.primary, Gfx.COLOR_TRANSPARENT);
-        dc.drawText(x + w, y, tinyFont, topVal.format("%d"), Gfx.TEXT_JUSTIFY_RIGHT);
+        var valStr = topVal.format("%d");
+        dc.setColor(0x000000, Gfx.COLOR_TRANSPARENT);
+        dc.drawText(x + w + 1, y + 1, tinyFont, valStr, Gfx.TEXT_JUSTIFY_RIGHT);
+        dc.setColor(AuraTheme.GOLD_TEXT, Gfx.COLOR_TRANSPARENT);
+        dc.drawText(x + w, y, tinyFont, valStr, Gfx.TEXT_JUSTIFY_RIGHT);
 
-        // RGB-faded vertical gradient wash beneath the bio-wave curve
-        drawGradientArea(dc, validX, validY, baseLineY, pal);
+        // Dual-aura RGB-faded vertical gradient wash beneath the bio-wave
+        drawGradientArea(dc, validX, validY, gx0, gw, baseLineY, pal);
 
-        // 2-pass luminous curve
-        drawTrace(dc, validX, validY, 4, HudPrimitives.fadeColor(pal.primary, 0.28f));
-        drawTrace(dc, validX, validY, 2, pal.primary);
+        // 2-pass gold-to-cyan luminous curve
+        drawGradientTrace(dc, validX, validY, gx0, gw, 4, pal, true);
+        drawGradientTrace(dc, validX, validY, gx0, gw, 2, pal, false);
 
         // Bright core terminal bead at the latest valid point
         dc.setColor(0xFFFFFF, Gfx.COLOR_TRANSPARENT);
@@ -91,12 +98,13 @@ module SparklineRenderer {
         dc as Gfx.Dc,
         xs as Lang.Array<Lang.Number>,
         ys as Lang.Array<Lang.Number>,
+        gx0 as Lang.Number,
+        gw as Lang.Number,
         baseLineY as Lang.Number,
         pal as AuraPalette
     ) as Void {
-        var colTop = HudPrimitives.fadeColor(pal.primary, 0.30f);
-        var colMid = HudPrimitives.fadeColor(pal.primary, 0.16f);
-        var colLow = HudPrimitives.fadeColor(pal.primary, 0.06f);
+        var colors = [AuraTheme.AMBER, AuraTheme.TREND_UP, pal.primary];
+        var stops = [0.0f, 0.55f, 1.0f];
 
         for (var i = 1; i < xs.size(); i++) {
             var x0 = xs[i - 1];
@@ -111,36 +119,47 @@ module SparklineRenderer {
                 var yTop = Math.round(y0.toFloat() + (y1 - y0).toFloat() * t).toNumber();
                 var colH = baseLineY - yTop;
                 if (colH <= 1) { continue; }
+                var px = x0 + dx;
+                var u = (gw > 0) ? ((px - gx0).toFloat() / gw.toFloat()) : 0.0f;
+                var baseCol = HudPrimitives.sampleRamp(colors, stops, u);
+
                 var h1 = colH / 3;
                 var h2 = (colH * 2) / 3;
-                var px = x0 + dx;
                 var wBar = (dx + 2 <= spanX) ? 2 : 1;
                 if (h1 > 0) {
-                    dc.setColor(colTop, Gfx.COLOR_TRANSPARENT);
+                    dc.setColor(HudPrimitives.fadeColor(baseCol, 0.30f), Gfx.COLOR_TRANSPARENT);
                     dc.fillRectangle(px, yTop, wBar, h1);
                 }
                 if (h2 > h1) {
-                    dc.setColor(colMid, Gfx.COLOR_TRANSPARENT);
+                    dc.setColor(HudPrimitives.fadeColor(baseCol, 0.16f), Gfx.COLOR_TRANSPARENT);
                     dc.fillRectangle(px, yTop + h1, wBar, h2 - h1);
                 }
                 if (colH > h2) {
-                    dc.setColor(colLow, Gfx.COLOR_TRANSPARENT);
+                    dc.setColor(HudPrimitives.fadeColor(baseCol, 0.06f), Gfx.COLOR_TRANSPARENT);
                     dc.fillRectangle(px, yTop + h2, wBar, colH - h2);
                 }
             }
         }
     }
 
-    function drawTrace(
+    function drawGradientTrace(
         dc as Gfx.Dc,
         xs as Lang.Array<Lang.Number>,
         ys as Lang.Array<Lang.Number>,
+        gx0 as Lang.Number,
+        gw as Lang.Number,
         penW as Lang.Number,
-        col as Lang.Number
+        pal as AuraPalette,
+        isHalo as Lang.Boolean
     ) as Void {
+        var colors = [AuraTheme.AMBER, AuraTheme.TREND_UP, pal.primary];
+        var stops = [0.0f, 0.55f, 1.0f];
         dc.setPenWidth(penW);
-        dc.setColor(col, Gfx.COLOR_TRANSPARENT);
         for (var i = 1; i < xs.size(); i++) {
+            var midX = (xs[i - 1] + xs[i]).toFloat() * 0.5f;
+            var u = (gw > 0) ? ((midX - gx0.toFloat()) / gw.toFloat()) : 0.0f;
+            var c = HudPrimitives.sampleRamp(colors, stops, u);
+            dc.setColor(isHalo ? HudPrimitives.fadeColor(c, 0.28f) : c, Gfx.COLOR_TRANSPARENT);
             dc.drawLine(xs[i - 1], ys[i - 1], xs[i], ys[i]);
         }
     }

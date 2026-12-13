@@ -27,21 +27,28 @@ class AuraPalette {
 }
 
 module AuraTheme {
-    // Constant structural & neutral readouts (MK.VIII fused AMOLED palette)
+    // Constant structural & dual-aura accents (MK.IX Ultra Instinct fr970)
     const BG = 0x000000;
     const SLATE = 0x131D27;
-    const SLATE_TRACK = 0x121A24;
-    const SLATE_BORDER = 0x212E3C;
-    const POD_BG = 0x060B11;
-    const GRID = 0x1E2B38;
-    const LABEL_MUTED = 0x90A7BD;
-    const STEEL = 0xA3B8CC;
+    const SLATE_TRACK = 0x141D28;
+    const SLATE_BORDER = 0x283748;
+    const POD_BG = 0x070C14;
+    const GRID = 0x263547;
+    const LABEL_MUTED = 0x9BB1C7;
+    const STEEL = 0xD8E6F5;
     const TEXT_PRIMARY = 0xF4F8FC;
     const TEXT_SECONDARY = 0xCFE0F0;
-    const TI_SHADOW = 0xEDF3FA;
-    const TI_MID = 0xF7FAFD;
+    const TI_SHADOW = 0xE6F0FA;
+    const TI_MID = 0xF5FAFF;
     const TI_TOP = 0xFFFFFF;
     const TREND_UP = 0x2EE6A6;
+    const GOLD = 0xFFD166;
+    const GOLD_TEXT = 0xFFF0B8;
+    const AMBER = 0xFFB703;
+    const FIRE_ORANGE = 0xFF7A18;
+    const HP_LABEL = 0xFFB88C;
+    const VIOLET = 0xA855F7;
+    const ELECTRIC_BLUE = 0x38BDF8;
     const ALERT_CRIMSON = 0xFF3358;
     const ALERT_HALO = 0x470717;
     const ALERT_CORE = 0xFFE8EE;
@@ -56,10 +63,11 @@ module AuraTheme {
     }
 
     // Evaluates physiological priority (highest first) to pick the active Aura mode:
-    //   1. RECOVERY_FOCUS (low Body Battery < 20, strained/overreaching, or RHR +5 bpm spike)
-    //   2. PEAK_COMBAT (0h recovery AND (Productive/Peaking OR Body Battery >= 75))
-    //   3. AWAKENED (Daily step quest cleared >= 100%)
-    //   4. SYSTEM_DEFAULT
+    //   1. RECOVERY_FOCUS (SSG Red: low Body Battery < 20, strained/overreaching, or RHR +5 bpm spike)
+    //   2. ULTRA_INSTINCT (MUI Silver: 0h recovery AND ready AND daily step quest >= 100%)
+    //   3. PEAK_COMBAT    (SSJ Gold: 0h recovery AND (Productive/Peaking OR Body Battery >= 75))
+    //   4. AWAKENED       (UI Sign Violet: daily step quest cleared >= 100%)
+    //   5. SYSTEM_DEFAULT (SSB Cyan-Blue)
     function selectMode(
         snap as TelemetrySnapshot,
         rhrBaseline as Lang.Float?,
@@ -82,12 +90,15 @@ module AuraTheme {
         var highReady = containsStatus(snap.trainingStatus, "PRODUCTIVE")
             || containsStatus(snap.trainingStatus, "PEAKING")
             || (snap.bodyBattery != null && snap.bodyBattery >= 75);
+        var questDone = (snap.stepGoal > 0 && snap.steps >= snap.stepGoal);
 
+        if (recReady && highReady && questDone) {
+            return :ULTRA_INSTINCT;
+        }
         if (recReady && highReady) {
             return :PEAK_COMBAT;
         }
-
-        if (snap.stepGoal > 0 && snap.steps >= snap.stepGoal) {
+        if (questDone) {
             return :AWAKENED;
         }
 
@@ -96,14 +107,17 @@ module AuraTheme {
 
     function paletteFor(mode as Lang.Symbol) as AuraPalette {
         if (mode == :RECOVERY_FOCUS) {
-            return new AuraPalette(:RECOVERY_FOCUS, 0x3D1208, 0xFF6B4A, 0xFFE3DC, 0xCC4426);
+            return new AuraPalette(:RECOVERY_FOCUS, 0x420906, 0xFF453A, 0xFFE3DC, 0x991510);
+        }
+        if (mode == :ULTRA_INSTINCT) {
+            return new AuraPalette(:ULTRA_INSTINCT, 0x003442, 0x00E5FF, 0xFFFFFF, 0x007A99);
         }
         if (mode == :PEAK_COMBAT) {
-            return new AuraPalette(:PEAK_COMBAT, 0x3D2A00, 0xFFC933, 0xFFF2C2, 0xCC9500);
+            return new AuraPalette(:PEAK_COMBAT, 0x422E00, 0xFFC933, 0xFFF7D6, 0x996B00);
         }
         if (mode == :AWAKENED) {
-            return new AuraPalette(:AWAKENED, 0x2B0C47, 0xC084FC, 0xEEDBFF, 0x8F52CF);
+            return new AuraPalette(:AWAKENED, 0x2E0C4D, 0xC084FC, 0xF5EBFF, 0x6B21A8);
         }
-        return new AuraPalette(:SYSTEM_DEFAULT, 0x003442, 0x00E5FF, 0xCCF8FF, 0x00A6C4);
+        return new AuraPalette(:SYSTEM_DEFAULT, 0x003442, 0x00D8FF, 0xE8FBFF, 0x006B80);
     }
 }

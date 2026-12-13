@@ -10,9 +10,20 @@ if not defined SDK_BIN (
     pause
     exit /b 1
 )
-echo Starting Garmin Connect IQ Simulator...
-start "" "%SDK_BIN%\simulator.exe"
-timeout /t 4 /nobreak >nul
+if not exist "%~dp0bin\warrior.prg" (
+    echo Built binary bin\warrior.prg not found. Run tools\build.ps1 first.
+    pause
+    exit /b 1
+)
+tasklist /FI "IMAGENAME eq simulator.exe" 2>NUL | find /I /N "simulator.exe">NUL
+if "%ERRORLEVEL%"=="0" (
+    echo Garmin Connect IQ Simulator is already running.
+) else (
+    echo Starting Garmin Connect IQ Simulator...
+    start "" "%SDK_BIN%\simulator.exe"
+    timeout /t 5 /nobreak >nul
+)
 echo Loading Ultimate Warrior on Forerunner 970 (fr970)...
+echo (monkeydo stays attached while the watch face runs; check the Simulator window!)
 call "%SDK_BIN%\monkeydo.bat" "%~dp0bin\warrior.prg" fr970
 endlocal

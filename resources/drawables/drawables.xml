@@ -2,4 +2,10 @@
 <resources>
     <!-- 65x65 Ultimate Warrior Launcher Icon for Garmin fr970 -->
     <bitmap id="LauncherIcon" filename="../images/launcher_icon.png"/>
+    <!-- 454x454 Mode-Specific Goku Transformation + Aura Backdrops for fr970 -->
+    <bitmap id="GokuBgDefault" filename="../images/goku_bg_ssb.png" dithering="none"/>
+    <bitmap id="GokuBgAwakened" filename="../images/goku_bg_ui_sign.png" dithering="none"/>
+    <bitmap id="GokuBgPeak" filename="../images/goku_bg_ssj.png" dithering="none"/>
+    <bitmap id="GokuBgUi" filename="../images/goku_bg_mui.png" dithering="none"/>
+    <bitmap id="GokuBgRecovery" filename="../images/goku_bg_ssg.png" dithering="none"/>
 </resources>

@@ -20,7 +20,7 @@ module WarriorConfig {
     const GRAPH_BUCKETS = 36;
 
     // Optional forced palette override for previewing:
-    // null | :SYSTEM_DEFAULT | :AWAKENED | :PEAK_COMBAT | :RECOVERY_FOCUS
+    // null | :SYSTEM_DEFAULT | :AWAKENED | :PEAK_COMBAT | :ULTRA_INSTINCT | :RECOVERY_FOCUS
     const FORCE_THEME = null;
 
     // Show continuous sweeping seconds comet during high-power wake mode

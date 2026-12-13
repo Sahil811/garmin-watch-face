@@ -287,12 +287,12 @@ def main():
     full_chars = " 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz.:,|/%+-[]^=\u00B7"
     num_chars = " 0123456789+-.,%:|/hmKM^=vABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
-    # Bahnschrift width=75 (Condensed) with mixed-case support matching clean Barlow Condensed HUD
-    write_ttf_font_pair("warrior_tiny", r"C:\Windows\Fonts\bahnschrift.ttf", 15, full_chars, variation_axes=[620, 75])
-    write_ttf_font_pair("warrior_micro", r"C:\Windows\Fonts\bahnschrift.ttf", 18, full_chars, variation_axes=[650, 75])
-    write_ttf_font_pair("warrior_sub", r"C:\Windows\Fonts\bahnschrift.ttf", 26, num_chars, variation_axes=[700, 75])
-    write_ttf_font_pair("warrior_data", r"C:\Windows\Fonts\bahnschrift.ttf", 30, num_chars, variation_axes=[700, 75])
-    write_ttf_font_pair("warrior_focus", r"C:\Windows\Fonts\bahnschrift.ttf", 42, num_chars, variation_axes=[700, 75])
+    # Bahnschrift width=75 (Condensed) tuned for MK.IX Ultra Instinct fr970 layout
+    write_ttf_font_pair("warrior_tiny", r"C:\Windows\Fonts\bahnschrift.ttf", 14, full_chars, variation_axes=[640, 75])
+    write_ttf_font_pair("warrior_micro", r"C:\Windows\Fonts\bahnschrift.ttf", 16, full_chars, variation_axes=[650, 75])
+    write_ttf_font_pair("warrior_sub", r"C:\Windows\Fonts\bahnschrift.ttf", 25, num_chars, variation_axes=[700, 75])
+    write_ttf_font_pair("warrior_data", r"C:\Windows\Fonts\bahnschrift.ttf", 28, num_chars, variation_axes=[700, 75])
+    write_ttf_font_pair("warrior_focus", r"C:\Windows\Fonts\bahnschrift.ttf", 40, num_chars, variation_axes=[700, 75])
 
     fonts_xml = (
         '<fonts>\n'

@@ -113,16 +113,20 @@ function noPunitiveDebuffOnLowRecovery(logger as Test.Logger) as Lang.Boolean {
 (:test)
 function recoveryFocusOverridesAwakenedAndPeakCombat(logger as Test.Logger) as Lang.Boolean {
     var snap = new TelemetrySnapshot();
-    snap.steps = 20000;                 // normally AWAKENED
+    snap.steps = 8000;
     snap.stepGoal = 15000;
-    snap.recoveryHours = 0.0;           // normally PEAK_COMBAT
-    snap.trainingStatus = "Peaking";
+    snap.recoveryHours = 0.0;           // 0h recovery + BB >= 75 -> PEAK_COMBAT (SSJ Gold)
+    snap.trainingStatus = "Productive";
     snap.bodyBattery = 90;
 
-    // Without alert signals -> PEAK_COMBAT beats AWAKENED
     Test.assert(AuraTheme.selectMode(snap, 50.0, null) == :PEAK_COMBAT);
 
-    // With RHR +6 bpm spike -> RECOVERY_FOCUS overrides everything
+    // 0h recovery + ready + step goal cleared -> ULTRA_INSTINCT (MUI Silver)
+    snap.steps = 20000;
+    snap.trainingStatus = "Peaking";
+    Test.assert(AuraTheme.selectMode(snap, 50.0, null) == :ULTRA_INSTINCT);
+
+    // With RHR +6 bpm spike -> RECOVERY_FOCUS (SSG Red) overrides everything
     snap.restingHR = 56;
     Test.assert(AuraTheme.selectMode(snap, 50.0, null) == :RECOVERY_FOCUS);
 

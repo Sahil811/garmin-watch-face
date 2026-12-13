@@ -7,16 +7,15 @@ using Toybox.Time.Gregorian;
 using Toybox.Timer;
 using Toybox.WatchUi;
 
-// MK.VIII "Apex Monarch Ultimate" HUD view for Garmin Forerunner 970 (454x454 AMOLED).
-// Clean, glanceable watch-face hierarchy matching the approved visual spec:
-//   - 60-tick bezel + continuous smooth sweeping seconds comet (65ms wake / 1Hz low-battery save)
-//   - 16/16/12 segmented outer rails (HP, Steps, XP) with white leading cell & 50% notches
-//   - Clean top Apex Crest (Lv, [Rank], Battery %, Status dot)
-//   - Shoulder context row (Date left, pulsing Heart + live HR bpm right)
-//   - Centered 50x112 rounded-athletic Hero HH : MM (pure crisp white + luminous theme accent)
-//   - 3-slot State-Adaptive Focus Band (Flank | 42px Center Hero | Flank) with crisp vertical hairlines
-//   - Lower bio-row (HP | open Stress/HR wave sparkline | Steps) + bottom XP anchor
-//   - Burn-in-safe hollow wireframe AOD (< 4% lit pixels) with 5x5 minute pixel shift
+// MK.IX "Ultra Instinct Dual-Aura" HUD view for Garmin Forerunner 970 (454x454 AMOLED).
+// Architecture:
+//   - 454x454 dark-centered Ultra Instinct Goku + fire/lightning dual-aura backdrop
+//   - 60-tick bezel + continuous smooth sweeping seconds comet (r = 200)
+//   - 16/16/12 gradient segmented outer rails (r = 180: HP, Steps, XP) + '>>>'/'<<<' chevrons
+//   - Saiyan Royal Crest + 4-Star Dragon Ball, Lv + Saiyan Tier, Battery %, Power Level banner
+//   - Electric frosted-titanium HH : luminous neon MM framed around Goku's face
+//   - Smart 3-slot Focus Band (Sleep | VO2 Max Hero | Week) + Gold->Cyan Stress/HR wave + XP
+//   - Burn-in-safe hollow wireframe AOD (< 5% lit pixels, zero backdrop) with 5x5 minute pixel shift
 class WarriorHudView extends WatchUi.WatchFace {
     private const CX = 227;
     private const CY = 227;
@@ -39,10 +38,14 @@ class WarriorHudView extends WatchUi.WatchFace {
     private var _staticBufRef as Gfx.BufferedBitmapReference? = null;
     private var _bufKey as Lang.String = "";
 
+    private var _gokuBg as WatchUi.BitmapResource? = null;
+    private var _gokuBgMode as Lang.Symbol? = null;
     private var _fontSolid as WatchUi.FontResource? = null;
     private var _fontMid as WatchUi.FontResource? = null;
     private var _fontGlass as WatchUi.FontResource? = null;
+    private var _fontHollow as WatchUi.FontResource? = null;
     private var _fontCore as WatchUi.FontResource? = null;
+    private var _fontHalo as WatchUi.FontResource? = null;
     private var _fontTiny as WatchUi.FontResource? = null;
     private var _fontMicro as WatchUi.FontResource? = null;
     private var _fontSub as WatchUi.FontResource? = null;
@@ -75,6 +78,8 @@ class WarriorHudView extends WatchUi.WatchFace {
         _isVisible = false;
         stopCometTimer();
         _staticBufRef = null;
+        _gokuBg = null;
+        _gokuBgMode = null;
         _bufKey = "";
     }
 
@@ -91,6 +96,8 @@ class WarriorHudView extends WatchUi.WatchFace {
         _inLowPower = true;
         stopCometTimer();
         _staticBufRef = null;
+        _gokuBg = null;
+        _gokuBgMode = null;
         _bufKey = "";
         WatchUi.requestUpdate();
     }
@@ -164,6 +171,7 @@ class WarriorHudView extends WatchUi.WatchFace {
         var clock = System.getClockTime();
         var pal = state.palette;
         ensureFontsLoaded();
+        ensureBackdropForMode(state.auraMode);
 
         var is24H = System.getDeviceSettings().is24Hour;
         var hStr = formatHour(clock.hour, is24H);
@@ -246,7 +254,7 @@ class WarriorHudView extends WatchUi.WatchFace {
         return _staticBufRef != null ? (_staticBufRef.get() as Gfx.BufferedBitmap?) : null;
     }
 
-    // ── Burn-In-Safe Always-On Display (AOD) (< 5% Lit Pixels) ─────────────────
+    // ── Burn-In-Safe Always-On Display (AOD) (< 5% Lit Pixels, Zero Backdrop) ──
     private function drawAlwaysOnDisplay(
         dc as Gfx.Dc,
         snap as TelemetrySnapshot,
@@ -274,8 +282,8 @@ class WarriorHudView extends WatchUi.WatchFace {
         ensureFontsLoaded();
         if (WarriorConfig.USE_CUSTOM_HERO_FONT && _fontCore != null) {
             dc.setColor(dimCol, Gfx.COLOR_TRANSPARENT);
-            dc.drawText(CX + dx - 12, 160 + dy, _fontCore, hStr, Gfx.TEXT_JUSTIFY_RIGHT);
-            dc.drawText(CX + dx + 12, 160 + dy, _fontCore, mStr, Gfx.TEXT_JUSTIFY_LEFT);
+            dc.drawText(CX + dx - 16, 160 + dy, _fontCore, hStr, Gfx.TEXT_JUSTIFY_RIGHT);
+            dc.drawText(CX + dx + 16, 160 + dy, _fontCore, mStr, Gfx.TEXT_JUSTIFY_LEFT);
 
             dc.setPenWidth(2);
             for (var c = 0; c < 2; c++) {
@@ -289,12 +297,12 @@ class WarriorHudView extends WatchUi.WatchFace {
         }
 
         var bbStr = snap.bodyBattery != null ? snap.bodyBattery.format("%d") : "--";
-        var sub = Lang.format("Rank $1$  ·  Lv $2$  ·  HP $3$", [state.rank, state.level.format("%d"), bbStr]);
+        var sub = Lang.format("$1$  ·  Lv $2$  ·  HP $3$", [state.rankBadge, state.level.format("%d"), bbStr]);
         dc.setColor(0x6D8298, Gfx.COLOR_TRANSPARENT);
         dc.drawText(CX + dx, 290 + dy, uiMicroFont(), sub, Gfx.TEXT_JUSTIFY_CENTER);
     }
 
-    // ── MK.VIII Static & Low-Frequency Layers ─────────────────────────────────
+    // ── MK.IX Static & Low-Frequency Layers ───────────────────────────────────
     private function drawStaticHudLayers(
         dc as Gfx.Dc,
         snap as TelemetrySnapshot,
@@ -309,101 +317,116 @@ class WarriorHudView extends WatchUi.WatchFace {
         var dataFont = uiDataFont();
         var focusFont = uiFocusFont();
 
-        // 1. 60-Tick Chronograph Bezel + Faint Ring + Split Chevron 12 O'Clock Index
+        // 0. 454x454 Ultra Instinct Goku + Dual-Aura OLED Backdrop
+        if (_gokuBg != null) {
+            dc.drawBitmap(0, 0, _gokuBg);
+        }
+
+        // 1. 60-Tick Chronograph Bezel + Split 12 O'Clock Index along r=200 aura spine
         HudPrimitives.drawBezelDial(dc, CX, CY, pal.primary);
 
-        // 2. Triple Concentric Segmented Energy Rails (r = 197: 16 HP, 16 Steps, 12 XP)
+        // 2. Triple Gradient Segmented Energy Rails (r = 180: 16 HP, 16 Steps, 12 XP) + Chevrons
         var lowHP = (snap.bodyBattery != null && snap.bodyBattery > 0 && snap.bodyBattery < 20);
-        var hpHalo = lowHP ? AuraTheme.ALERT_HALO : pal.halo;
-        var hpPrim = lowHP ? AuraTheme.ALERT_CRIMSON : pal.primary;
-        var hpCore = lowHP ? AuraTheme.ALERT_CORE : pal.core;
+        var hpColors = lowHP
+            ? ([0xFF1744, 0xFF5277] as Lang.Array<Lang.Number>)
+            : ([AuraTheme.GOLD, AuraTheme.FIRE_ORANGE, 0xFF2E54] as Lang.Array<Lang.Number>);
+        var hpStops = lowHP
+            ? ([0.0f, 1.0f] as Lang.Array<Lang.Float>)
+            : ([0.0f, 0.45f, 1.0f] as Lang.Array<Lang.Float>);
 
         var bbRatio = snap.bodyBattery != null ? (snap.bodyBattery.toFloat() / 100.0f) : 0.0f;
-        HudPrimitives.drawCurvedEnergyRail(
-            dc, CX, CY, 197, 220, 318, 16, bbRatio,
-            hpHalo, hpPrim, hpCore, true, false, true
+        HudPrimitives.drawGradientEnergyRail(
+            dc, CX, CY, 180, 220, 318, 16, bbRatio,
+            hpColors, hpStops, true, true
         );
 
         var questFrac = snap.stepGoal > 0 ? (snap.steps.toFloat() / snap.stepGoal.toFloat()) : 0.0f;
         if (questFrac > 1.0f) { questFrac = 1.0f; }
-        HudPrimitives.drawCurvedEnergyRail(
-            dc, CX, CY, 197, 140, 42, 16, questFrac,
-            pal.halo, pal.primary, pal.core, false, (questFrac >= 1.0f), true
+        var questColors = [0x00E5FF, AuraTheme.ELECTRIC_BLUE, AuraTheme.VIOLET] as Lang.Array<Lang.Number>;
+        var questStops = [0.0f, 0.5f, 1.0f] as Lang.Array<Lang.Float>;
+        HudPrimitives.drawGradientEnergyRail(
+            dc, CX, CY, 180, 140, 42, 16, questFrac,
+            questColors, questStops, false, true
         );
 
-        HudPrimitives.drawCurvedEnergyRail(
-            dc, CX, CY, 197, 208, 152, 12, state.levelProgress,
-            pal.halo, pal.primary, pal.core, false, (state.levelProgress >= 1.0f), false
+        var xpColors = [AuraTheme.AMBER, AuraTheme.TREND_UP, 0x00E5FF] as Lang.Array<Lang.Number>;
+        var xpStops = [0.0f, 0.55f, 1.0f] as Lang.Array<Lang.Float>;
+        HudPrimitives.drawGradientEnergyRail(
+            dc, CX, CY, 180, 208, 152, 12, state.levelProgress,
+            xpColors, xpStops, false, false
         );
 
-        // 3. Top Apex Crown: Lv N | [Hex Crest] | Battery Icon + % + Status Dot
-        HudPrimitives.drawMonarchCrest(dc, CX, 46, pal);
+        // Symmetrical '>>>' / '<<<' chevrons flanking the bottom XP arc
+        HudPrimitives.drawArcChevrons(dc, CX, CY, 180, 214, -1, AuraTheme.AMBER);
+        HudPrimitives.drawArcChevrons(dc, CX, CY, 180, 146, 1, 0x00E5FF);
 
+        // 3. Top Saiyan Apex Crown: Lv + Tier | [Saiyan Crest + Dragon Ball] | Battery % + Power Level
+        HudPrimitives.drawSaiyanCrest(dc, CX, 58, pal);
+
+        var lvStr = "Lv " + state.level.format("%d") + " · " + state.rankBadge;
         dc.setColor(AuraTheme.TEXT_PRIMARY, Gfx.COLOR_TRANSPARENT);
-        dc.drawText(190, 36, microFont, "Lv " + state.level.format("%d"), Gfx.TEXT_JUSTIFY_RIGHT);
+        dc.drawText(204, 50, microFont, lvStr, Gfx.TEXT_JUSTIFY_RIGHT);
 
         var batLow = (snap.batteryPct <= 20 && !snap.isCharging);
         var batOutline = batLow ? AuraTheme.ALERT_CRIMSON : AuraTheme.STEEL;
         var batFill = batLow ? AuraTheme.ALERT_CRIMSON : pal.primary;
-        HudPrimitives.drawVectorBattery(dc, 259, 41, snap.batteryPct, snap.isCharging, batOutline, batFill);
+        HudPrimitives.drawVectorBattery(dc, 253, 53, snap.batteryPct, snap.isCharging, batOutline, batFill);
 
         var batStr = snap.batteryPct.format("%d") + "%";
         dc.setColor(batLow ? AuraTheme.ALERT_CRIMSON : AuraTheme.TEXT_PRIMARY, Gfx.COLOR_TRANSPARENT);
-        dc.drawText(286, 36, microFont, batStr, Gfx.TEXT_JUSTIFY_LEFT);
+        dc.drawText(278, 50, microFont, batStr, Gfx.TEXT_JUSTIFY_LEFT);
 
-        dc.setColor(AuraTheme.TEXT_PRIMARY, Gfx.COLOR_TRANSPARENT);
-        dc.drawText(CX, 46, subFont, state.rank, Gfx.TEXT_JUSTIFY_CENTER | Gfx.TEXT_JUSTIFY_VCENTER);
-
-        var statusStr = buildCleanStatus(snap, state.auraMode, state.questCleared);
-        var bW = dc.getTextWidthInPixels(statusStr, tinyFont);
-        var stX = CX - (bW + 12) / 2;
+        var statusStr = buildPowerStatus(snap, state);
         dc.setColor(pal.primary, Gfx.COLOR_TRANSPARENT);
-        dc.fillCircle(stX + 3, 79, 3);
-        dc.setColor(AuraTheme.STEEL, Gfx.COLOR_TRANSPARENT);
-        dc.drawText(stX + 12, 71, tinyFont, statusStr, Gfx.TEXT_JUSTIFY_LEFT);
+        dc.drawText(CX, 77, tinyFont, statusStr, Gfx.TEXT_JUSTIFY_CENTER);
 
         // 4. Shoulder Context Row: Date (Left) + Pulsing Heart / HR / bpm (Right)
-        drawTopTelemetryBar(dc, snap, pal, tinyFont, microFont, subFont);
+        drawTopTelemetryBar(dc, snap, tinyFont, microFont, subFont);
 
-        // 5. Hero Time Block (Crisp Satin White HH + Diamond Colon + Vivid Accent MM)
+        // 5. Electric Hero Time Block (Frosted White HH + Diamond Colon + Neon Electric MM)
         drawHeroClock(dc, hStr, mStr, pal);
 
-        // 6. State-Adaptive 3-Slot Focus Band (Week | 42px Center Hero | VO2)
+        // 6. Smart 3-Slot Focus Band (Default: Sleep | VO2 Max | Week)
         drawFocusBand(dc, snap, state.auraMode, pal, tinyFont, dataFont, focusFont);
 
-        // 7. Lower Bio-Row: HP | Open Stress/HR Bio-Wave | Steps
+        // 7. Lower Bio-Row: HP | Gold->Cyan Stress/HR Bio-Wave | Steps
         drawLowerBridge(dc, snap, pal, tinyFont, dataFont);
 
-        // 8. Clean Centered Bottom XP Anchor above the 12-cell curved XP arc
+        // 8. Clean Centered Bottom XP Anchor right above the 12-cell Gold->Cyan arc
         var xpStr = formatThousands(state.totalXP) + " XP";
         dc.setColor(AuraTheme.TEXT_PRIMARY, Gfx.COLOR_TRANSPARENT);
-        dc.drawText(CX, 371, microFont, xpStr, Gfx.TEXT_JUSTIFY_CENTER);
+        dc.drawText(CX, 366, microFont, xpStr, Gfx.TEXT_JUSTIFY_CENTER);
     }
 
-    private function buildCleanStatus(
+    private function buildPowerStatus(
         snap as TelemetrySnapshot,
-        auraMode as Lang.Symbol,
-        questCleared as Lang.Boolean
+        state as WarriorState
     ) as Lang.String {
-        if (auraMode == :RECOVERY_FOCUS) {
-            return "Recovery focus";
+        var pwrTag = (state.totalXP >= 9000)
+            ? "POWER LEVEL OVER 9000"
+            : ("POWER LEVEL " + formatThousands(state.totalXP));
+
+        if (state.auraMode == :RECOVERY_FOCUS) {
+            return "· SUPER SAIYAN GOD · RESTORE KI ·";
         }
-        if (auraMode == :PEAK_COMBAT) {
-            return "Combat ready";
+        if (state.auraMode == :ULTRA_INSTINCT) {
+            return "· ULTRA INSTINCT · " + pwrTag + " ·";
         }
-        if (questCleared) {
-            return "Quest cleared";
+        if (state.auraMode == :PEAK_COMBAT) {
+            return "· SUPER SAIYAN · COMBAT READY ·";
+        }
+        if (state.auraMode == :AWAKENED) {
+            return "· UI SIGN · DAILY QUEST CLEARED ·";
         }
         if (snap.recoveryHours != null && snap.recoveryHours >= 1.0) {
-            return "Cooldown " + Math.round(snap.recoveryHours).toNumber() + "h";
+            return "· COOLDOWN " + Math.round(snap.recoveryHours).toNumber() + "H · " + pwrTag + " ·";
         }
-        return "System online";
+        return "· SUPER SAIYAN BLUE · " + pwrTag + " ·";
     }
 
     private function drawTopTelemetryBar(
         dc as Gfx.Dc,
         snap as TelemetrySnapshot,
-        pal as AuraPalette,
         tinyFont,
         microFont,
         subFont
@@ -414,19 +437,19 @@ class WarriorHudView extends WatchUi.WatchFace {
         var dateStr = dowStr + " " + nowInfo.day.format("%02d") + " " + monStr;
 
         dc.setColor(AuraTheme.STEEL, Gfx.COLOR_TRANSPARENT);
-        dc.drawText(98, 96, microFont, dateStr, Gfx.TEXT_JUSTIFY_LEFT);
+        dc.drawText(108, 96, microFont, dateStr, Gfx.TEXT_JUSTIFY_LEFT);
 
         var hrHigh = (snap.liveHR != null && snap.liveHR >= 150);
         var hrStr = snap.liveHR != null ? snap.liveHR.format("%d") : "--";
         var hrW = dc.getTextWidthInPixels(hrStr, subFont);
 
         dc.setColor(AuraTheme.LABEL_MUTED, Gfx.COLOR_TRANSPARENT);
-        dc.drawText(354, 100, tinyFont, "bpm", Gfx.TEXT_JUSTIFY_RIGHT);
+        dc.drawText(346, 99, tinyFont, "bpm", Gfx.TEXT_JUSTIFY_RIGHT);
 
         dc.setColor(hrHigh ? AuraTheme.ALERT_CRIMSON : AuraTheme.TEXT_PRIMARY, Gfx.COLOR_TRANSPARENT);
-        dc.drawText(324, 91, subFont, hrStr, Gfx.TEXT_JUSTIFY_RIGHT);
+        dc.drawText(318, 91, subFont, hrStr, Gfx.TEXT_JUSTIFY_RIGHT);
 
-        HudPrimitives.drawHeartIcon(dc, 324 - hrW - 12, 105, hrHigh ? AuraTheme.ALERT_CRIMSON : pal.primary);
+        HudPrimitives.drawHeartIcon(dc, 318 - hrW - 11, 105, AuraTheme.ALERT_CRIMSON);
     }
 
     private function drawHeroClock(
@@ -437,10 +460,14 @@ class WarriorHudView extends WatchUi.WatchFace {
     ) as Void {
         if (WarriorConfig.USE_CUSTOM_HERO_FONT && _fontSolid != null && _fontGlass != null) {
             var y = 121;
-            var hX = CX - 13;
-            var mX = CX + 13;
+            var hX = CX - 17;
+            var mX = CX + 17;
 
-            // Hours: Crisp luminous white with subtle satin top sheen
+            // Left Hours: Frosted titanium white with subtle cool silver-blue rim glow
+            if (_fontHalo != null) {
+                dc.setColor(0x285675, Gfx.COLOR_TRANSPARENT);
+                dc.drawText(hX, y, _fontHalo, hStr, Gfx.TEXT_JUSTIFY_RIGHT);
+            }
             dc.setColor(AuraTheme.TI_SHADOW, Gfx.COLOR_TRANSPARENT);
             dc.drawText(hX, y, _fontSolid, hStr, Gfx.TEXT_JUSTIFY_RIGHT);
             if (_fontMid != null) {
@@ -449,34 +476,52 @@ class WarriorHudView extends WatchUi.WatchFace {
             }
             dc.setColor(AuraTheme.TI_TOP, Gfx.COLOR_TRANSPARENT);
             dc.drawText(hX, y, _fontGlass, hStr, Gfx.TEXT_JUSTIFY_RIGHT);
-
-            // Clean diamond colon at CX
-            for (var i = 0; i < 2; i++) {
-                var cy = (i == 0) ? (y + 36) : (y + 76);
-                var midPts = [[CX, cy - 5], [CX + 4, cy], [CX, cy + 5], [CX - 4, cy]];
-                dc.setColor(pal.primary, Gfx.COLOR_TRANSPARENT);
-                dc.fillPolygon(midPts);
+            if (_fontHollow != null) {
+                dc.setColor(0xFFFFFF, Gfx.COLOR_TRANSPARENT);
+                dc.drawText(hX, y, _fontHollow, hStr, Gfx.TEXT_JUSTIFY_RIGHT);
             }
 
-            // Minutes: Full vivid neon primary with bright ice-core top highlight
-            dc.setColor(pal.primary, Gfx.COLOR_TRANSPARENT);
+            // Right Minutes: Luminous electric neon aura + ice-core specular highlight & rim
+            if (_fontHalo != null) {
+                dc.setColor(HudPrimitives.fadeColor(pal.primary, 0.42f), Gfx.COLOR_TRANSPARENT);
+                dc.drawText(mX, y, _fontHalo, mStr, Gfx.TEXT_JUSTIFY_LEFT);
+            }
+            dc.setColor(HudPrimitives.fadeColor(pal.primary, 0.72f), Gfx.COLOR_TRANSPARENT);
             dc.drawText(mX, y, _fontSolid, mStr, Gfx.TEXT_JUSTIFY_LEFT);
+            if (_fontMid != null) {
+                dc.setColor(pal.primary, Gfx.COLOR_TRANSPARENT);
+                dc.drawText(mX, y, _fontMid, mStr, Gfx.TEXT_JUSTIFY_LEFT);
+            }
             dc.setColor(pal.core, Gfx.COLOR_TRANSPARENT);
             dc.drawText(mX, y, _fontGlass, mStr, Gfx.TEXT_JUSTIFY_LEFT);
+            if (_fontHollow != null) {
+                dc.setColor(pal.core, Gfx.COLOR_TRANSPARENT);
+                dc.drawText(mX, y, _fontHollow, mStr, Gfx.TEXT_JUSTIFY_LEFT);
+            }
+
+            // Electric rim sparks + Twin diamond colon cleanly framed below Goku's eyes
+            HudPrimitives.drawElectricDigitSparks(dc, CX, pal);
+            for (var i = 0; i < 2; i++) {
+                var cy = (i == 0) ? 168 : 200;
+                dc.setColor(pal.primary, Gfx.COLOR_TRANSPARENT);
+                dc.fillPolygon([[CX, cy - 5], [CX + 4, cy], [CX, cy + 5], [CX - 4, cy]]);
+                dc.setColor(0xFFFFFF, Gfx.COLOR_TRANSPARENT);
+                dc.fillPolygon([[CX, cy - 2], [CX + 2, cy], [CX, cy + 2], [CX - 2, cy]]);
+            }
         } else {
             var hFont = Gfx.FONT_NUMBER_THAI_HOT;
             dc.setColor(AuraTheme.TEXT_PRIMARY, Gfx.COLOR_TRANSPARENT);
-            dc.drawText(CX - 10, 134, hFont, hStr, Gfx.TEXT_JUSTIFY_RIGHT);
+            dc.drawText(CX - 14, 134, hFont, hStr, Gfx.TEXT_JUSTIFY_RIGHT);
             dc.setColor(pal.primary, Gfx.COLOR_TRANSPARENT);
-            dc.drawText(CX + 10, 134, hFont, mStr, Gfx.TEXT_JUSTIFY_LEFT);
+            dc.drawText(CX + 14, 134, hFont, mStr, Gfx.TEXT_JUSTIFY_LEFT);
         }
     }
 
-    // 3-Slot State-Adaptive Focus Band matching MK.VII/MK.VIII balanced hierarchy:
-    //   SYSTEM_DEFAULT : Week   | Sleep (42px Hero)   | VO2
-    //   AWAKENED       : Sleep  | Goal % (42px Hero)  | Week
-    //   PEAK_COMBAT    : Recover| VO2 (42px Hero)     | Week
-    //   RECOVERY_FOCUS : Sleep  | Recover (42px Hero) | Week
+    // Smart 3-Slot Focus Band:
+    //   SYSTEM_DEFAULT : Sleep   | VO2 Max (40px Hero) | Week
+    //   AWAKENED       : Sleep   | Goal %  (40px Hero) | Week
+    //   PEAK_COMBAT    : Recover | VO2 Max (40px Hero) | Week
+    //   RECOVERY_FOCUS : Sleep   | Recover (40px Hero) | Week
     private function drawFocusBand(
         dc as Gfx.Dc,
         snap as TelemetrySnapshot,
@@ -524,15 +569,17 @@ class WarriorHudView extends WatchUi.WatchFace {
 
         var mWk = { :lbl => "Week", :val => wkVal, :frac => wkFrac, :trend => "" };
         var mSlp = { :lbl => "Sleep", :val => slpVal, :frac => slpFrac, :trend => "" };
-        var mVo2 = { :lbl => "VO2", :val => vo2Val, :frac => vo2Frac, :trend => (snap.vo2Max != null ? snap.vo2Trend : "") };
+        var mVo2 = { :lbl => "VO2 Max", :val => vo2Val, :frac => vo2Frac, :trend => (snap.vo2Max != null ? snap.vo2Trend : "") };
         var mRec = { :lbl => "Recover", :val => recVal, :frac => recFrac, :trend => "" };
         var mGoal = { :lbl => "Goal", :val => goalVal, :frac => goalFrac, :trend => "" };
 
-        var slots = [mWk, mSlp, mVo2];
+        var slots = [mSlp, mVo2, mWk];
         if (auraMode == :AWAKENED) {
             slots = [mSlp, mGoal, mWk];
         } else if (auraMode == :PEAK_COMBAT) {
             slots = [mRec, mVo2, mWk];
+        } else if (auraMode == :ULTRA_INSTINCT) {
+            slots = [mGoal, mVo2, mWk];
         } else if (auraMode == :RECOVERY_FOCUS) {
             slots = [mSlp, mRec, mWk];
         }
@@ -540,10 +587,10 @@ class WarriorHudView extends WatchUi.WatchFace {
         // Crisp 1px vertical hairlines flanking the center hero column
         dc.setPenWidth(1);
         dc.setColor(AuraTheme.SLATE_BORDER, Gfx.COLOR_TRANSPARENT);
-        dc.drawLine(CX - 56, 246, CX - 56, 302);
-        dc.drawLine(CX + 56, 246, CX + 56, 302);
+        dc.drawLine(CX - 55, 244, CX - 55, 296);
+        dc.drawLine(CX + 55, 244, CX + 55, 296);
 
-        var xCoords = [122, CX, 332];
+        var xCoords = [128, CX, 326];
         for (var i = 0; i < 3; i++) {
             var item = slots[i] as Lang.Dictionary;
             var isHero = (i == 1);
@@ -553,31 +600,31 @@ class WarriorHudView extends WatchUi.WatchFace {
             var frac = item.get(:frac) as Lang.Float;
             var trend = item.get(:trend) as Lang.String;
 
-            dc.setColor(isHero ? pal.primary : AuraTheme.LABEL_MUTED, Gfx.COLOR_TRANSPARENT);
-            dc.drawText(cxP, isHero ? 243 : 249, tinyFont, lbl, Gfx.TEXT_JUSTIFY_CENTER);
+            dc.setColor(isHero ? AuraTheme.GOLD : AuraTheme.LABEL_MUTED, Gfx.COLOR_TRANSPARENT);
+            dc.drawText(cxP, isHero ? 243 : 248, tinyFont, lbl, Gfx.TEXT_JUSTIFY_CENTER);
 
             var useFont = isHero ? focusFont : dataFont;
-            dc.setColor(isHero ? 0xFFFFFF : AuraTheme.TEXT_PRIMARY, Gfx.COLOR_TRANSPARENT);
-            var valY = isHero ? 260 : 268;
+            dc.setColor(0xFFFFFF, Gfx.COLOR_TRANSPARENT);
+            var valY = isHero ? 259 : 266;
             if (!trend.equals("")) {
                 var vw = dc.getTextWidthInPixels(val, useFont);
                 dc.drawText(cxP - 5, valY, useFont, val, Gfx.TEXT_JUSTIFY_CENTER);
-                HudPrimitives.drawVo2TrendBadge(dc, cxP + vw / 2 + 4, valY + (isHero ? 20 : 15), trend, pal);
+                HudPrimitives.drawVo2TrendBadge(dc, cxP + vw / 2 + 4, valY + (isHero ? 19 : 14), trend, pal);
             } else {
                 dc.drawText(cxP, valY, useFont, val, Gfx.TEXT_JUSTIFY_CENTER);
             }
 
-            // Progress Bar: 64x3px luminous accent on hero, 38x2px clean steel on flanks
+            // Progress Bar: 64x3px sovereign gold on center hero, 38x2px clean steel on flanks
             var bw = isHero ? 64 : 38;
             var bh = isHero ? 3 : 2;
             var bx0 = cxP - bw / 2;
             dc.setColor(AuraTheme.SLATE_TRACK, Gfx.COLOR_TRANSPARENT);
-            dc.fillRectangle(bx0, 304, bw, bh);
+            dc.fillRectangle(bx0, 298, bw, bh);
             var fillW = Math.round(bw.toFloat() * frac).toNumber();
             if (fillW < 3 && frac > 0.0f) { fillW = 3; }
             if (fillW > 0) {
-                dc.setColor(isHero ? pal.primary : 0x6F869D, Gfx.COLOR_TRANSPARENT);
-                dc.fillRectangle(bx0, 304, fillW, bh);
+                dc.setColor(isHero ? AuraTheme.GOLD : 0x738BA3, Gfx.COLOR_TRANSPARENT);
+                dc.fillRectangle(bx0, 298, fillW, bh);
             }
         }
     }
@@ -593,26 +640,26 @@ class WarriorHudView extends WatchUi.WatchFace {
         var hpStr = snap.bodyBattery != null ? snap.bodyBattery.format("%d") : "--";
         var stStr = formatCompactSteps(snap.steps);
 
-        // Left Open Callout: HP (x = 122)
-        dc.setColor(hpLow ? AuraTheme.ALERT_CRIMSON : AuraTheme.LABEL_MUTED, Gfx.COLOR_TRANSPARENT);
-        dc.drawText(122, 316, tinyFont, "HP", Gfx.TEXT_JUSTIFY_CENTER);
-        dc.setColor(hpLow ? AuraTheme.ALERT_CRIMSON : AuraTheme.TEXT_PRIMARY, Gfx.COLOR_TRANSPARENT);
-        dc.drawText(122, 332, dataFont, hpStr, Gfx.TEXT_JUSTIFY_CENTER);
+        // Left Open Callout: HP (x = 132)
+        dc.setColor(hpLow ? AuraTheme.ALERT_CRIMSON : AuraTheme.HP_LABEL, Gfx.COLOR_TRANSPARENT);
+        dc.drawText(132, 312, tinyFont, "HP", Gfx.TEXT_JUSTIFY_CENTER);
+        dc.setColor(hpLow ? AuraTheme.ALERT_CRIMSON : AuraTheme.GOLD, Gfx.COLOR_TRANSPARENT);
+        dc.drawText(132, 329, dataFont, hpStr, Gfx.TEXT_JUSTIFY_CENTER);
 
-        // Center Borderless 2H Bio-Wave Sparkline (x = 166..288)
+        // Center Borderless 2H Bio-Wave Sparkline (x = 171..283)
         var isHrScope = (WarriorConfig.GRAPH_MODE == :HR);
         var scopeTitle = isHrScope ? "HR" : "Stress";
         SparklineRenderer.drawBioScope(
-            dc, snap.sparkline, 166, 316, 122, 44,
+            dc, snap.sparkline, 171, 312, 112, 42,
             scopeTitle, isHrScope ? snap.liveHR : null, pal, tinyFont
         );
 
-        // Right Open Callout: Steps (x = 332)
+        // Right Open Callout: Steps (x = 321)
         var questDone = (snap.stepGoal > 0 && snap.steps >= snap.stepGoal);
         dc.setColor(AuraTheme.LABEL_MUTED, Gfx.COLOR_TRANSPARENT);
-        dc.drawText(332, 316, tinyFont, "Steps", Gfx.TEXT_JUSTIFY_CENTER);
+        dc.drawText(321, 312, tinyFont, "Steps", Gfx.TEXT_JUSTIFY_CENTER);
         dc.setColor(questDone ? pal.core : AuraTheme.TEXT_PRIMARY, Gfx.COLOR_TRANSPARENT);
-        dc.drawText(332, 332, dataFont, stStr, Gfx.TEXT_JUSTIFY_CENTER);
+        dc.drawText(321, 329, dataFont, stStr, Gfx.TEXT_JUSTIFY_CENTER);
     }
 
     private function uiTinyFont() {
@@ -635,6 +682,29 @@ class WarriorHudView extends WatchUi.WatchFace {
         return (WarriorConfig.USE_CUSTOM_HERO_FONT && _fontFocus != null) ? _fontFocus : Gfx.FONT_NUMBER_MEDIUM;
     }
 
+    private function ensureBackdropForMode(mode as Lang.Symbol) as Void {
+        if (_gokuBg != null && _gokuBgMode == mode) {
+            return;
+        }
+        _gokuBg = null;
+        _gokuBgMode = mode;
+        var resId = Rez.Drawables.GokuBgDefault;
+        if (mode == :RECOVERY_FOCUS) {
+            resId = Rez.Drawables.GokuBgRecovery;
+        } else if (mode == :ULTRA_INSTINCT) {
+            resId = Rez.Drawables.GokuBgUi;
+        } else if (mode == :PEAK_COMBAT) {
+            resId = Rez.Drawables.GokuBgPeak;
+        } else if (mode == :AWAKENED) {
+            resId = Rez.Drawables.GokuBgAwakened;
+        }
+        try {
+            _gokuBg = WatchUi.loadResource(resId) as WatchUi.BitmapResource;
+        } catch (e) {
+            _gokuBg = null;
+        }
+    }
+
     private function ensureFontsLoaded() as Void {
         if (!WarriorConfig.USE_CUSTOM_HERO_FONT) {
             return;
@@ -643,7 +713,9 @@ class WarriorHudView extends WatchUi.WatchFace {
             _fontSolid = WatchUi.loadResource(Rez.Fonts.WarriorSolid) as WatchUi.FontResource;
             _fontMid = WatchUi.loadResource(Rez.Fonts.WarriorMid) as WatchUi.FontResource;
             _fontGlass = WatchUi.loadResource(Rez.Fonts.WarriorGlass) as WatchUi.FontResource;
+            _fontHollow = WatchUi.loadResource(Rez.Fonts.WarriorHollow) as WatchUi.FontResource;
             _fontCore = WatchUi.loadResource(Rez.Fonts.WarriorCore) as WatchUi.FontResource;
+            _fontHalo = WatchUi.loadResource(Rez.Fonts.WarriorHalo) as WatchUi.FontResource;
             _fontTiny = WatchUi.loadResource(Rez.Fonts.WarriorTiny) as WatchUi.FontResource;
             _fontMicro = WatchUi.loadResource(Rez.Fonts.WarriorMicro) as WatchUi.FontResource;
             _fontSub = WatchUi.loadResource(Rez.Fonts.WarriorSub) as WatchUi.FontResource;

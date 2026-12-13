@@ -15,6 +15,8 @@ class WarriorState {
     public var levelProgress as Lang.Float = 0.0;
 
     public var rank as Lang.String = "D";
+    public var rankBadge as Lang.String = "WARRIOR";
+    public var rankTitle as Lang.String = "SAIYAN WARRIOR";
     public var streakDays as Lang.Number = 0;
     public var rhrBaseline as Lang.Float? = null;
 
@@ -160,6 +162,24 @@ class WarriorEngine {
         if (score >= 40) { return "C"; }
         if (score >= 28) { return "D"; }
         return "E";
+    }
+
+    static function saiyanBadgeForRank(rank as Lang.String) as Lang.String {
+        if (rank.equals("S+")) { return "MUI"; }
+        if (rank.equals("S")) { return "SSJ GOD"; }
+        if (rank.equals("A")) { return "SAIYAN"; }
+        if (rank.equals("B")) { return "WARRIOR"; }
+        if (rank.equals("C")) { return "ELITE"; }
+        return "ROOKIE";
+    }
+
+    static function saiyanTitleForRank(rank as Lang.String) as Lang.String {
+        if (rank.equals("S+")) { return "ULTRA INSTINCT"; }
+        if (rank.equals("S")) { return "SUPER SAIYAN GOD"; }
+        if (rank.equals("A")) { return "ELITE SAIYAN"; }
+        if (rank.equals("B")) { return "SAIYAN WARRIOR"; }
+        if (rank.equals("C")) { return "LOW-CLASS ELITE"; }
+        return "INITIATE";
     }
 
     // ── Stateful Storage-backed evaluation ───────────────────────────────────
@@ -332,6 +352,8 @@ class WarriorEngine {
         state.palette = palette;
         state.questCleared = (snap.stepGoal > 0 && snap.steps >= snap.stepGoal);
         state.rank = computeRank(level, snap.vo2Max, snap.trainingStatus, snap.weeklyTotalMins);
+        state.rankBadge = saiyanBadgeForRank(state.rank);
+        state.rankTitle = saiyanTitleForRank(state.rank);
 
         state.statusTag = buildStatusTag(snap, rhrBase, auraMode, streak);
         state.bannerText = buildBannerText(snap, auraMode, state.questCleared);
@@ -354,6 +376,9 @@ class WarriorEngine {
         if (streak >= 3) {
             return "[BUFF: STREAK x" + streak + "]";
         }
+        if (auraMode == :ULTRA_INSTINCT) {
+            return "[ULTRA INSTINCT]";
+        }
         if (auraMode == :PEAK_COMBAT) {
             return "[COMBAT READY]";
         }
@@ -370,6 +395,9 @@ class WarriorEngine {
     ) as Lang.String {
         if (auraMode == :RECOVERY_FOCUS) {
             return "RECOVERY FOCUS";
+        }
+        if (auraMode == :ULTRA_INSTINCT) {
+            return "ULTRA INSTINCT";
         }
         if (auraMode == :PEAK_COMBAT) {
             return "COMBAT READY";

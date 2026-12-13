@@ -33,7 +33,11 @@ def main() -> int:
 
     im_icon = Image.open(ROOT / "resources/images/launcher_icon.png")
     assert im_icon.size == (65, 65), f"Expected 65x65 launcher icon, got {im_icon.size}"
-    print(f"Manifest OK: products={prods}, entry={app.attrib['entry']}, perms={perms}, icon={im_icon.size}")
+    bg_names = ["goku_bg_ssb.png", "goku_bg_ui_sign.png", "goku_bg_ssj.png", "goku_bg_mui.png", "goku_bg_ssg.png"]
+    for bg_name in bg_names:
+        im_bg = Image.open(ROOT / "resources/images" / bg_name)
+        assert im_bg.size == (454, 454), f"Expected 454x454 backdrop for {bg_name}, got {im_bg.size}"
+    print(f"Manifest OK: products={prods}, entry={app.attrib['entry']}, perms={perms}, icon={im_icon.size}, bgs={len(bg_names)}x(454, 454)")
 
     # 3. Verify fonts.xml IDs and all .fnt + .png atlas bounds
     fonts_root = ET.parse(ROOT / "resources/fonts/fonts.xml").getroot()
@@ -84,7 +88,7 @@ def main() -> int:
 
     # 6. Check preview.html exists and contains required state modes
     preview = (ROOT / "design/preview.html").read_text(encoding="utf-8")
-    for token in ["SYSTEM_DEFAULT", "AWAKENED", "PEAK_COMBAT", "RECOVERY_FOCUS", "AOD", "454"]:
+    for token in ["SYSTEM_DEFAULT", "AWAKENED", "PEAK_COMBAT", "ULTRA_INSTINCT", "RECOVERY_FOCUS", "AOD", "454"]:
         assert token in preview, f"Missing {token} in preview.html"
     print("Preview OK: design/preview.html verified")
     return 0
