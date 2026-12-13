@@ -2,8 +2,8 @@ using Toybox.Complications;
 using Toybox.Lang;
 using Toybox.WatchUi;
 
-// Touch-and-hold complication launcher for Ultimate Warrior MK.IX HUD zones.
-// Maps bezel rails, Saiyan crest, focus band, and bio-wave scope to native fr970 glances.
+// Touch-and-hold complication launcher for Ultimate Warrior MK.X HUD zones.
+// Maps outer r=196 rails, Saiyan crest, focus band, and bio-wave scope to native fr970 glances.
 class WarriorWatchFaceDelegate extends WatchUi.WatchFaceDelegate {
     private var _view as WarriorHudView;
 
@@ -22,6 +22,11 @@ class WarriorWatchFaceDelegate extends WatchUi.WatchFaceDelegate {
             if (zone == null) {
                 return false;
             }
+            if (zone == :CLOCK_SURGE) {
+                _view.triggerAuraSurge();
+                WatchUi.requestUpdate();
+                return true;
+            }
             var mgr = _view.getTelemetryManager();
             var id = mgr.getComplicationIdForZone(zone);
             if (id == null || mgr.safeGetComplication(id) == null) {
@@ -35,33 +40,37 @@ class WarriorWatchFaceDelegate extends WatchUi.WatchFaceDelegate {
     }
 
     static function zoneAtPoint(x as Lang.Number, y as Lang.Number) as Lang.Symbol? {
-        // Top Saiyan Crest & Power Banner -> Training Status
-        if (y < 94 && x >= 135 && x <= 319) {
+        // Top Saiyan Crest & Status -> Training Status
+        if (y < 86 && x >= 135 && x <= 319) {
             return :TRAINING_STATUS;
         }
         // Left Outer HP Rail -> Body Battery
-        if (x < 88 && y >= 85 && y <= 365) {
+        if (x < 78 && y >= 75 && y <= 375) {
             return :BODY_BATTERY;
         }
         // Right Outer Quest Rail -> Steps
-        if (x > 366 && y >= 85 && y <= 365) {
+        if (x > 376 && y >= 75 && y <= 375) {
             return :STEPS;
         }
         // Upper Right Live HR -> Heart Rate
-        if (x >= 230 && x <= 360 && y >= 94 && y <= 122) {
+        if (x >= 230 && x <= 370 && y >= 86 && y <= 116) {
             return :HEART_RATE;
         }
-        // 3-Slot Focus Band: Sleep | VO2 Max | Week (x = 70..384, y = 242..304)
-        if (y >= 242 && y <= 304) {
-            if (x >= 70 && x < 171) { return :SLEEP; }
-            if (x >= 171 && x <= 283) { return :TRAINING_STATUS; }
-            if (x > 283 && x <= 384) { return :INTENSITY_MINUTES; }
+        // Center Hero Clock & Goku -> Interactive Ki Power-Up Surge on touch-and-hold
+        if (x >= 88 && x <= 366 && y >= 116 && y <= 234) {
+            return :CLOCK_SURGE;
         }
-        // Lower Bio-Bridge: HP | Bio-Wave Sparkline | Steps (y = 308..365)
-        if (y >= 308 && y <= 365) {
-            if (x >= 94 && x < 168) { return :BODY_BATTERY; }
-            if (x >= 168 && x <= 286) { return (WarriorConfig.GRAPH_MODE == :HR) ? :HEART_RATE : :STRESS; }
-            if (x > 286 && x <= 362) { return :STEPS; }
+        // 3-Slot Focus Band: Sleep | VO2 Max | Week (x = 62..392, y = 244..310)
+        if (y >= 244 && y <= 310) {
+            if (x >= 62 && x < 168) { return :SLEEP; }
+            if (x >= 168 && x <= 286) { return :TRAINING_STATUS; }
+            if (x > 286 && x <= 392) { return :INTENSITY_MINUTES; }
+        }
+        // Lower Bio-Bridge: HP | Bio-Wave Sparkline | Steps (y = 314..372)
+        if (y >= 314 && y <= 372) {
+            if (x >= 84 && x < 164) { return :BODY_BATTERY; }
+            if (x >= 164 && x <= 290) { return (WarriorConfig.GRAPH_MODE == :HR) ? :HEART_RATE : :STRESS; }
+            if (x > 290 && x <= 370) { return :STEPS; }
         }
         return null;
     }

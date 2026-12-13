@@ -29,12 +29,16 @@ module WarriorConfig {
     // Optional digital seconds readout next to minutes (false = clean symmetric clock + comet indicator)
     const SHOW_DIGITAL_SECONDS = false;
 
-    // Continuous smooth comet timer interval in ms during high-power wake (65ms = ~15.4 FPS, smooth + battery-friendly)
+    // Continuous smooth comet timer interval in ms during high-power wake (80ms = 12.5 FPS, smooth + battery-friendly)
     // Set to 0 to disable high-FPS timer and fall back to 1 Hz updates.
-    const SMOOTH_COMET_MS = 65;
+    const SMOOTH_COMET_MS = 80;
 
-    // Automatically throttle continuous comet to 1 Hz when watch battery <= this % (unless charging)
-    const LOW_BATTERY_POWER_SAVE_PCT = 15;
+    // Automatically throttle continuous comet & suppress live aura surges when watch battery <= this % (unless charging)
+    const LOW_BATTERY_POWER_SAVE_PCT = 20;
+
+    // Battery-safe procedural Ki aura motes, drifting rim wisps & clock-hold/wake Ki surge
+    const ENABLE_LIVE_AURA = true;
+    const AURA_SURGE_DURATION_MS = 2200;
 
     // Heavy telemetry & XP refresh interval in seconds (battery guard on AMOLED wake)
     const CACHE_INTERVAL_SECS = 180;

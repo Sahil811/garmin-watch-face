@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Ultimate Warrior // MK.IX Ultra Instinct — Garmin fr970</title>
+  <title>Ultimate Warrior // MK.X Sleek Titanium OLED — Garmin fr970</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Big+Shoulders+Display:wght@800&display=swap" rel="stylesheet" />
@@ -16,13 +16,10 @@
       --ink: #eef4fa;
       --mute: #7c90a6;
       --track: #141d28;
-      --accent: #00E5FF;
+      --accent: #00D8FF;
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     html, body {
       margin: 0;
@@ -48,11 +45,7 @@
       color: var(--mute);
       z-index: 10;
     }
-
-    .corner-title strong {
-      color: var(--ink);
-      font-weight: 700;
-    }
+    .corner-title strong { color: var(--ink); font-weight: 700; }
 
     .corner-meta {
       position: fixed;
@@ -68,18 +61,9 @@
       font-variant-numeric: tabular-nums;
       z-index: 10;
     }
+    .corner-meta strong { color: var(--ink); font-weight: 700; }
 
-    .corner-meta strong {
-      color: var(--ink);
-      font-weight: 700;
-    }
-
-    .opr-wrap {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-
+    .opr-wrap { display: inline-flex; align-items: center; gap: 8px; }
     .opr-bar {
       position: relative;
       width: 68px;
@@ -88,33 +72,22 @@
       background: var(--track);
       overflow: visible;
     }
-
     .opr-fill {
       position: absolute;
-      left: 0;
-      top: 0;
-      bottom: 0;
+      left: 0; top: 0; bottom: 0;
       width: 0%;
       border-radius: 999px;
       background: var(--accent);
       transition: width 0.2s ease, background 0.2s ease;
     }
-
     .opr-tick {
       position: absolute;
-      top: -3px;
-      bottom: -3px;
-      left: 50%;
-      width: 2px;
-      border-radius: 1px;
-      background: #ffffff;
-      opacity: 0.8;
+      top: -3px; bottom: -3px; left: 50%;
+      width: 2px; border-radius: 1px;
+      background: #ffffff; opacity: 0.8;
       display: none;
     }
-
-    .aod-active .opr-tick {
-      display: block;
-    }
+    .aod-active .opr-tick { display: block; }
 
     .stage {
       display: flex;
@@ -137,25 +110,13 @@
       overflow: hidden;
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), margin 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
-
     .screen-frame.wrist-scale {
       transform: scale(0.31);
       margin: -156px 0;
     }
+    canvas#hud { display: block; width: 454px; height: 454px; }
 
-    canvas#hud {
-      display: block;
-      width: 454px;
-      height: 454px;
-    }
-
-    .pill-wrap {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
+    .pill-wrap { position: relative; display: flex; flex-direction: column; align-items: center; }
     .pill-bar {
       display: flex;
       flex-wrap: wrap;
@@ -169,14 +130,7 @@
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
       backdrop-filter: blur(12px);
     }
-
-    .pill-sep {
-      width: 1px;
-      height: 16px;
-      background: var(--pill-border);
-      margin: 0 4px;
-    }
-
+    .pill-sep { width: 1px; height: 16px; background: var(--pill-border); margin: 0 4px; }
     .pill-btn {
       appearance: none;
       border: 1px solid transparent;
@@ -193,30 +147,18 @@
       gap: 6px;
       transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
     }
-
-    .pill-btn:hover {
-      color: var(--ink);
-      background: rgba(255, 255, 255, 0.05);
-    }
-
+    .pill-btn:hover { color: var(--ink); background: rgba(255, 255, 255, 0.05); }
     .pill-btn.active {
       color: #ffffff;
       background: rgba(255, 255, 255, 0.08);
       border-color: color-mix(in srgb, var(--accent) 55%, transparent);
     }
-
     .pill-btn.blueprint-on {
       color: #FFD166;
       background: rgba(255, 209, 102, 0.1);
       border-color: rgba(255, 209, 102, 0.45);
     }
-
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--sw, var(--accent));
-    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--sw, var(--accent)); }
 
     .tune-popover {
       position: absolute;
@@ -232,11 +174,7 @@
       display: none;
       z-index: 20;
     }
-
-    .tune-popover.open {
-      display: block;
-    }
-
+    .tune-popover.open { display: block; }
     .tune-head {
       display: flex;
       align-items: center;
@@ -249,73 +187,29 @@
       text-transform: uppercase;
       color: var(--mute);
     }
-
     .tune-close {
-      background: none;
-      border: none;
-      color: var(--mute);
-      font-size: 17px;
-      line-height: 1;
-      cursor: pointer;
-      padding: 2px 6px;
+      background: none; border: none; color: var(--mute);
+      font-size: 17px; line-height: 1; cursor: pointer; padding: 2px 6px;
     }
-
-    .tune-close:hover {
-      color: var(--ink);
-    }
-
-    .sl-list {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px 14px;
-    }
-
-    .sl-item {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      row-gap: 4px;
-      font-size: 12.5px;
-      letter-spacing: 0.04em;
-    }
-
-    .sl-item span {
-      color: var(--mute);
-    }
-
-    .sl-item output {
-      color: var(--ink);
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .sl-item input[type="range"] {
-      grid-column: 1 / -1;
-      width: 100%;
-      margin: 0;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
+    .tune-close:hover { color: var(--ink); }
+    .sl-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+    .sl-item { display: grid; grid-template-columns: 1fr auto; row-gap: 4px; font-size: 12.5px; letter-spacing: 0.04em; }
+    .sl-item span { color: var(--mute); }
+    .sl-item output { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .sl-item input[type="range"] { grid-column: 1 / -1; width: 100%; margin: 0; accent-color: var(--accent); cursor: pointer; }
 
     @media (max-width: 520px) {
-      .screen-frame:not(.wrist-scale) {
-        transform: scale(0.76);
-        margin: -54px 0;
-      }
-      .tune-popover {
-        right: 50%;
-        transform: translateX(50%);
-      }
-      .corner-title {
-        display: none;
-      }
+      .screen-frame:not(.wrist-scale) { transform: scale(0.76); margin: -54px 0; }
+      .tune-popover { right: 50%; transform: translateX(50%); }
+      .corner-title { display: none; }
     }
   </style>
 </head>
 <body>
-  <div class="corner-title"><strong>ULTIMATE WARRIOR // MK.IX</strong> · fr970 454×454 · Ultra Instinct Dual-Aura</div>
+  <div class="corner-title"><strong>ULTIMATE WARRIOR // MK.X</strong> · fr970 454×454 · Sleek Titanium OLED</div>
   <div class="corner-meta" id="cornerMeta">
     <span id="aodShiftMeta"></span>
-    <span class="opr-wrap" title="Garmin AOD guideline: keep lit pixels under 10%">
+    <span class="opr-wrap" title="AMOLED 80/15/5 discipline & AOD < 10%">
       <span>Lit <strong id="litPct">--%</strong></span>
       <span class="opr-bar">
         <span class="opr-fill" id="oprFill"></span>
@@ -326,7 +220,7 @@
 
   <main class="stage">
     <div id="screenFrame" class="screen-frame">
-      <canvas id="hud" aria-label="Ultimate Warrior MK.IX 454x454 AMOLED watch face"></canvas>
+      <canvas id="hud" aria-label="Ultimate Warrior MK.X 454x454 AMOLED watch face"></canvas>
     </div>
 
     <div class="pill-wrap">
@@ -349,6 +243,7 @@
         <span class="pill-sep"></span>
 
         <button id="btnScale" class="pill-btn" onclick="toggleScale()">1:1 (454px)</button>
+        <button id="btnSurge" class="pill-btn" onclick="triggerSurge()">Ki Surge</button>
         <button id="btnGraph" class="pill-btn" onclick="toggleGraph()">Stress 2h</button>
         <button id="btnPreset" class="pill-btn" onclick="cyclePreset()">Active</button>
         <button id="btnBlueprint" class="pill-btn" onclick="toggleBlueprint()">Blueprint</button>
@@ -370,38 +265,36 @@
     canvas.height = SIZE * DPR;
 
     const GEO = {
-      R_BEZEL_OUTER: 205,
-      R_COMET:       200,
-      R_CURVED_LBL:  188.5,
-      R_RAIL:        180,
-      Y_CREST_CTR:   58,
-      Y_STATUS:      87,
-      Y_SHOULDER:    109,
-      Y_HERO_TOP:    122,
+      R_BEZEL_OUTER: 221,
+      R_COMET:       216,
+      R_RAIL:        196,
+      Y_CREST_CTR:   46,
+      Y_STATUS:      76,
+      Y_SHOULDER:    100,
+      Y_HERO_TOP:    116,
       Y_HERO_BASE:   228,
-      Y_COCKPIT_TOP: 244,
-      Y_COCKPIT_BAR: 298,
-      Y_BIO_LBL:     324,
-      Y_BIO_VAL:     352,
-      Y_XP_CAPTION:  377
+      Y_COCKPIT_TOP: 248,
+      Y_COCKPIT_BAR: 304,
+      Y_BIO_LBL:     330,
+      Y_BIO_VAL:     358,
+      Y_XP_CAPTION:  384
     };
 
     const THEMES = {
-      SYSTEM_DEFAULT: { p: "#00D8FF", c: "#E8FBFF", d: "#006B80", h: "#003442", sec: "#FFB703" },
-      AWAKENED:       { p: "#C084FC", c: "#F5EBFF", d: "#6B21A8", h: "#2E0C4D", sec: "#38BDF8" },
-      PEAK_COMBAT:    { p: "#FFC933", c: "#FFF7D6", d: "#996B00", h: "#422E00", sec: "#FF7A18" },
-      ULTRA_INSTINCT: { p: "#00E5FF", c: "#FFFFFF", d: "#007A99", h: "#003442", sec: "#FFD166" },
-      RECOVERY_FOCUS: { p: "#FF453A", c: "#FFE3DC", d: "#991510", h: "#420906", sec: "#FF7A18" }
+      SYSTEM_DEFAULT: { p: "#00D8FF", c: "#E8FBFF", d: "#006B80", h: "#003442" },
+      AWAKENED:       { p: "#C084FC", c: "#F5EBFF", d: "#6B21A8", h: "#2E0C4D" },
+      PEAK_COMBAT:    { p: "#FFC933", c: "#FFF7D6", d: "#996B00", h: "#422E00" },
+      ULTRA_INSTINCT: { p: "#00E5FF", c: "#FFFFFF", d: "#007A99", h: "#003442" },
+      RECOVERY_FOCUS: { p: "#FF453A", c: "#FFE3DC", d: "#991510", h: "#420906" }
     };
 
     const WHITE = "#F4F8FC";
-    const STEEL = "#B6C8DA";
-    const LABEL = "#9BB1C7";
+    const STEEL = "#B8CADB";
+    const LABEL = "#8FA6BC";
     const TRACK = "#141D28";
-    const HAIR  = "#283748";
+    const HAIR  = "#212E3C";
     const CRIMSON = "#FF3358";
     const EMERALD = "#2EE6A6";
-    const GOLD = "#FFD166";
 
     const STRESS_DATA = [22, 25, 28, 31, 40, 55, 62, 48, 35, 30, 26, 24, 19, 21, 29, 44, 52, 68, 74, 58, 42, 33, 28, 24, 20, 18, 22, 26, 31, 34, 29, 25, 21, 19, 23, 20];
     const HR_DATA     = [58, 60, 59, 62, 75, 92, 110, 98, 74, 66, 61, 59, 57, 58, 64, 82, 95, 122, 135, 112, 84, 70, 65, 61, 59, 58, 62, 67, 72, 70, 66, 63, 60, 61, 64, 63];
@@ -415,8 +308,9 @@
       wristScale: false,
       blueprint: false,
       emptyGraph: false,
+      surgeUntil: 0,
       bb: 84,
-      steps: 15400,
+      steps: 12400,
       stepGoal: 15000,
       rec: 0,
       sleep: 86,
@@ -436,7 +330,6 @@
     const polar = (r, deg, ox = CX, oy = CY) => [ox + r * Math.cos(rad(deg)), oy + r * Math.sin(rad(deg))];
     const alphaHex = (hex, a) => hex + Math.round(Math.max(0, Math.min(1, a)) * 255).toString(16).padStart(2, "0");
 
-    // Preload all 5 mode-specific 454x454 Goku transformation backdrops
     const MODE_IMAGES = {};
     const FALLBACK_PATHS = {
       SYSTEM_DEFAULT: "../resources/images/goku_bg_ssb.png",
@@ -451,31 +344,6 @@
       im.src = (window.GOKU_BACKDROPS && window.GOKU_BACKDROPS[m]) || FALLBACK_PATHS[m];
       MODE_IMAGES[m] = im;
     });
-
-    function lerpHex(hexA, hexB, t) {
-      const u = Math.max(0, Math.min(1, t));
-      const a = parseInt(hexA.slice(1), 16);
-      const b = parseInt(hexB.slice(1), 16);
-      const ar = (a >> 16) & 255, ag = (a >> 8) & 255, ab = a & 255;
-      const br = (b >> 16) & 255, bg = (b >> 8) & 255, bb = b & 255;
-      const r = Math.round(ar + (br - ar) * u);
-      const g = Math.round(ag + (bg - ag) * u);
-      const bl = Math.round(ab + (bb - ab) * u);
-      return `rgb(${r}, ${g}, ${bl})`;
-    }
-
-    function sampleRamp(stops, t) {
-      const u = Math.max(0, Math.min(1, t));
-      for (let i = 0; i < stops.length - 1; i++) {
-        const [t0, c0] = stops[i];
-        const [t1, c1] = stops[i + 1];
-        if (u <= t1) {
-          const k = (u - t0) / Math.max(1e-6, t1 - t0);
-          return lerpHex(c0, c1, k);
-        }
-      }
-      return stops[stops.length - 1][1];
-    }
 
     function drawArc(r, aDeg, bDeg, color, width, cw = true, cap = "butt") {
       ctx.beginPath();
@@ -505,109 +373,65 @@
       ctx.restore();
     }
 
-    // Composite Saiyan Class Tier mapped from VO2 Max, Level, Weekly Volume & Mode
     function computeSaiyanTier() {
       let s = state.vo2 >= 58 ? 60 : state.vo2 >= 54 ? 50 : state.vo2 >= 50 ? 42 : state.vo2 >= 46 ? 32 : 22;
       s += Math.min(25, state.level * 2);
       s += state.wk >= 150 ? 15 : state.wk >= 100 ? 10 : state.wk >= 50 ? 5 : 0;
-      if (state.mode === "ULTRA_INSTINCT" || (state.mode === "PEAK_COMBAT" && s >= 75)) return { badge: "MUI", full: "ULTRA INSTINCT", code: "S+" };
-      if (s >= 82) return { badge: "SSJ GOD", full: "SUPER SAIYAN GOD", code: "S" };
-      if (s >= 68) return { badge: "SAIYAN", full: "ELITE SAIYAN", code: "A" };
-      if (s >= 54) return { badge: "WARRIOR", full: "SAIYAN WARRIOR", code: "B" };
-      if (s >= 40) return { badge: "ELITE", full: "LOW-CLASS ELITE", code: "C" };
-      return { badge: "ROOKIE", full: "INITIATE", code: "E" };
+      if (state.mode === "ULTRA_INSTINCT" || (state.mode === "PEAK_COMBAT" && s >= 75)) return { badge: "MUI", full: "ULTRA INSTINCT" };
+      if (s >= 82) return { badge: "SSJ GOD", full: "SUPER SAIYAN GOD" };
+      if (s >= 68) return { badge: "SAIYAN", full: "ELITE SAIYAN" };
+      if (s >= 54) return { badge: "WARRIOR", full: "SAIYAN WARRIOR" };
+      if (s >= 40) return { badge: "ELITE", full: "LOW-CLASS ELITE" };
+      return { badge: "ROOKIE", full: "INITIATE" };
     }
 
-    // Crisp vector Saiyan Royal Crest + 4-star Dragon Ball orb on the top-right hex vertex
     function drawSaiyanCrest(cx, cy, pal) {
-      const r = 16;
+      const r = 15;
       const pts = [
         [cx, cy - r], [cx + r * 0.92, cy - r * 0.48], [cx + r * 0.92, cy + r * 0.48],
         [cx, cy + r], [cx - r * 0.92, cy + r * 0.48], [cx - r * 0.92, cy - r * 0.48]
       ];
-
       ctx.save();
       ctx.beginPath();
       pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
       ctx.closePath();
-      ctx.fillStyle = "#070C14";
+      ctx.fillStyle = "#060B11";
       ctx.fill();
-      ctx.strokeStyle = alphaHex(pal.p, 0.35);
-      ctx.lineWidth = 4;
+      ctx.strokeStyle = alphaHex(pal.p, 0.25);
+      ctx.lineWidth = 3.5;
       ctx.stroke();
       ctx.strokeStyle = pal.p;
       ctx.lineWidth = 1.6;
       ctx.stroke();
 
-      // Inner Royal Saiyan Crest symbol (winged trident / flame motif)
       ctx.strokeStyle = "#FFFFFF";
       ctx.fillStyle = "#FFFFFF";
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = 1.5;
       ctx.lineJoin = "round";
       ctx.beginPath();
-      // Left & right sweeping wings
-      ctx.moveTo(cx - 8.5, cy - 3);
-      ctx.lineTo(cx - 5.5, cy + 4);
-      ctx.lineTo(cx, cy + 8.5);
-      ctx.lineTo(cx + 5.5, cy + 4);
-      ctx.lineTo(cx + 8.5, cy - 3);
-      ctx.stroke();
-      // Center vertical blade + crown diamond
-      ctx.beginPath();
-      ctx.moveTo(cx, cy - 8.5);
-      ctx.lineTo(cx + 2.5, cy + 1);
+      ctx.moveTo(cx - 7.5, cy - 2.5);
+      ctx.lineTo(cx - 5.0, cy + 3.5);
       ctx.lineTo(cx, cy + 7.5);
-      ctx.lineTo(cx - 2.5, cy + 1);
+      ctx.lineTo(cx + 5.0, cy + 3.5);
+      ctx.lineTo(cx + 7.5, cy - 2.5);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 7.5);
+      ctx.lineTo(cx + 2.2, cy + 1);
+      ctx.lineTo(cx, cy + 6.5);
+      ctx.lineTo(cx - 2.2, cy + 1);
       ctx.closePath();
       ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(cx - 5.5, cy - 5);
-      ctx.lineTo(cx, cy - 1);
-      ctx.lineTo(cx + 5.5, cy - 5);
-      ctx.stroke();
 
-      // Tiny 4-Star Dragon Ball perched on the upper-right crest edge
-      const dbX = cx + 13.5;
-      const dbY = cy - 11.5;
-      const g = ctx.createRadialGradient(dbX - 1.5, dbY - 1.5, 0.5, dbX, dbY, 6);
-      g.addColorStop(0, "#FFF6B8");
-      g.addColorStop(0.55, "#FFB703");
-      g.addColorStop(1, "#D95D00");
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(dbX, dbY, 5.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "rgba(255, 224, 130, 0.7)";
-      ctx.lineWidth = 0.8;
-      ctx.stroke();
+      // Subtle 4-star Dragon Ball accent on crest corner
+      const dbX = cx + 12.5, dbY = cy - 10.5;
+      ctx.fillStyle = "#FFB703";
+      ctx.beginPath(); ctx.arc(dbX, dbY, 4.2, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = "#B80D24";
-      for (const [sx, sy] of [[-1.6, -1.2], [1.6, -1.2], [-1.3, 1.6], [1.4, 1.5]]) {
-        ctx.fillRect(dbX + sx - 0.6, dbY + sy - 0.6, 1.3, 1.3);
-      }
-      ctx.restore();
-    }
-
-    // Tactical '>>>' / '<<<' chevrons along arc in the rail transition gaps
-    function drawArcChevrons(centerDeg, r, cwDir, color) {
-      ctx.save();
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 1.6;
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      for (let k = -1; k <= 1; k++) {
-        const deg = centerDeg + k * 2.8;
-        const a = rad(deg);
-        const p = polar(r, deg);
-        ctx.save();
-        ctx.translate(p[0], p[1]);
-        ctx.rotate(a + Math.PI / 2 + (cwDir < 0 ? Math.PI : 0));
-        ctx.beginPath();
-        ctx.moveTo(-2.4, -3.0);
-        ctx.lineTo(2.4, 0);
-        ctx.lineTo(-2.4, 3.0);
-        ctx.stroke();
-        ctx.restore();
-      }
+      ctx.fillRect(dbX - 1.4, dbY - 1.2, 1.1, 1.1);
+      ctx.fillRect(dbX + 0.6, dbY - 1.2, 1.1, 1.1);
+      ctx.fillRect(dbX - 1.2, dbY + 0.8, 1.1, 1.1);
+      ctx.fillRect(dbX + 0.8, dbY + 0.8, 1.1, 1.1);
       ctx.restore();
     }
 
@@ -626,27 +450,27 @@
       ctx.beginPath(); ctx.arc(CX, CY, GEO.R_RAIL, 0, Math.PI * 2); ctx.stroke();
 
       const bands = [
-        [GEO.Y_CREST_CTR, "Y=58 CREST"],
-        [GEO.Y_STATUS,    "Y=87 POWER LVL"],
-        [GEO.Y_SHOULDER,  "Y=109 DATE/HR"],
-        [GEO.Y_HERO_TOP,  "Y=122 HERO"],
+        [GEO.Y_CREST_CTR, "Y=46 CREST"],
+        [GEO.Y_STATUS,    "Y=76 STATUS"],
+        [GEO.Y_SHOULDER,  "Y=100 DATE/HR"],
+        [GEO.Y_HERO_TOP,  "Y=116 HERO"],
         [GEO.Y_HERO_BASE, "Y=228 BASE"],
-        [GEO.Y_COCKPIT_TOP,"Y=244 FOCUS"],
-        [GEO.Y_BIO_LBL,   "Y=324 BIO"],
-        [GEO.Y_XP_CAPTION,"Y=377 XP"]
+        [GEO.Y_COCKPIT_TOP,"Y=248 FOCUS"],
+        [GEO.Y_BIO_LBL,   "Y=330 BIO"],
+        [GEO.Y_XP_CAPTION,"Y=386 XP"]
       ];
       ctx.font = "600 9.5px monospace";
       ctx.textAlign = "left";
       bands.forEach(([y, label]) => {
         ctx.strokeStyle = "rgba(0, 229, 255, 0.24)";
-        ctx.beginPath(); ctx.moveTo(40, y); ctx.lineTo(SIZE - 40, y); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(28, y); ctx.lineTo(SIZE - 28, y); ctx.stroke();
         ctx.fillStyle = "rgba(255, 209, 102, 0.9)";
-        ctx.fillText(label, 46, y - 2.5);
+        ctx.fillText(label, 34, y - 2.5);
       });
       ctx.fillStyle = "rgba(255, 209, 102, 0.95)";
       ctx.textAlign = "right";
-      ctx.fillText("R=200 COMET", SIZE - 42, 150);
-      ctx.fillText("R=180 RAIL", SIZE - 52, 172);
+      ctx.fillText("R=216 COMET", SIZE - 34, 150);
+      ctx.fillText("R=196 RAIL", SIZE - 44, 172);
       ctx.restore();
     }
 
@@ -667,7 +491,7 @@
       document.getElementById("cornerMeta").classList.toggle("aod-active", state.mode === "AOD");
 
       /* -----------------------------------------------------------------------
-         BURN-IN SAFE AOD MODE (< 5% LIT PIXELS, NO BACKDROP ARTWORK)
+         BURN-IN SAFE AOD MODE (< 5% LIT PIXELS)
          ----------------------------------------------------------------------- */
       if (state.mode === "AOD") {
         const m = now.getMinutes();
@@ -681,17 +505,14 @@
         for (const deg of [0, 90, 180, 270]) {
           const p1 = polar(215, deg, CX + dx, CY + dy);
           const p2 = polar(222, deg, CX + dx, CY + dy);
-          ctx.beginPath();
-          ctx.moveTo(p1[0], p1[1]);
-          ctx.lineTo(p2[0], p2[1]);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke();
         }
 
-        const sz = 140;
+        const sz = 142;
         ctx.font = HERO(sz);
-        const asc = ctx.measureText("0").actualBoundingBoxAscent || 100;
+        const asc = ctx.measureText("0").actualBoundingBoxAscent || 102;
         const baseY = CY + dy + asc / 2 - 8;
-        const gap = 24;
+        const gap = 26;
 
         ctx.lineJoin = "round";
         ctx.lineWidth = 1.6;
@@ -704,10 +525,8 @@
         for (const k of [0.33, 0.67]) {
           const cy = baseY - asc * k;
           ctx.beginPath();
-          ctx.moveTo(CX + dx, cy - 4.5);
-          ctx.lineTo(CX + dx + 3.8, cy);
-          ctx.lineTo(CX + dx, cy + 4.5);
-          ctx.lineTo(CX + dx - 3.8, cy);
+          ctx.moveTo(CX + dx, cy - 4.5); ctx.lineTo(CX + dx + 3.8, cy);
+          ctx.lineTo(CX + dx, cy + 4.5); ctx.lineTo(CX + dx - 3.8, cy);
           ctx.closePath();
           ctx.stroke();
         }
@@ -721,9 +540,10 @@
       document.getElementById("aodShiftMeta").textContent = "";
       const T = THEMES[state.mode];
       const hpLow = state.bb > 0 && state.bb < 20;
+      const HT = hpLow ? { p: CRIMSON, c: "#FFE8EE" } : T;
 
       /* -----------------------------------------------------------------------
-         0. MODE-SPECIFIC GOKU TRANSFORMATION + AURA BACKDROP (454x454)
+         0. DEEP-CONTRAST GOKU BUST & ATMOSPHERIC KI BACKDROP (pure black perimeter)
          ----------------------------------------------------------------------- */
       const modeImg = MODE_IMAGES[state.mode];
       if (modeImg && modeImg.complete && modeImg.naturalWidth > 0) {
@@ -731,56 +551,115 @@
       }
 
       /* -----------------------------------------------------------------------
-         1. 60-TICK CHRONOGRAPH BEZEL + SPLIT 12H CHEVRON + SMOOTH COMET (R=199)
+         1. OUTER 60-TICK CHRONOGRAPH BEZEL + SMOOTH COMET (r = 218.5)
          ----------------------------------------------------------------------- */
-      drawArc(GEO.R_COMET, 0, 359.9, "rgba(255, 255, 255, 0.10)", 1, true, "butt");
+      drawArc(GEO.R_COMET, 0, 359.9, "rgba(255, 255, 255, 0.08)", 1, true, "butt");
       for (let i = 1; i < 60; i++) {
         const cardinal = i % 15 === 0;
         const major = i % 5 === 0;
-        const rIn = cardinal ? 194 : major ? 197 : 199;
+        const rIn = cardinal ? 210 : major ? 213 : 216;
         const p1 = polar(rIn, i * 6);
         const p2 = polar(GEO.R_BEZEL_OUTER, i * 6);
         ctx.beginPath();
         ctx.moveTo(p1[0], p1[1]);
         ctx.lineTo(p2[0], p2[1]);
-        ctx.strokeStyle = cardinal ? "rgba(220, 236, 252, 0.65)" : major ? "rgba(180, 205, 230, 0.35)" : "rgba(140, 165, 190, 0.16)";
+        ctx.strokeStyle = cardinal ? "rgba(220, 236, 252, 0.55)" : major ? "rgba(180, 205, 230, 0.30)" : "rgba(140, 165, 190, 0.14)";
         ctx.lineWidth = cardinal ? 2.0 : 1.0;
         ctx.lineCap = "butt";
         ctx.stroke();
       }
 
-      // Split 12 o'clock chevron index perched right along the top aura ring
       ctx.fillStyle = T.p;
-      ctx.beginPath();
-      ctx.moveTo(CX - 6, 17); ctx.lineTo(CX - 1, 17); ctx.lineTo(CX - 1, 27);
-      ctx.closePath();
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(CX + 6, 17); ctx.lineTo(CX + 1, 17); ctx.lineTo(CX + 1, 27);
-      ctx.closePath();
-      ctx.fill();
+      ctx.beginPath(); ctx.moveTo(CX - 6, 4); ctx.lineTo(CX - 1, 4); ctx.lineTo(CX - 1, 14); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(CX + 6, 4); ctx.lineTo(CX + 1, 4); ctx.lineTo(CX + 1, 14); ctx.closePath(); ctx.fill();
 
-      // Continuous smooth plasma comet sweeping at R=199 along the fire/lightning spine
       const secDeg = (sec + ms / 1000) * 6;
       const tailSteps = 18;
       for (let i = 0; i < tailSteps; i++) {
         const a1 = secDeg - i * 1.9;
         const a0 = a1 - 2.1;
-        const a = 0.9 * Math.pow(1 - i / tailSteps, 2.0);
-        drawArc(GEO.R_COMET, a0, a1, alphaHex(T.p, a), 3.0 * (1 - i / (tailSteps * 1.35)), true, "round");
+        const a = 0.82 * Math.pow(1 - i / tailSteps, 2.0);
+        drawArc(GEO.R_COMET, a0, a1, alphaHex(T.p, a), 2.8 * (1 - i / (tailSteps * 1.35)), true, "round");
       }
       const sp = polar(GEO.R_COMET, secDeg);
-      ctx.fillStyle = alphaHex(T.p, 0.42);
-      ctx.beginPath(); ctx.arc(sp[0], sp[1], 6.0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = alphaHex(T.p, 0.34);
+      ctx.beginPath(); ctx.arc(sp[0], sp[1], 5.4, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = T.p;
-      ctx.beginPath(); ctx.arc(sp[0], sp[1], 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(sp[0], sp[1], 3.0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = "#FFFFFF";
-      ctx.beginPath(); ctx.arc(sp[0], sp[1], 1.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(sp[0], sp[1], 1.4, 0, Math.PI * 2); ctx.fill();
 
       /* -----------------------------------------------------------------------
-         2. TRIPLE GRADIENT SEGMENTED ENERGY RAILS (r = 177: 16 / 16 / 12) + CHEVRONS
+         1b. LIVE MOVING RIM AURA + GOKU KI MOTES + CLICK-ON-CLOCK SURGE
          ----------------------------------------------------------------------- */
-      function drawGradientRail(startDeg, endDeg, segs, gapDeg, ratio, rampStops, cw, midNotch) {
+      const surgeRem = Math.max(0, state.surgeUntil - nowMs);
+      const surgeFrac = surgeRem > 0 ? Math.min(1, surgeRem / 2200) : 0;
+
+      // Drifting counter-rotating outer rim energy wisps (r = 216)
+      const driftDeg = -(nowMs * 0.028) % 360;
+      for (const offset of [0, 180]) {
+        const dBase = driftDeg + offset;
+        drawArc(GEO.R_COMET, dBase - 7, dBase + 7, alphaHex(T.p, 0.32 + 0.28 * surgeFrac), 2.2, true, "round");
+        const wp = polar(GEO.R_COMET, dBase + 7);
+        ctx.fillStyle = alphaHex(T.c, 0.55 + 0.35 * surgeFrac);
+        ctx.beginPath(); ctx.arc(wp[0], wp[1], 1.6, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Subtle rising Ki energy motes & crackling shoulder sparks around Goku
+      const moteOffsets = [-32, -21, -11, 12, 23, 34];
+      for (let i = 0; i < moteOffsets.length; i++) {
+        const phase = ((nowMs * (0.00042 + i * 0.00005) + i * 0.19) % 1);
+        const mx = CX + moteOffsets[i] + Math.sin(phase * Math.PI * 2 + i) * 3.5;
+        const my = 248 - phase * 144;
+        const fade = Math.sin(phase * Math.PI);
+        ctx.fillStyle = alphaHex(i % 2 === 0 ? T.c : T.p, (0.52 + 0.38 * surgeFrac) * fade);
+        ctx.beginPath(); ctx.arc(mx, my, (i % 2 === 0 ? 1.7 : 1.3) + 0.7 * surgeFrac, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Flickering shoulder lightning wisps near Goku
+      const sparkStep = Math.floor(nowMs / 170) % 4;
+      const sxFlip = sparkStep % 2 === 0 ? 1 : -1;
+      const syOff = (sparkStep % 3) * 14;
+      ctx.strokeStyle = alphaHex(T.c, 0.45 + 0.45 * surgeFrac);
+      ctx.lineWidth = 1.2 + 0.5 * surgeFrac;
+      ctx.beginPath();
+      ctx.moveTo(CX - 34, 152 + syOff);
+      ctx.lineTo(CX - 43, 144 + syOff - 4 * sxFlip);
+      ctx.lineTo(CX - 37, 134 + syOff);
+      ctx.moveTo(CX + 34, 146 + syOff);
+      ctx.lineTo(CX + 43, 138 + syOff + 4 * sxFlip);
+      ctx.lineTo(CX + 37, 128 + syOff);
+      ctx.stroke();
+
+      // Power-Up Ki Surge shockwave + crackling digit aura when triggered
+      if (surgeFrac > 0) {
+        const elapsed = 2200 - surgeRem;
+        if (elapsed < 950) {
+          const wt = elapsed / 950;
+          const wr = 34 + wt * 172;
+          ctx.strokeStyle = alphaHex(T.p, (1 - wt) * 0.65);
+          ctx.lineWidth = 2.6 * (1 - wt * 0.5);
+          ctx.beginPath(); ctx.arc(CX, 174, wr, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = alphaHex(T.c, (1 - wt) * 0.85);
+          ctx.lineWidth = 1.1;
+          ctx.beginPath(); ctx.arc(CX, 174, wr, 0, Math.PI * 2); ctx.stroke();
+        }
+        const boltPhase = Math.floor(nowMs / 90) % 3;
+        const j = (boltPhase - 1) * 5;
+        ctx.strokeStyle = alphaHex(T.c, surgeFrac * 0.85);
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(CX - 118, 142 + j); ctx.lineTo(CX - 127, 156); ctx.lineTo(CX - 117, 168 - j);
+        ctx.moveTo(CX + 118, 138 - j); ctx.lineTo(CX + 128, 154); ctx.lineTo(CX + 119, 168 + j);
+        ctx.moveTo(CX - 114, 198 + j); ctx.lineTo(CX - 123, 210); ctx.lineTo(CX - 115, 222);
+        ctx.moveTo(CX + 114, 196 - j); ctx.lineTo(CX + 124, 210); ctx.lineTo(CX + 115, 224);
+        ctx.stroke();
+      }
+
+      /* -----------------------------------------------------------------------
+         2. SLIM PRECISION SEGMENTED ENERGY RAILS (r = 204, 4.5px crisp arcs)
+         ----------------------------------------------------------------------- */
+      function drawSlimRail(startDeg, endDeg, segs, gapDeg, ratio, col, cw, midNotch) {
         const span = Math.abs(endDeg - startDeg);
         const segSpan = (span - gapDeg * (segs - 1)) / segs;
         const lit = Math.round(Math.max(0, Math.min(1, ratio)) * segs);
@@ -788,13 +667,11 @@
         for (let i = 0; i < segs; i++) {
           const a0 = cw ? startDeg + i * (segSpan + gapDeg) : startDeg - i * (segSpan + gapDeg);
           const a1 = cw ? a0 + segSpan : a0 - segSpan;
-          const t = segs > 1 ? i / (segs - 1) : 1;
           if (i < lit) {
             const isTip = i === lit - 1;
-            const segCol = isTip ? "#FFFFFF" : sampleRamp(rampStops, t);
-            drawArc(GEO.R_RAIL, a0, a1, segCol, isTip ? 7 : 5.5, cw, "butt");
+            drawArc(GEO.R_RAIL, a0, a1, isTip ? "#FFFFFF" : col, isTip ? 5.8 : 4.5, cw, "butt");
           } else {
-            drawArc(GEO.R_RAIL, a0, a1, "rgba(22, 31, 43, 0.86)", 4.5, cw, "butt");
+            drawArc(GEO.R_RAIL, a0, a1, TRACK, 3.8, cw, "butt");
           }
         }
         if (midNotch) {
@@ -802,142 +679,104 @@
           const n1 = polar(GEO.R_RAIL - 4, midDeg);
           const n2 = polar(GEO.R_RAIL + 4, midDeg);
           ctx.beginPath(); ctx.moveTo(n1[0], n1[1]); ctx.lineTo(n2[0], n2[1]);
-          ctx.strokeStyle = "#000000"; ctx.lineWidth = 2.2; ctx.stroke();
+          ctx.strokeStyle = "#000000"; ctx.lineWidth = 2; ctx.stroke();
         }
       }
 
-      const hpRamp = hpLow
-        ? [[0.0, "#FF1744"], [1.0, "#FF5277"]]
-        : [[0.0, "#FFD166"], [0.45, "#FF7A18"], [1.0, "#FF2E54"]];
-      const questRamp = [[0.0, "#00E5FF"], [0.5, "#38BDF8"], [1.0, "#A855F7"]];
-      const xpRamp = [[0.0, "#FFB703"], [0.55, "#2EE6A6"], [1.0, "#00E5FF"]];
+      drawSlimRail(222, 316, 16, 1.6, state.bb / 100, HT.p, true, true);
+      drawSlimRail(138, 44, 16, 1.6, state.steps / state.stepGoal, T.p, false, true);
+      drawSlimRail(206, 154, 12, 1.6, state.xpPct / 100, T.p, false, false);
 
-      drawGradientRail(220, 318, 16, 1.6, state.bb / 100, hpRamp, true, true);
-      drawGradientRail(140, 42, 16, 1.6, state.steps / state.stepGoal, questRamp, false, true);
-      drawGradientRail(208, 152, 12, 1.6, state.xpPct / 100, xpRamp, false, false);
-
-      // Symmetrical '>>>' / '<<<' chevrons flanking the bottom XP rail
-      drawArcChevrons(214, GEO.R_RAIL, -1, "#FFB703");
-      drawArcChevrons(146, GEO.R_RAIL, 1, "#00E5FF");
-
-      // Bottom XP anchor cleanly centered above the 12-cell Gold->Cyan rail
-      drawText(`${state.totalXP.toLocaleString()} XP`, CX, 381, COND(700, 17), WHITE, "center");
+      drawText(`${state.totalXP.toLocaleString()} XP`, CX, 386, COND(700, 16.5), WHITE, "center");
 
       /* -----------------------------------------------------------------------
-         3. TOP APEX CROWN (y = 58 Crest + Lv / Tier + Battery + Power Level)
+         3. CLEAN TOP APEX CROWN (y = 26..80, pure OLED black background)
          ----------------------------------------------------------------------- */
-      ctx.strokeStyle = alphaHex(T.p, 0.42);
+      ctx.strokeStyle = alphaHex(T.p, 0.38);
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(CX - 18, GEO.Y_CREST_CTR); ctx.lineTo(CX - 30, GEO.Y_CREST_CTR); ctx.lineTo(CX - 36, GEO.Y_CREST_CTR + 4);
-      ctx.moveTo(CX + 18, GEO.Y_CREST_CTR); ctx.lineTo(CX + 30, GEO.Y_CREST_CTR); ctx.lineTo(CX + 36, GEO.Y_CREST_CTR + 4);
+      ctx.moveTo(CX - 18, GEO.Y_CREST_CTR); ctx.lineTo(CX - 32, GEO.Y_CREST_CTR); ctx.lineTo(CX - 38, GEO.Y_CREST_CTR + 4);
+      ctx.moveTo(CX + 18, GEO.Y_CREST_CTR); ctx.lineTo(CX + 32, GEO.Y_CREST_CTR); ctx.lineTo(CX + 38, GEO.Y_CREST_CTR + 4);
       ctx.stroke();
 
       drawSaiyanCrest(CX, GEO.Y_CREST_CTR, T);
 
-      drawText(`Lv ${state.level} · ${tier.badge}`, 204, 63, COND(700, 15.5), WHITE, "right");
+      drawText(`Lv ${state.level} · ${tier.badge}`, 196, 51, COND(700, 16), WHITE, "right");
 
       const batLow = state.bat <= 20;
       const batCol = batLow ? CRIMSON : STEEL;
       ctx.strokeStyle = batCol;
       ctx.lineWidth = 1.4;
-      ctx.strokeRect(253, 53, 18, 9);
+      ctx.strokeRect(259, 41, 18, 9);
       ctx.fillStyle = batCol;
-      ctx.fillRect(272, 55.5, 2, 4);
+      ctx.fillRect(278, 43.5, 2, 4);
       ctx.fillStyle = batLow ? CRIMSON : T.p;
-      ctx.fillRect(255, 55, Math.max(1, (14 * state.bat) / 100), 5);
-      drawText(`${state.bat}%`, 278, 63, COND(700, 15.5), batLow ? CRIMSON : WHITE, "left");
+      ctx.fillRect(261, 43, Math.max(1, (14 * state.bat) / 100), 5);
+      drawText(`${state.bat}%`, 284, 51, COND(700, 16), batLow ? CRIMSON : WHITE, "left");
 
-      // Dynamic Saiyan Status / Power Level Banner (y = 87)
-      const pwrTag = state.totalXP >= 9000 ? "POWER LEVEL OVER 9000" : `POWER LEVEL ${state.totalXP.toLocaleString()}`;
+      const pwrTag = state.totalXP >= 9000 ? "OVER 9000" : state.totalXP.toLocaleString();
       const statusTxt =
-        state.mode === "RECOVERY_FOCUS" ? "· SUPER SAIYAN GOD · RESTORE KI ·" :
-        state.mode === "ULTRA_INSTINCT" ? `· ULTRA INSTINCT · ${pwrTag} ·` :
-        state.mode === "PEAK_COMBAT" ? "· SUPER SAIYAN · COMBAT READY ·" :
-        state.mode === "AWAKENED" ? "· UI SIGN · DAILY QUEST CLEARED ·" :
-        state.rec > 0 ? `· COOLDOWN ${state.rec}H · ${pwrTag} ·` :
-        `· SUPER SAIYAN BLUE · ${pwrTag} ·`;
-      drawText(statusTxt, CX, 87, COND(700, 12.5), T.p, "center");
+        state.mode === "RECOVERY_FOCUS" ? "SSG · RECOVERY FOCUS" :
+        state.mode === "ULTRA_INSTINCT" ? `ULTRA INSTINCT · POWER ${pwrTag}` :
+        state.mode === "PEAK_COMBAT" ? "SUPER SAIYAN · COMBAT READY" :
+        state.mode === "AWAKENED" ? "UI SIGN · QUEST CLEARED" :
+        state.rec > 0 ? `SSB · COOLDOWN ${state.rec}H` :
+        `SSB · POWER ${pwrTag}`;
+      ctx.font = COND(600, 13);
+      const stW = ctx.measureText(statusTxt).width;
+      const stX = CX - (stW + 10) / 2;
+      ctx.fillStyle = T.p;
+      ctx.beginPath(); ctx.arc(stX + 3, 73, 2.5, 0, Math.PI * 2); ctx.fill();
+      drawText(statusTxt, stX + 10, 77, COND(600, 13), STEEL, "left");
 
       /* -----------------------------------------------------------------------
-         4. SHOULDER CONTEXT ROW (y = 109)
+         4. SHOULDER CONTEXT ROW (y = 100, wide open inside r = 204)
          ----------------------------------------------------------------------- */
       const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
       const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
       const dateStr = `${days[now.getDay()]} ${String(now.getDate()).padStart(2, "0")} ${months[now.getMonth()]}`;
 
-      drawText(dateStr, 108, 109, COND(600, 16.5), "#D8E6F5", "left");
+      drawText(dateStr, 96, 102, COND(600, 16.5), STEEL, "left");
 
-      drawText("bpm", 346, 109, COND(600, 13), LABEL, "right");
+      drawText("bpm", 358, 102, COND(600, 13), LABEL, "right");
       const hrStr = String(state.hr);
       ctx.font = COND(700, 24);
       const hrW = ctx.measureText(hrStr).width;
-      drawText(hrStr, 318, 109, COND(700, 24), state.hr >= 150 ? CRIMSON : WHITE, "right");
+      drawText(hrStr, 330, 102, COND(700, 24), state.hr >= 150 ? CRIMSON : WHITE, "right");
       const pulse = 1 + 0.08 * Math.sin(nowMs * 0.006);
-      drawHeart(318 - hrW - 11, 102, 4.8 * pulse, CRIMSON);
+      drawHeart(330 - hrW - 11, 95, 4.8 * pulse, state.hr >= 150 ? CRIMSON : T.p);
 
       /* -----------------------------------------------------------------------
-         5. ELECTRIC HERO TIME BLOCK (y = 122..228) — Framed Around Goku's Face
+         5. CRISP SOLID HERO TIME BLOCK (y = 116..228, framing Goku's face)
          ----------------------------------------------------------------------- */
-      const heroSz = 144;
+      const heroSz = 148;
       ctx.font = HERO(heroSz);
-      const asc = ctx.measureText("0").actualBoundingBoxAscent || 104;
-      const baseY = 124 + asc;
-      const gap = 34;
+      const asc = ctx.measureText("0").actualBoundingBoxAscent || 106;
+      const baseY = 120 + asc;
+      const gap = 38;
 
-      ctx.save();
-      // Left Hours: Satin ice-white with subtle silver-blue rim glow
       ctx.textAlign = "right";
-      ctx.shadowColor = "rgba(190, 232, 255, 0.52)";
-      ctx.shadowBlur = 14;
-      ctx.fillStyle = "#F5FAFF";
+      ctx.fillStyle = "#F7FAFF";
       ctx.fillText(hh, CX - gap / 2, baseY);
-      ctx.shadowBlur = 0;
-      ctx.lineWidth = 1.25;
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
-      ctx.strokeText(hh, CX - gap / 2, baseY);
 
-      // Right Minutes: Luminous electric aura fill + crisp bright ice-core rim
       const mGrad = ctx.createLinearGradient(0, baseY - asc, 0, baseY);
       mGrad.addColorStop(0, T.c);
-      mGrad.addColorStop(0.42, T.p);
-      mGrad.addColorStop(1, lerpHex(T.p, T.d, 0.32));
+      mGrad.addColorStop(0.32, T.p);
+      mGrad.addColorStop(1, T.p);
       ctx.textAlign = "left";
-      ctx.shadowColor = alphaHex(T.p, 0.85);
-      ctx.shadowBlur = 18;
       ctx.fillStyle = mGrad;
       ctx.fillText(mm, CX + gap / 2, baseY);
-      ctx.shadowBlur = 0;
-      ctx.lineWidth = 1.45;
-      ctx.strokeStyle = T.c;
-      ctx.strokeText(mm, CX + gap / 2, baseY);
 
-      // Subtle electric micro-arcs kissing the outer rim of the digits
-      ctx.strokeStyle = alphaHex(T.c, 0.72);
-      ctx.lineWidth = 1.1;
-      ctx.beginPath();
-      ctx.moveTo(CX - 113, 148); ctx.lineTo(CX - 120, 158); ctx.lineTo(CX - 114, 166);
-      ctx.moveTo(CX + 113, 144); ctx.lineTo(CX + 121, 155); ctx.lineTo(CX + 115, 165); ctx.lineTo(CX + 123, 175);
-      ctx.moveTo(CX + 109, 206); ctx.lineTo(CX + 117, 214); ctx.lineTo(CX + 110, 223);
-      ctx.stroke();
-      ctx.restore();
-
-      // Twin glowing diamond colon pips (y = 168 & y = 200, cleanly below Goku's eyes)
-      for (const cy of [168, 200]) {
+      for (const cy of [170, 202]) {
         ctx.fillStyle = T.p;
         ctx.beginPath();
-        ctx.moveTo(CX, cy - 5.2); ctx.lineTo(CX + 4.4, cy); ctx.lineTo(CX, cy + 5.2); ctx.lineTo(CX - 4.4, cy);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = "#FFFFFF";
-        ctx.beginPath();
-        ctx.moveTo(CX, cy - 2.3); ctx.lineTo(CX + 2.0, cy); ctx.lineTo(CX, cy + 2.3); ctx.lineTo(CX - 2.0, cy);
+        ctx.moveTo(CX, cy - 4.8); ctx.lineTo(CX + 4.0, cy); ctx.lineTo(CX, cy + 4.8); ctx.lineTo(CX - 4.0, cy);
         ctx.closePath();
         ctx.fill();
       }
 
       /* -----------------------------------------------------------------------
-         6. 3-SLOT SMART FOCUS BAND (Default: Sleep | VO2 Max | Week)
+         6. AIRY 3-SLOT FOCUS BAND (pure #000000 OLED black)
          ----------------------------------------------------------------------- */
       const goalPct = Math.round((state.steps / state.stepGoal) * 100);
       const mMap = {
@@ -956,17 +795,17 @@
       }[state.mode];
 
       ctx.fillStyle = HAIR;
-      ctx.fillRect(CX - 55, 244, 1, 52);
-      ctx.fillRect(CX + 55, 244, 1, 52);
+      ctx.fillRect(CX - 58, 248, 1, 56);
+      ctx.fillRect(CX + 58, 248, 1, 56);
 
-      const xSlots = [128, CX, 326];
+      const xSlots = [118, CX, 336];
       slots.forEach((c, i) => {
         const isHero = i === 1;
         const x = xSlots[i];
-        drawText(c.lbl, x, isHero ? 253 : 258, COND(600, 13.5), isHero ? GOLD : LABEL, "center");
+        drawText(c.lbl, x, isHero ? 258 : 263, COND(600, 14), isHero ? T.p : LABEL, "center");
 
-        const valSz = isHero ? 40 : 29;
-        const valY = isHero ? 290 : 289;
+        const valSz = isHero ? 42 : 30;
+        const valY = isHero ? 295 : 294;
         ctx.font = COND(700, valSz);
         const vw = ctx.measureText(c.val).width;
         const xOff = c.trend ? -5 : 0;
@@ -974,8 +813,8 @@
 
         if (c.trend) {
           const tx = x + xOff + vw / 2 + 6;
-          const ty = valY - (isHero ? 13 : 10);
-          ctx.fillStyle = c.trend === "^" ? T.p : c.trend === "v" ? CRIMSON : GOLD;
+          const ty = valY - (isHero ? 14 : 10);
+          ctx.fillStyle = c.trend === "^" ? EMERALD : c.trend === "v" ? CRIMSON : T.p;
           ctx.beginPath();
           if (c.trend === "^") {
             ctx.moveTo(tx, ty - 4.5); ctx.lineTo(tx + 4.5, ty + 3); ctx.lineTo(tx - 4.5, ty + 3);
@@ -992,42 +831,35 @@
         const bx = x - bw / 2;
         const fw = Math.max(3, bw * c.frac);
         ctx.fillStyle = TRACK;
-        ctx.fillRect(bx, 298, bw, bh);
-        ctx.fillStyle = isHero ? GOLD : "#738BA3";
-        ctx.fillRect(bx, 298, fw, bh);
+        ctx.fillRect(bx, 304, bw, bh);
+        ctx.fillStyle = isHero ? T.p : "#6F869D";
+        ctx.fillRect(bx, 304, fw, bh);
       });
 
       /* -----------------------------------------------------------------------
-         7. LOWER BIO-BRIDGE (y = 310..356) — HP | Stress/HR Wave | Steps
+         7. LOWER BIO-BRIDGE (pure #000000 OLED black)
          ----------------------------------------------------------------------- */
-      drawText("HP", 132, 324, COND(600, 13.5), hpLow ? CRIMSON : "#FFB88C", "center");
-      drawText(String(state.bb), 132, 353, COND(700, 27), hpLow ? CRIMSON : GOLD, "center");
+      drawText("HP", 118, 330, COND(600, 14), hpLow ? CRIMSON : LABEL, "center");
+      drawText(String(state.bb), 118, 360, COND(700, 30), hpLow ? CRIMSON : WHITE, "center");
 
       const stLabel = state.steps >= 1000 ? `${(state.steps / 1000).toFixed(1)}K` : String(state.steps);
-      drawText("Steps", 321, 324, COND(600, 13.5), LABEL, "center");
-      drawText(stLabel, 321, 353, COND(700, 27), state.steps >= state.stepGoal ? T.c : WHITE, "center");
+      drawText("Steps", 336, 330, COND(600, 14), LABEL, "center");
+      drawText(stLabel, 336, 360, COND(700, 30), state.steps >= state.stepGoal ? T.c : WHITE, "center");
 
-      const gx = 171, gw = 112, gy = 330, gh = 24;
-      ctx.save();
-      ctx.shadowColor = "rgba(0, 0, 0, 0.92)";
-      ctx.shadowBlur = 5;
-      drawText(state.graph === "STRESS" ? "Stress" : "HR", gx, 324, COND(700, 13.5), "#FFF0B8", "left");
-      ctx.restore();
+      const gx = 166, gw = 122, gy = 336, gh = 24;
+      drawText(state.graph === "STRESS" ? "Stress" : "HR", gx, 330, COND(600, 14), LABEL, "left");
 
-      ctx.fillStyle = "#263547";
+      ctx.fillStyle = "#1E2B38";
       for (let dx = gx; dx <= gx + gw; dx += 8) {
         ctx.fillRect(dx, gy + gh, 2, 1);
       }
 
       if (state.emptyGraph) {
-        drawText("SYNC", gx + gw, 324, COND(700, 12), T.p, "right");
+        drawText("SYNC", gx + gw, 330, COND(700, 12), T.p, "right");
         ctx.setLineDash([3, 4]);
         ctx.strokeStyle = T.d;
         ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(gx, gy + gh / 2);
-        ctx.lineTo(gx + gw, gy + gh / 2);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(gx, gy + gh / 2); ctx.lineTo(gx + gw, gy + gh / 2); ctx.stroke();
         ctx.setLineDash([]);
       } else {
         const arr = state.graph === "STRESS" ? STRESS_DATA : HR_DATA;
@@ -1036,11 +868,7 @@
         const lastVal = state.graph === "STRESS" ? arr[arr.length - 1] : state.hr;
         const series = [...arr.slice(0, -1), lastVal];
 
-        ctx.save();
-        ctx.shadowColor = "rgba(0, 0, 0, 0.92)";
-        ctx.shadowBlur = 5;
-        drawText(String(lastVal), gx + gw, 324, COND(700, 13.5), "#FFF0B8", "right");
-        ctx.restore();
+        drawText(String(lastVal), gx + gw, 330, COND(700, 13), T.p, "right");
 
         const pts = series.map((v, i) => [
           gx + (i / (series.length - 1)) * gw,
@@ -1059,30 +887,23 @@
           ctx.lineTo(end[0], end[1]);
         };
 
-        // Gold-to-Cyan dual-aura wave matching the Goku backdrop
         traceWave();
         ctx.lineTo(gx + gw, gy + gh);
         ctx.lineTo(gx, gy + gh);
         ctx.closePath();
-        const areaGrad = ctx.createLinearGradient(gx, gy, gx + gw, gy + gh);
-        areaGrad.addColorStop(0, "rgba(255, 183, 3, 0.24)");
-        areaGrad.addColorStop(0.55, "rgba(0, 229, 255, 0.16)");
-        areaGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+        const areaGrad = ctx.createLinearGradient(0, gy, 0, gy + gh);
+        areaGrad.addColorStop(0, alphaHex(T.p, 0.30));
+        areaGrad.addColorStop(1, "rgba(0,0,0,0)");
         ctx.fillStyle = areaGrad;
         ctx.fill();
 
-        const strokeGrad = ctx.createLinearGradient(gx, 0, gx + gw, 0);
-        strokeGrad.addColorStop(0, "#FFB703");
-        strokeGrad.addColorStop(0.55, "#2EE6A6");
-        strokeGrad.addColorStop(1, T.p);
-
         traceWave();
-        ctx.strokeStyle = "rgba(0, 229, 255, 0.25)";
+        ctx.strokeStyle = alphaHex(T.p, 0.28);
         ctx.lineWidth = 4;
         ctx.stroke();
 
         traceWave();
-        ctx.strokeStyle = strokeGrad;
+        ctx.strokeStyle = T.p;
         ctx.lineWidth = 1.9;
         ctx.lineJoin = "round";
         ctx.lineCap = "round";
@@ -1090,7 +911,7 @@
 
         const end = pts[pts.length - 1];
         ctx.fillStyle = "#FFFFFF";
-        ctx.beginPath(); ctx.arc(end[0], end[1], 2.7, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(end[0], end[1], 2.5, 0, Math.PI * 2); ctx.fill();
       }
 
       if (state.blueprint) drawBlueprintOverlay();
@@ -1116,7 +937,7 @@
           fillEl.style.width = `${Math.min(100, (pct / 20) * 100)}%`;
           fillEl.style.background = pct < 10 ? EMERALD : CRIMSON;
         } else {
-          fillEl.style.width = `${Math.min(100, (pct / 60) * 100)}%`;
+          fillEl.style.width = `${Math.min(100, (pct / 45) * 100)}%`;
           fillEl.style.background = "var(--accent)";
         }
       } catch (err) {
@@ -1178,13 +999,30 @@
 
     function setMode(mode) {
       applyModeUI(mode);
-      if (mode === "AWAKENED" && state.steps < state.stepGoal) state.steps = 15400;
+      if (mode === "AWAKENED" && state.steps < state.stepGoal) state.steps = 16100;
       else if (mode === "PEAK_COMBAT") { state.rec = 0; if (state.bb < 75) state.bb = 88; }
       else if (mode === "ULTRA_INSTINCT") { state.rec = 0; if (state.bb < 75) state.bb = 94; if (state.steps < state.stepGoal) state.steps = 16200; }
       else if (mode === "RECOVERY_FOCUS") state.bb = 16;
+      if (mode !== "AOD") state.surgeUntil = performance.now() + 2200;
       syncSliders();
       drawHUD(performance.now(), true);
     }
+
+    function triggerSurge() {
+      state.surgeUntil = performance.now() + 2200;
+      drawHUD(performance.now(), false);
+    }
+
+    canvas.addEventListener("click", e => {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = SIZE / rect.width;
+      const scaleY = SIZE / rect.height;
+      const x = (e.clientX - rect.left) * scaleX;
+      const y = (e.clientY - rect.top) * scaleY;
+      if (state.mode !== "AOD" && x >= 88 && x <= 366 && y >= 116 && y <= 234) {
+        triggerSurge();
+      }
+    });
 
     function toggleScale() {
       state.wristScale = !state.wristScale;
@@ -1215,7 +1053,7 @@
         applyModeUI("RECOVERY_FOCUS");
         btn.textContent = "Alert";
       } else {
-        Object.assign(state, { bb: 84, steps: 15400, rec: 0, sleep: 86, vo2: 54, vo2Trend: "^", wk: 165, hr: 64, xpPct: 72, level: 14, totalXP: 14250, bat: 82, emptyGraph: false });
+        Object.assign(state, { bb: 84, steps: 12400, rec: 0, sleep: 86, vo2: 54, vo2Trend: "^", wk: 165, hr: 64, xpPct: 72, level: 14, totalXP: 14250, bat: 82, emptyGraph: false });
         applyModeUI("SYSTEM_DEFAULT");
         btn.textContent = "Active";
       }
@@ -1256,10 +1094,11 @@
       }
       const q = params.get("mode");
       if (q && (THEMES[q] || q === "AOD")) applyModeUI(q);
+      if (params.get("surge") === "1") state.surgeUntil = performance.now() + 2200;
       syncSliders();
 
       Promise.allSettled([
-        document.fonts.load('800 144px "Big Shoulders Display"'),
+        document.fonts.load('800 148px "Big Shoulders Display"'),
         document.fonts.load('700 28px "Barlow Condensed"'),
         document.fonts.load('600 16px "Barlow Condensed"'),
         document.fonts.load('500 14px "Barlow Condensed"'),

@@ -28,14 +28,15 @@ function formatCompactStepsAndThousands(logger as Test.Logger) as Lang.Boolean {
 
 (:test)
 function delegateHitTestsExpectedComplicationZones(logger as Test.Logger) as Lang.Boolean {
-    Test.assert(WarriorWatchFaceDelegate.zoneAtPoint(227, 58) == :TRAINING_STATUS);
-    Test.assert(WarriorWatchFaceDelegate.zoneAtPoint(35, 227) == :BODY_BATTERY);
-    Test.assert(WarriorWatchFaceDelegate.zoneAtPoint(420, 227) == :STEPS);
+    Test.assert(WarriorWatchFaceDelegate.zoneAtPoint(227, 46) == :TRAINING_STATUS);
+    Test.assert(WarriorWatchFaceDelegate.zoneAtPoint(30, 227) == :BODY_BATTERY);
+    Test.assert(WarriorWatchFaceDelegate.zoneAtPoint(424, 227) == :STEPS);
     Test.assert(WarriorWatchFaceDelegate.zoneAtPoint(110, 280) == :SLEEP);
     Test.assert(WarriorWatchFaceDelegate.zoneAtPoint(227, 280) == :TRAINING_STATUS);
     Test.assert(WarriorWatchFaceDelegate.zoneAtPoint(340, 280) == :INTENSITY_MINUTES);
     Test.assert(WarriorWatchFaceDelegate.zoneAtPoint(227, 340) == :STRESS);
-    Test.assert(WarriorWatchFaceDelegate.zoneAtPoint(227, 175) == null);
+    Test.assert(WarriorWatchFaceDelegate.zoneAtPoint(227, 175) == :CLOCK_SURGE);
+    Test.assert(WarriorWatchFaceDelegate.zoneAtPoint(10, 10) == null);
     return true;
 }
 
@@ -61,7 +62,8 @@ function telemetryAndViewInstantiateAndRenderOnFr970(logger as Test.Logger) as L
             var dc = buf.getDc();
             view.onLayout(dc);
             view.onShow();
-            // Simulate multiple wake frames (20 FPS comet ticks + static cache hit)
+            view.triggerAuraSurge();
+            // Simulate multiple wake frames (12.5 FPS comet/aura + static cache hit)
             view.onUpdate(dc);
             view.onCometTick();
             view.onUpdate(dc);
@@ -101,8 +103,9 @@ function smoothCometAndAllAuraPalettesRenderCleanly(logger as Test.Logger) as La
                 var pal = AuraTheme.paletteFor(modes[i]);
                 HudPrimitives.drawBezelDial(dc, 227, 227, pal.primary);
                 HudPrimitives.drawSmoothSecondsComet(dc, 227, 227, angles[i], pal);
-                HudPrimitives.drawSaiyanCrest(dc, 227, 58, pal);
-                HudPrimitives.drawArcChevrons(dc, 227, 227, 180, 214, -1, AuraTheme.AMBER);
+                HudPrimitives.drawLiveKiAura(dc, 227, 227, 1200 + i * 250, 1800, pal);
+                HudPrimitives.drawSaiyanCrest(dc, 227, 46, pal);
+                HudPrimitives.drawSlimEnergyRail(dc, 227, 227, 196, 222, 316, 16, 0.75f, pal.primary, true, true);
             }
         }
     }

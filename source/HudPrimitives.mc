@@ -2,9 +2,8 @@ using Toybox.Graphics as Gfx;
 using Toybox.Lang;
 using Toybox.Math;
 
-// Pure vector geometry & RGB-blended neon primitives for 454x454 AMOLED (MK.IX Ultra Instinct).
-// Uses true RGB blending against 0x000000 OLED black (fadeColor / lerpColor) so dual-aura
-// gradients, comet tails, chevrons, and Saiyan crest render reliably across simulator & hardware.
+// Pure vector geometry & RGB-blended neon primitives for 454x454 AMOLED (MK.X Sleek Titanium OLED).
+// Enforces 80/15/5 OLED discipline: 80% pure #000000 black, 15% crisp white/steel readouts, 5% focused aura.
 module HudPrimitives {
     // Design angle convention: 0 deg = 12 o'clock top, clockwise positive.
     function polar(ox as Lang.Number, oy as Lang.Number, r as Lang.Numeric, angleDesign as Lang.Numeric) as Lang.Array<Lang.Number> {
@@ -94,16 +93,16 @@ module HudPrimitives {
         dc.drawArc(cx, cy, r, Gfx.ARC_CLOCKWISE, 90.0f - a0, 90.0f - a1);
     }
 
-    // Cached 59 bezel tick geometry ([x1, y1, x2, y2, width, color]) to eliminate repeat trig calls
+    // Cached 59 bezel tick geometry ([x1, y1, x2, y2, width, color])
     var _cachedBezelTicks as Lang.Array<Lang.Array<Lang.Number> >? = null;
     var _cachedBezelCx as Lang.Number = -1;
     var _cachedBezelCy as Lang.Number = -1;
 
-    // Precision 60-tick chronograph bezel dial (r = 194..205) riding along the dual-aura spine (r = 200).
+    // Precision 60-tick chronograph bezel dial (r = 210..221) + faint r=216 track + split 12 o'clock index.
     function drawBezelDial(dc as Gfx.Dc, cx as Lang.Number, cy as Lang.Number, accentCol as Lang.Number) as Void {
         dc.setPenWidth(1);
-        dc.setColor(0x1B2634, Gfx.COLOR_TRANSPARENT);
-        dc.drawCircle(cx, cy, 200);
+        dc.setColor(0x141D28, Gfx.COLOR_TRANSPARENT);
+        dc.drawCircle(cx, cy, 216);
 
         if (_cachedBezelTicks == null || _cachedBezelCx != cx || _cachedBezelCy != cy) {
             var ticks = [] as Lang.Array<Lang.Array<Lang.Number> >;
@@ -111,13 +110,13 @@ module HudPrimitives {
                 var deg = i * 6;
                 var cardinal = (i % 15 == 0);
                 var major = (i % 5 == 0);
-                var rIn = cardinal ? 194 : (major ? 197 : 199);
+                var rIn = cardinal ? 210 : (major ? 213 : 216);
                 var p1 = polar(cx, cy, rIn, deg);
-                var p2 = polar(cx, cy, 205, deg);
+                var p2 = polar(cx, cy, 221, deg);
                 ticks.add([
                     p1[0], p1[1], p2[0], p2[1],
                     cardinal ? 2 : 1,
-                    cardinal ? 0xA8C0D8 : (major ? 0x5B738C : 0x263547)
+                    cardinal ? 0x8CA6C0 : (major ? 0x4A6078 : 0x223040)
                 ]);
             }
             _cachedBezelTicks = ticks;
@@ -133,13 +132,13 @@ module HudPrimitives {
             dc.drawLine(t[0], t[1], t[2], t[3]);
         }
 
-        // Split-chevron 12 o'clock index perched cleanly above the r=200 aura spine
+        // Sharp split-chevron 12 o'clock index at bezel rim
         dc.setColor(accentCol, Gfx.COLOR_TRANSPARENT);
-        dc.fillPolygon([[cx - 6, 17], [cx - 1, 17], [cx - 1, 27]]);
-        dc.fillPolygon([[cx + 6, 17], [cx + 1, 17], [cx + 1, 27]]);
+        dc.fillPolygon([[cx - 6, 4], [cx - 1, 4], [cx - 1, 14]]);
+        dc.fillPolygon([[cx + 6, 4], [cx + 1, 4], [cx + 1, 14]]);
     }
 
-    // Continuous sub-pixel sweeping plasma seconds comet orbiting at r = 200.
+    // Continuous sub-pixel sweeping plasma seconds comet orbiting at r = 216.
     function drawSmoothSecondsComet(
         dc as Gfx.Dc,
         cx as Lang.Number,
@@ -147,36 +146,119 @@ module HudPrimitives {
         secDeg as Lang.Float,
         pal as AuraPalette
     ) as Void {
-        var rComet = 200.0f;
+        var rComet = 216.0f;
         var tailSteps = 18;
         var stepDeg = 1.9f;
 
-        // 18-segment smoothly tapered RGB-faded plasma tail
         for (var i = tailSteps - 1; i >= 0; i--) {
             var d0 = secDeg - (i + 1).toFloat() * stepDeg;
             var d1 = secDeg - i.toFloat() * stepDeg;
             var p0 = polarF(cx, cy, rComet, d0);
             var p1 = polarF(cx, cy, rComet, d1);
             var frac = 1.0f - (i.toFloat() / tailSteps.toFloat());
-            var col = fadeColor(pal.primary, 0.90f * frac * frac);
+            var col = fadeColor(pal.primary, 0.82f * frac * frac);
             var w = 1 + Math.round(2.0f * frac).toNumber();
             dc.setPenWidth(w);
             dc.setColor(col, Gfx.COLOR_TRANSPARENT);
             dc.drawLine(p0[0], p0[1], p1[0], p1[1]);
         }
 
-        // 3-layer glowing comet head orb
         var head = polarF(cx, cy, rComet, secDeg);
-        dc.setColor(fadeColor(pal.primary, 0.42f), Gfx.COLOR_TRANSPARENT);
-        dc.fillCircle(head[0], head[1], 6.0f);
+        dc.setColor(fadeColor(pal.primary, 0.34f), Gfx.COLOR_TRANSPARENT);
+        dc.fillCircle(head[0], head[1], 5.4f);
         dc.setColor(pal.primary, Gfx.COLOR_TRANSPARENT);
-        dc.fillCircle(head[0], head[1], 3.2f);
+        dc.fillCircle(head[0], head[1], 3.0f);
         dc.setColor(0xFFFFFF, Gfx.COLOR_TRANSPARENT);
-        dc.fillCircle(head[0], head[1], 1.5f);
+        dc.fillCircle(head[0], head[1], 1.4f);
     }
 
-    // Multi-stop gradient segmented curved energy rail on r = 180.
-    function drawGradientEnergyRail(
+    // Battery-safe procedural live Ki aura: drifting outer rim wisps, rising Goku motes,
+    // flickering shoulder sparks, and expanding Ki shockwave + digit arcs on wrist-wake or clock hold.
+    function drawLiveKiAura(
+        dc as Gfx.Dc,
+        cx as Lang.Number,
+        cy as Lang.Number,
+        nowMs as Lang.Number,
+        surgeRemMs as Lang.Number,
+        pal as AuraPalette
+    ) as Void {
+        var surgeFrac = 0.0f;
+        if (surgeRemMs > 0) {
+            surgeFrac = surgeRemMs.toFloat() / WarriorConfig.AURA_SURGE_DURATION_MS.toFloat();
+            if (surgeFrac > 1.0f) { surgeFrac = 1.0f; }
+        }
+
+        // 1. Drifting counter-rotating rim wisps along r = 216
+        var driftDeg = -((nowMs.toFloat() * 0.028f));
+        dc.setPenWidth(2);
+        var wispCol = fadeColor(pal.primary, 0.34f + 0.28f * surgeFrac);
+        var wispTipCol = fadeColor(pal.core, 0.55f + 0.35f * surgeFrac);
+        for (var k = 0; k < 2; k++) {
+            var dBase = driftDeg + (k * 180.0f);
+            dc.setColor(wispCol, Gfx.COLOR_TRANSPARENT);
+            drawDesignArc(dc, cx, cy, 216, dBase - 7.0f, dBase + 7.0f);
+            var wp = polarF(cx, cy, 216.0f, dBase + 7.0f);
+            dc.setColor(wispTipCol, Gfx.COLOR_TRANSPARENT);
+            dc.fillCircle(wp[0], wp[1], 1.6f);
+        }
+
+        // 2. 6 subtle rising Ki energy motes around Goku (y = 248 -> 104)
+        var moteOffsets = [-32, -21, -11, 12, 23, 34];
+        for (var i = 0; i < 6; i++) {
+            var period = 2000 + i * 190;
+            var phase = (((nowMs + i * 370) % period).toFloat()) / period.toFloat();
+            var my = 248.0f - phase * 144.0f;
+            var sway = ((i % 2 == 0) ? 1.0f : -1.0f) * (phase * 4.0f - 2.0f);
+            var mx = cx.toFloat() + moteOffsets[i].toFloat() + sway;
+            // Smooth triangle fade: 0 at edges -> 1 at midpoint
+            var tri = (phase < 0.5f) ? (phase * 2.0f) : ((1.0f - phase) * 2.0f);
+            var moteCol = fadeColor((i % 2 == 0) ? pal.core : pal.primary, (0.55f + 0.38f * surgeFrac) * tri);
+            dc.setColor(moteCol, Gfx.COLOR_TRANSPARENT);
+            dc.fillCircle(mx, my, (i % 2 == 0 ? 1.7f : 1.3f) + 0.6f * surgeFrac);
+        }
+
+        // 3. Flickering shoulder lightning wisps near Goku
+        var sparkStep = (nowMs / 170) % 4;
+        var sxFlip = (sparkStep % 2 == 0) ? 1 : -1;
+        var syOff = (sparkStep % 3) * 14;
+        dc.setPenWidth(surgeFrac > 0.2f ? 2 : 1);
+        dc.setColor(fadeColor(pal.core, 0.45f + 0.45f * surgeFrac), Gfx.COLOR_TRANSPARENT);
+        dc.drawLine(cx - 34, 152 + syOff, cx - 43, 144 + syOff - 4 * sxFlip);
+        dc.drawLine(cx - 43, 144 + syOff - 4 * sxFlip, cx - 37, 134 + syOff);
+        dc.drawLine(cx + 34, 146 + syOff, cx + 43, 138 + syOff + 4 * sxFlip);
+        dc.drawLine(cx + 43, 138 + syOff + 4 * sxFlip, cx + 37, 128 + syOff);
+
+        // 4. Ki Power-Up Surge (wrist raise or touch-and-hold on clock)
+        if (surgeFrac > 0.0f) {
+            var elapsed = WarriorConfig.AURA_SURGE_DURATION_MS - surgeRemMs;
+            if (elapsed >= 0 && elapsed < 950) {
+                var wt = elapsed.toFloat() / 950.0f;
+                var wr = Math.round(34.0f + wt * 172.0f).toNumber();
+                dc.setPenWidth(2);
+                dc.setColor(fadeColor(pal.primary, (1.0f - wt) * 0.65f), Gfx.COLOR_TRANSPARENT);
+                dc.drawCircle(cx, 174, wr);
+                dc.setPenWidth(1);
+                dc.setColor(fadeColor(pal.core, (1.0f - wt) * 0.85f), Gfx.COLOR_TRANSPARENT);
+                dc.drawCircle(cx, 174, wr);
+            }
+
+            var boltPhase = (nowMs / 90) % 3;
+            var j = (boltPhase - 1) * 5;
+            dc.setPenWidth(1);
+            dc.setColor(fadeColor(pal.core, surgeFrac * 0.85f), Gfx.COLOR_TRANSPARENT);
+            dc.drawLine(cx - 118, 142 + j, cx - 127, 156);
+            dc.drawLine(cx - 127, 156, cx - 117, 168 - j);
+            dc.drawLine(cx + 118, 138 - j, cx + 128, 154);
+            dc.drawLine(cx + 128, 154, cx + 119, 168 + j);
+            dc.drawLine(cx - 114, 198 + j, cx - 123, 210);
+            dc.drawLine(cx - 123, 210, cx - 115, 222);
+            dc.drawLine(cx + 114, 196 - j, cx + 124, 210);
+            dc.drawLine(cx + 124, 210, cx + 115, 224);
+        }
+    }
+
+    // Slim precision segmented curved energy rail on r = 204.
+    function drawSlimEnergyRail(
         dc as Gfx.Dc,
         cx as Lang.Number,
         cy as Lang.Number,
@@ -185,8 +267,7 @@ module HudPrimitives {
         endDeg as Lang.Number,
         cells as Lang.Number,
         fillRatio as Lang.Float,
-        rampColors as Lang.Array<Lang.Number>,
-        rampStops as Lang.Array<Lang.Float>,
+        primCol as Lang.Number,
         cw as Lang.Boolean,
         midNotch as Lang.Boolean
     ) as Void {
@@ -205,16 +286,14 @@ module HudPrimitives {
                 ? (startDeg.toFloat() + i.toFloat() * (segSpan + gap))
                 : (startDeg.toFloat() - i.toFloat() * (segSpan + gap));
             var a1 = cw ? (a0 + segSpan) : (a0 - segSpan);
-            var t = (cells > 1) ? (i.toFloat() / (cells - 1).toFloat()) : 1.0f;
 
             if (i < activeCount) {
                 var isLead = (i == activeCount - 1);
-                var segCol = isLead ? 0xFFFFFF : sampleRamp(rampColors, rampStops, t);
-                dc.setPenWidth(isLead ? 7 : 6);
-                dc.setColor(segCol, Gfx.COLOR_TRANSPARENT);
+                dc.setPenWidth(isLead ? 6 : 4);
+                dc.setColor(isLead ? 0xFFFFFF : primCol, Gfx.COLOR_TRANSPARENT);
                 drawDesignArc(dc, cx, cy, r, a0, a1);
             } else {
-                dc.setPenWidth(5);
+                dc.setPenWidth(4);
                 dc.setColor(AuraTheme.SLATE_TRACK, Gfx.COLOR_TRANSPARENT);
                 drawDesignArc(dc, cx, cy, r, a0, a1);
             }
@@ -230,41 +309,7 @@ module HudPrimitives {
         }
     }
 
-    // Symmetrical '>>>' / '<<<' chevrons along r=180 pointing toward the bottom XP arc.
-    function drawArcChevrons(
-        dc as Gfx.Dc,
-        cx as Lang.Number,
-        cy as Lang.Number,
-        r as Lang.Number,
-        centerDeg as Lang.Number,
-        cwDir as Lang.Number,
-        col as Lang.Number
-    ) as Void {
-        dc.setPenWidth(2);
-        dc.setColor(col, Gfx.COLOR_TRANSPARENT);
-        for (var k = -1; k <= 1; k++) {
-            var deg = centerDeg.toFloat() + k.toFloat() * 2.8f;
-            var rad = ((deg - 90.0f) * Math.PI) / 180.0f;
-            var nx = Math.cos(rad);
-            var ny = Math.sin(rad);
-            var tx = (cwDir >= 0) ? (-ny) : ny;
-            var ty = (cwDir >= 0) ? nx : (-nx);
-            var px = cx.toFloat() + r.toFloat() * nx;
-            var py = cy.toFloat() + r.toFloat() * ny;
-
-            var tipX = px + 2.4f * tx;
-            var tipY = py + 2.4f * ty;
-            var w1X = px - 2.2f * tx + 3.0f * nx;
-            var w1Y = py - 2.2f * ty + 3.0f * ny;
-            var w2X = px - 2.2f * tx - 3.0f * nx;
-            var w2Y = py - 2.2f * ty - 3.0f * ny;
-
-            dc.drawLine(w1X, w1Y, tipX, tipY);
-            dc.drawLine(w2X, w2Y, tipX, tipY);
-        }
-    }
-
-    // Centered hexagonal Saiyan Royal Crest + 4-Star Dragon Ball badge at (cx, 58).
+    // Centered hexagonal Saiyan Royal Crest + subtle 4-Star Dragon Ball accent at (cx, 46).
     function drawSaiyanCrest(
         dc as Gfx.Dc,
         cx as Lang.Number,
@@ -272,62 +317,41 @@ module HudPrimitives {
         pal as AuraPalette
     ) as Void {
         dc.setPenWidth(1);
-        dc.setColor(fadeColor(pal.primary, 0.42f), Gfx.COLOR_TRANSPARENT);
-        dc.drawLine(cx - 18, cy, cx - 30, cy);
-        dc.drawLine(cx - 30, cy, cx - 36, cy + 4);
-        dc.drawLine(cx + 18, cy, cx + 30, cy);
-        dc.drawLine(cx + 30, cy, cx + 36, cy + 4);
+        dc.setColor(fadeColor(pal.primary, 0.38f), Gfx.COLOR_TRANSPARENT);
+        dc.drawLine(cx - 18, cy, cx - 32, cy);
+        dc.drawLine(cx - 32, cy, cx - 38, cy + 4);
+        dc.drawLine(cx + 18, cy, cx + 32, cy);
+        dc.drawLine(cx + 32, cy, cx + 38, cy + 4);
 
         var shield = [
-            [cx, cy - 16], [cx + 15, cy - 8], [cx + 15, cy + 8],
-            [cx, cy + 16], [cx - 15, cy + 8], [cx - 15, cy - 8]
+            [cx, cy - 15], [cx + 14, cy - 7], [cx + 14, cy + 7],
+            [cx, cy + 15], [cx - 14, cy + 7], [cx - 14, cy - 7]
         ];
         dc.setColor(AuraTheme.POD_BG, Gfx.COLOR_TRANSPARENT);
         dc.fillPolygon(shield);
 
-        drawPolyStroke(dc, shield, 4, fadeColor(pal.primary, 0.30f));
+        drawPolyStroke(dc, shield, 3, fadeColor(pal.primary, 0.25f));
         drawPolyStroke(dc, shield, 2, pal.primary);
 
         // Saiyan Royal Crest inside hex
         dc.setPenWidth(2);
         dc.setColor(0xFFFFFF, Gfx.COLOR_TRANSPARENT);
-        dc.drawLine(cx - 8, cy - 3, cx - 5, cy + 4);
-        dc.drawLine(cx - 5, cy + 4, cx, cy + 8);
-        dc.drawLine(cx, cy + 8, cx + 5, cy + 4);
-        dc.drawLine(cx + 5, cy + 4, cx + 8, cy - 3);
+        dc.drawLine(cx - 7, cy - 2, cx - 5, cy + 3);
+        dc.drawLine(cx - 5, cy + 3, cx, cy + 7);
+        dc.drawLine(cx, cy + 7, cx + 5, cy + 3);
+        dc.drawLine(cx + 5, cy + 3, cx + 7, cy - 2);
+        dc.fillPolygon([[cx, cy - 7], [cx + 2, cy + 1], [cx, cy + 6], [cx - 2, cy + 1]]);
 
-        dc.fillPolygon([[cx, cy - 8], [cx + 2, cy + 1], [cx, cy + 7], [cx - 2, cy + 1]]);
-        dc.setPenWidth(1);
-        dc.drawLine(cx - 5, cy - 5, cx, cy - 1);
-        dc.drawLine(cx, cy - 1, cx + 5, cy - 5);
-
-        // Tiny 4-Star Dragon Ball orb perched on upper-right vertex
-        var dbX = cx + 13;
-        var dbY = cy - 11;
+        // Subtle 4-Star Dragon Ball pip on upper-right crest edge
+        var dbX = cx + 12;
+        var dbY = cy - 10;
         dc.setColor(AuraTheme.AMBER, Gfx.COLOR_TRANSPARENT);
-        dc.fillCircle(dbX, dbY, 5);
-        dc.setColor(0xFFF6B8, Gfx.COLOR_TRANSPARENT);
-        dc.fillCircle(dbX - 1, dbY - 1, 2);
+        dc.fillCircle(dbX, dbY, 4);
         dc.setColor(0xB80D24, Gfx.COLOR_TRANSPARENT);
-        dc.fillRectangle(dbX - 2, dbY - 1, 1, 1);
+        dc.fillRectangle(dbX - 1, dbY - 1, 1, 1);
         dc.fillRectangle(dbX + 1, dbY - 1, 1, 1);
         dc.fillRectangle(dbX - 1, dbY + 1, 1, 1);
         dc.fillRectangle(dbX + 1, dbY + 1, 1, 1);
-    }
-
-    // Crisp electric micro-arcs along the outer rims of the hero clock digits.
-    function drawElectricDigitSparks(dc as Gfx.Dc, cx as Lang.Number, pal as AuraPalette) as Void {
-        dc.setPenWidth(1);
-        dc.setColor(pal.core, Gfx.COLOR_TRANSPARENT);
-        dc.drawLine(cx - 116, 148, cx - 123, 158);
-        dc.drawLine(cx - 123, 158, cx - 117, 166);
-
-        dc.drawLine(cx + 116, 144, cx + 124, 155);
-        dc.drawLine(cx + 124, 155, cx + 118, 165);
-        dc.drawLine(cx + 118, 165, cx + 126, 175);
-
-        dc.drawLine(cx + 112, 206, cx + 120, 214);
-        dc.drawLine(cx + 120, 214, cx + 113, 223);
     }
 
     function drawPolyStroke(
@@ -372,7 +396,7 @@ module HudPrimitives {
         }
     }
 
-    // Clean vector VO2 trend badge: accent up-triangle, crimson down-triangle, or gold steady bar.
+    // Clean vector VO2 trend badge: emerald up-triangle, crimson down-triangle, or steady bar.
     function drawVo2TrendBadge(
         dc as Gfx.Dc,
         cx as Lang.Number,
@@ -381,13 +405,13 @@ module HudPrimitives {
         pal as AuraPalette
     ) as Void {
         if (trend.equals("^")) {
-            dc.setColor(pal.primary, Gfx.COLOR_TRANSPARENT);
+            dc.setColor(AuraTheme.TREND_UP, Gfx.COLOR_TRANSPARENT);
             dc.fillPolygon([[cx, cy - 5], [cx + 4, cy + 3], [cx - 4, cy + 3]]);
         } else if (trend.equals("v")) {
             dc.setColor(AuraTheme.ALERT_CRIMSON, Gfx.COLOR_TRANSPARENT);
             dc.fillPolygon([[cx, cy + 4], [cx + 4, cy - 4], [cx - 4, cy - 4]]);
         } else {
-            dc.setColor(AuraTheme.GOLD, Gfx.COLOR_TRANSPARENT);
+            dc.setColor(pal.primary, Gfx.COLOR_TRANSPARENT);
             dc.fillRectangle(cx - 3, cy - 1, 7, 2);
         }
     }
