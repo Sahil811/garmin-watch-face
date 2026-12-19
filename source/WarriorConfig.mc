@@ -36,6 +36,14 @@ module WarriorConfig {
     // Automatically throttle continuous comet & suppress live aura surges when watch battery <= this % (unless charging)
     const LOW_BATTERY_POWER_SAVE_PCT = 20;
 
+    // Adaptive Energy Saver tier: above low-battery cutoff but <= this %, slow the
+    // smooth comet to a 6.25 FPS cadence and mute celebration surges (unless charging).
+    const ENERGY_SAVE_PCT = 35;
+    const ENERGY_SAVE_COMET_MS = 160;
+
+    // Heavy telemetry & XP reconciliation interval while sleeping in low-power AOD
+    const AOD_CACHE_INTERVAL_SECS = 600;
+
     // Battery-safe Yutaka Nakamura sakuga surge (wrist-wake & clock-hold kinetic burst)
     const ENABLE_LIVE_AURA = true;
     const AURA_SURGE_DURATION_MS = 2200;

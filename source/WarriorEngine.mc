@@ -48,7 +48,8 @@ class WarriorEngine {
     private const KEY_RHR_DATE = "w_rhr_date";
     private const KEY_BACKFILLED_DATES = "w_backfilled_dates";
 
-    private var _lastEvalEpoch as Lang.Number = -1;
+    private var _lastEvalMs as Lang.Number = -1;
+    private var _cachedDayKey as Lang.Number = 0;
     private var _cachedState as WarriorState? = null;
 
     function initialize() {}
@@ -185,35 +186,79 @@ class WarriorEngine {
     // ── Stateful Storage-backed evaluation ───────────────────────────────────
 
     function evaluate(snap as TelemetrySnapshot, forceRefresh as Lang.Boolean) as WarriorState {
-        var nowEpoch = Time.now().value();
+        return evaluateWithCache(snap, forceRefresh, WarriorConfig.CACHE_INTERVAL_SECS);
+    }
+
+    // AOD-only evaluation throttles Storage reconciliation to AOD_CACHE_INTERVAL_SECS
+    // while still refreshing live presentation fields cheaply from the AOD snapshot.
+    function evaluateForAod(snap as TelemetrySnapshot, forceRefresh as Lang.Boolean) as WarriorState {
+        return evaluateWithCache(snap, forceRefresh, WarriorConfig.AOD_CACHE_INTERVAL_SECS);
+    }
+
+    private function evaluateWithCache(
+        snap as TelemetrySnapshot,
+        forceRefresh as Lang.Boolean,
+        cacheIntervalSecs as Lang.Number
+    ) as WarriorState {
+        var nowMs = System.getTimer();
+        var todayKey = snap.dateKey;
+        if (todayKey <= 0) {
+            var nowInfo = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
+            todayKey = nowInfo.year * 10000 + (nowInfo.month as Lang.Number) * 100 + nowInfo.day;
+        }
+
+        var dayChanged = (_cachedDayKey > 0 && todayKey != _cachedDayKey);
+        var elapsed = nowMs - _lastEvalMs;
         if (
             !forceRefresh
             && _cachedState != null
-            && _lastEvalEpoch >= 0
-            && (nowEpoch - _lastEvalEpoch < WarriorConfig.CACHE_INTERVAL_SECS)
+            && _lastEvalMs >= 0
+            && elapsed >= 0
+            && elapsed < (cacheIntervalSecs * 1000)
+            && !dayChanged
         ) {
-            // Still update instantaneous Aura mode if live steps or BB changed noticeably
-            return _cachedState as WarriorState;
+            // Storage-backed XP reconciliation stays cached, but live presentation
+            // (Aura mode, quest completion, rank, status text) tracks fresh telemetry
+            // immediately so crossing the step goal or a recovery threshold never lags.
+            var cached = _cachedState as WarriorState;
+            refreshLiveState(cached, snap);
+            return cached;
         }
-
-        var nowInfo = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
-        var todayKey = nowInfo.year * 10000 + (nowInfo.month as Lang.Number) * 100 + nowInfo.day;
 
         var state = evaluateWithDate(snap, todayKey);
         _cachedState = state;
-        _lastEvalEpoch = nowEpoch;
+        _lastEvalMs = nowMs;
+        _cachedDayKey = todayKey;
         return state;
     }
 
+    // Recomputes cheap, read-only presentation fields from the live snapshot.
+    private function refreshLiveState(state as WarriorState, snap as TelemetrySnapshot) as Void {
+        var auraMode = AuraTheme.selectMode(snap, state.rhrBaseline, WarriorConfig.FORCE_THEME);
+        if (auraMode != state.auraMode) {
+            state.auraMode = auraMode;
+            state.palette = AuraTheme.paletteFor(auraMode);
+        }
+        state.questCleared = (snap.stepGoal > 0 && snap.steps >= snap.stepGoal);
+        state.rank = computeRank(state.level, snap.vo2Max, snap.trainingStatus, snap.weeklyTotalMins);
+        state.rankBadge = saiyanBadgeForRank(state.rank);
+        state.rankTitle = saiyanTitleForRank(state.rank);
+        state.statusTag = buildStatusTag(snap, state.rhrBaseline, auraMode, state.streakDays);
+        state.bannerText = buildBannerText(snap, auraMode, state.questCleared);
+    }
+
     function evaluateWithDate(snap as TelemetrySnapshot, todayKey as Lang.Number) as WarriorState {
-        var committed = readIntStorage(KEY_COMMITTED_XP, 0);
+        var committed = nonNegative(readIntStorage(KEY_COMMITTED_XP, 0));
         var lastDate = readIntOrNull(KEY_LAST_DATE);
-        var lastTodayXP = readIntStorage(KEY_LAST_TODAY_XP, 0);
-        var lastSteps = readIntStorage(KEY_LAST_STEPS, 0);
-        var startWMod = readIntStorage(KEY_DAY_START_WMOD, snap.weeklyModMins);
-        var startWVig = readIntStorage(KEY_DAY_START_WVIG, snap.weeklyVigMins);
-        var streak = readIntStorage(KEY_STREAK_DAYS, 0);
+        var lastTodayXP = nonNegative(readIntStorage(KEY_LAST_TODAY_XP, 0));
+        var lastSteps = nonNegative(readIntStorage(KEY_LAST_STEPS, 0));
+        var startWMod = nonNegative(readIntStorage(KEY_DAY_START_WMOD, snap.weeklyModMins));
+        var startWVig = nonNegative(readIntStorage(KEY_DAY_START_WVIG, snap.weeklyVigMins));
+        var streak = nonNegative(readIntStorage(KEY_STREAK_DAYS, 0));
         var rhrBase = readFloatOrNull(KEY_RHR_BASELINE);
+        if (rhrBase != null && (rhrBase < 25.0f || rhrBase > 220.0f)) {
+            rhrBase = null;
+        }
         var rhrDate = readIntOrNull(KEY_RHR_DATE);
         var backfilled = readIntArrayStorage(KEY_BACKFILLED_DATES);
 
@@ -226,8 +271,25 @@ class WarriorEngine {
             startWMod = snap.weeklyModMins;
             startWVig = snap.weeklyVigMins;
         } else if (todayKey > lastDate) {
-            committed += lastTodayXP;
-            if (snap.stepGoal > 0 && lastSteps >= (snap.stepGoal * 4) / 5) {
+            // The stored lastTodayXP can be stale if the watch face was not opened
+            // late in the day. Prefer the completed day's history record when it
+            // yields more XP (taking the max avoids double-counting and preserves
+            // sleep bonuses already captured in lastTodayXP).
+            var commitXP = lastTodayXP;
+            var rollSteps = lastSteps;
+            var histMatch = findHistoryDay(snap.historyDays, lastDate);
+            if (histMatch != null) {
+                var hSteps = recNumber(histMatch, :steps, 0);
+                var hMod = recNumber(histMatch, :modMins, 0);
+                var hVig = recNumber(histMatch, :vigMins, 0);
+                var hCal = recNumber(histMatch, :activeCal, 0);
+                var hXP = computeDayXP(hSteps, hMod, hVig, hCal, null, streak);
+                if (hXP > commitXP) { commitXP = hXP; }
+                if (hSteps > rollSteps) { rollSteps = hSteps; }
+            }
+
+            committed += commitXP;
+            if (snap.stepGoal > 0 && rollSteps >= (snap.stepGoal * 4) / 5) {
                 streak += 1;
             } else {
                 streak = 0;
@@ -254,21 +316,27 @@ class WarriorEngine {
             Storage.setValue(KEY_BACKFILLED_DATES, backfilled);
         }
 
-        // 2. Backfill up to 7 missed days from ActivityMonitor.getHistory() without double-counting
+        // 2. Backfill up to 7 missed days from ActivityMonitor.getHistory() without double-counting.
+        // History is oldest -> newest, so the streak evolves chronologically through missed days.
         if (snap.historyDays != null && snap.historyDays.size() > 0) {
             var didBackfill = false;
             for (var i = 0; i < snap.historyDays.size(); i++) {
                 var dayRec = snap.historyDays[i];
-                var dKey = dayRec.get(:dateKey) as Lang.Number?;
+                var dKey = recNumberOrNull(dayRec, :dateKey);
                 if (dKey == null || dKey >= todayKey) {
                     continue;
                 }
                 if (!containsInt(backfilled, dKey)) {
-                    var dSteps = dayRec.get(:steps) as Lang.Number;
-                    var dMod = dayRec.get(:modMins) as Lang.Number;
-                    var dVig = dayRec.get(:vigMins) as Lang.Number;
-                    var dCal = dayRec.get(:activeCal) as Lang.Number;
+                    var dSteps = recNumber(dayRec, :steps, 0);
+                    var dMod = recNumber(dayRec, :modMins, 0);
+                    var dVig = recNumber(dayRec, :vigMins, 0);
+                    var dCal = recNumber(dayRec, :activeCal, 0);
                     committed += computeDayXP(dSteps, dMod, dVig, dCal, null, streak);
+                    if (snap.stepGoal > 0 && dSteps >= (snap.stepGoal * 4) / 5) {
+                        streak += 1;
+                    } else {
+                        streak = 0;
+                    }
                     backfilled = appendUniqueDate(backfilled, dKey);
                     didBackfill = true;
                 }
@@ -276,6 +344,7 @@ class WarriorEngine {
             if (didBackfill) {
                 Storage.setValue(KEY_COMMITTED_XP, committed);
                 Storage.setValue(KEY_BACKFILLED_DATES, backfilled);
+                Storage.setValue(KEY_STREAK_DAYS, streak);
             }
         }
 
@@ -435,11 +504,57 @@ class WarriorEngine {
     }
 
     private function readIntArrayStorage(key as Lang.String) as Lang.Array<Lang.Number> {
-        var v = Storage.getValue(key);
-        if (v instanceof Lang.Array) {
-            return v as Lang.Array<Lang.Number>;
+        var out = [] as Lang.Array<Lang.Number>;
+        var v = null;
+        try {
+            v = Storage.getValue(key);
+        } catch (e) {
+            v = null;
         }
-        return [] as Lang.Array<Lang.Number>;
+        if (v instanceof Lang.Array) {
+            var arr = v as Lang.Array;
+            for (var i = 0; i < arr.size(); i++) {
+                var item = arr[i];
+                if (item instanceof Lang.Number) {
+                    out.add(item as Lang.Number);
+                } else if (item instanceof Lang.Long || item instanceof Lang.Float || item instanceof Lang.Double) {
+                    out.add((item as Lang.Numeric).toNumber());
+                }
+            }
+        }
+        return out;
+    }
+
+    static function nonNegative(v as Lang.Number) as Lang.Number {
+        return v > 0 ? v : 0;
+    }
+
+    private function findHistoryDay(
+        days as Lang.Array<Lang.Dictionary>,
+        dateKey as Lang.Number
+    ) as Lang.Dictionary? {
+        for (var i = 0; i < days.size(); i++) {
+            var rec = days[i];
+            var dk = recNumberOrNull(rec, :dateKey);
+            if (dk != null && dk == dateKey) {
+                return rec;
+            }
+        }
+        return null;
+    }
+
+    private function recNumberOrNull(rec as Lang.Dictionary, key as Lang.Symbol) as Lang.Number? {
+        var v = rec.get(key);
+        if (v instanceof Lang.Number) { return v as Lang.Number; }
+        if (v instanceof Lang.Long || v instanceof Lang.Float || v instanceof Lang.Double) {
+            return (v as Lang.Numeric).toNumber();
+        }
+        return null;
+    }
+
+    private function recNumber(rec as Lang.Dictionary, key as Lang.Symbol, fallback as Lang.Number) as Lang.Number {
+        var v = recNumberOrNull(rec, key);
+        return v != null ? v : fallback;
     }
 
     private function containsInt(arr as Lang.Array<Lang.Number>, target as Lang.Number) as Lang.Boolean {

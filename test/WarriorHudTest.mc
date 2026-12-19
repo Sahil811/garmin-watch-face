@@ -27,6 +27,88 @@ function formatCompactStepsAndThousands(logger as Test.Logger) as Lang.Boolean {
 }
 
 (:test)
+function powerTiersAndAodPathsWork(logger as Test.Logger) as Lang.Boolean {
+    Test.assert(WarriorHudView.powerTierFor(100, false) == :FULL);
+    Test.assert(WarriorHudView.powerTierFor(36, false) == :FULL);
+    Test.assert(WarriorHudView.powerTierFor(35, false) == :ECO);
+    Test.assert(WarriorHudView.powerTierFor(21, false) == :ECO);
+    Test.assert(WarriorHudView.powerTierFor(20, false) == :LOW);
+    Test.assert(WarriorHudView.powerTierFor(0, false) == :LOW);
+    Test.assert(WarriorHudView.powerTierFor(15, true) == :FULL);
+
+    var mgr = new TelemetryManager();
+    var snap = mgr.getSnapshotForAod(false);
+    Test.assert(snap != null);
+    Test.assert(snap.sparkline.size() == WarriorConfig.GRAPH_BUCKETS);
+
+    var eng = new WarriorEngine();
+    var st = eng.evaluateForAod(snap, false);
+    Test.assert(st != null);
+    Test.assert(st.level >= 1);
+    return true;
+}
+
+(:test)
+function formatDateLineAndAmpmRespectClockMode(logger as Test.Logger) as Lang.Boolean {
+    Test.assertEqual(WarriorHudView.ampmForHour(0), "AM");
+    Test.assertEqual(WarriorHudView.ampmForHour(11), "AM");
+    Test.assertEqual(WarriorHudView.ampmForHour(12), "PM");
+    Test.assertEqual(WarriorHudView.ampmForHour(23), "PM");
+    Test.assertEqual(WarriorHudView.ampmForHour(24), "AM");
+    Test.assertEqual(WarriorHudView.ampmForHour(-1), "AM");
+
+    Test.assertEqual(
+        WarriorHudView.formatDateLine("Saturday", 19, "December", true, 14),
+        "Saturday 19 December"
+    );
+    Test.assertEqual(
+        WarriorHudView.formatDateLine("Saturday", 19, "December", false, 14),
+        "19 December PM"
+    );
+    Test.assertEqual(
+        WarriorHudView.formatDateLine("Saturday", 5, "December", false, 9),
+        "05 December AM"
+    );
+    return true;
+}
+
+(:test)
+function aodShiftCoversDeterministic5x5Grid(logger as Test.Logger) as Lang.Boolean {
+    var grid = new Lang.Array<Lang.Boolean>[25];
+    for (var i = 0; i < 25; i++) {
+        grid[i] = false;
+    }
+    for (var m = 0; m < 60; m++) {
+        var s = WarriorHudView.aodShiftForMinute(m);
+        var dx = s[0];
+        var dy = s[1];
+        Test.assert(dx >= -6 && dx <= 6);
+        Test.assert(dy >= -6 && dy <= 6);
+        Test.assertEqual(dx % 3, 0);
+        Test.assertEqual(dy % 3, 0);
+        var repeated = WarriorHudView.aodShiftForMinute(m + 60);
+        Test.assertEqual(repeated[0], dx);
+        Test.assertEqual(repeated[1], dy);
+        var ix = (dx / 3) + 2;
+        var iy = (dy / 3) + 2;
+        grid[ix * 5 + iy] = true;
+    }
+    for (var g = 0; g < 25; g++) {
+        Test.assert(grid[g]);
+    }
+    var s0 = WarriorHudView.aodShiftForMinute(0);
+    Test.assertEqual(s0[0], -6);
+    Test.assertEqual(s0[1], -6);
+    var s59 = WarriorHudView.aodShiftForMinute(59);
+    Test.assertEqual(s59[0], 6);
+    Test.assertEqual(s59[1], -3);
+    var neg = WarriorHudView.aodShiftForMinute(-1);
+    Test.assertEqual(neg[0], -6);
+    Test.assertEqual(neg[1], -6);
+    return true;
+}
+
+(:test)
 function delegateHitTestsExpectedComplicationZones(logger as Test.Logger) as Lang.Boolean {
     // Default SYSTEM_DEFAULT: Week | Sleep | VO2
     Test.assert(WarriorWatchFaceDelegate.zoneAtPoint(227, 46) == :TRAINING_STATUS);

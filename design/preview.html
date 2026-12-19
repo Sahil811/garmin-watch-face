@@ -321,6 +321,7 @@
       xpPct: 72,
       level: 14,
       totalXP: 14250,
+      todayXP: 320,
       bat: 82
     };
 
@@ -592,6 +593,14 @@
           const p2 = polar(222, deg, CX + dx, CY + dy);
           ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke();
         }
+        ctx.fillStyle = "#34465A";
+        for (const deg of [45, 135, 225, 315]) {
+          const dp = polar(218, deg, CX + dx, CY + dy);
+          ctx.beginPath();
+          ctx.moveTo(dp[0], dp[1] - 2); ctx.lineTo(dp[0] + 2, dp[1]);
+          ctx.lineTo(dp[0], dp[1] + 2); ctx.lineTo(dp[0] - 2, dp[1]);
+          ctx.closePath(); ctx.fill();
+        }
 
         const sz = 144;
         ctx.font = HERO(sz);
@@ -624,7 +633,7 @@
 
       document.getElementById("aodShiftMeta").textContent = "";
       const T = THEMES[state.mode];
-      const hpLow = state.bb > 0 && state.bb < 20;
+      const hpLow = state.bb < 20;
       const HT = hpLow ? { p: CRIMSON, c: "#FFE8EE" } : T;
       const surgeRem = Math.max(0, state.surgeUntil - nowMs);
       const impactGlow = surgeRem > 2000 ? (surgeRem - 2000) / 200 : 0;
@@ -658,6 +667,20 @@
         ctx.stroke();
       }
 
+      for (const deg of [45, 135, 225, 315]) {
+        const dp = polar(220, deg);
+        ctx.fillStyle = alphaHex(T.p, 0.26);
+        ctx.beginPath();
+        ctx.moveTo(dp[0], dp[1] - 4); ctx.lineTo(dp[0] + 4, dp[1]);
+        ctx.lineTo(dp[0], dp[1] + 4); ctx.lineTo(dp[0] - 4, dp[1]);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = T.p;
+        ctx.beginPath();
+        ctx.moveTo(dp[0], dp[1] - 2); ctx.lineTo(dp[0] + 2, dp[1]);
+        ctx.lineTo(dp[0], dp[1] + 2); ctx.lineTo(dp[0] - 2, dp[1]);
+        ctx.closePath(); ctx.fill();
+      }
+
       ctx.fillStyle = T.p;
       ctx.beginPath(); ctx.moveTo(CX - 6, 4); ctx.lineTo(CX - 1, 4); ctx.lineTo(CX - 1, 14); ctx.closePath(); ctx.fill();
       ctx.beginPath(); ctx.moveTo(CX + 6, 4); ctx.lineTo(CX + 1, 4); ctx.lineTo(CX + 1, 14); ctx.closePath(); ctx.fill();
@@ -684,7 +707,10 @@
       function drawRail(startDeg, endDeg, segs, gapDeg, ratio, col, cw, midNotch) {
         const span = Math.abs(endDeg - startDeg);
         const segSpan = (span - gapDeg * (segs - 1)) / segs;
-        const lit = Math.round(Math.max(0, Math.min(1, ratio)) * segs);
+        const clamped = Math.max(0, Math.min(1, ratio));
+        let lit = Math.round(clamped * segs);
+        if (clamped > 0 && lit === 0) lit = 1;
+        if (lit > segs) lit = segs;
 
         for (let i = 0; i < segs; i++) {
           const a0 = cw ? startDeg + i * (segSpan + gapDeg) : startDeg - i * (segSpan + gapDeg);
@@ -709,7 +735,27 @@
       drawRail(140, 42, 16, 1.6, state.steps / state.stepGoal, T.p, false, true);
       drawRail(208, 152, 12, 1.6, state.xpPct / 100, T.p, false, false);
 
-      drawText(`${state.totalXP.toLocaleString()} XP`, CX, 384, COND(700, 17.5), WHITE, "center");
+      const xpTotalTxt = `${state.totalXP.toLocaleString()} XP`;
+      const xpTodayTxt = `+${state.todayXP.toLocaleString()} TODAY`;
+      ctx.font = COND(700, 17.5);
+      const xpTotalW = ctx.measureText(xpTotalTxt).width;
+      const xpTodayW = ctx.measureText(xpTodayTxt).width;
+      const xpGap = 16;
+      const xpX0 = CX - (xpTotalW + xpGap + xpTodayW) / 2;
+      drawText(xpTotalTxt, xpX0, 384, COND(700, 17.5), WHITE, "left");
+      drawText(xpTodayTxt, xpX0 + xpTotalW + xpGap, 384, COND(700, 17.5), T.p, "left");
+      const xpMid = xpX0 + xpTotalW + xpGap / 2;
+      const xpMidY = 379;
+      ctx.fillStyle = T.d;
+      ctx.beginPath();
+      ctx.moveTo(xpMid, xpMidY - 4); ctx.lineTo(xpMid + 4, xpMidY);
+      ctx.lineTo(xpMid, xpMidY + 4); ctx.lineTo(xpMid - 4, xpMidY);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = T.p;
+      ctx.beginPath();
+      ctx.moveTo(xpMid, xpMidY - 2); ctx.lineTo(xpMid + 2, xpMidY);
+      ctx.lineTo(xpMid, xpMidY + 2); ctx.lineTo(xpMid - 2, xpMidY);
+      ctx.closePath(); ctx.fill();
 
       /* -----------------------------------------------------------------------
          3. CLEAN TOP APEX CROWN (compact Lv + Hex Saiyan Crest + Battery + Status)
@@ -813,9 +859,23 @@
         RECOVERY_FOCUS: [mMap.SLEEP, mMap.REC, mMap.WEEK]
       }[state.mode];
 
-      ctx.fillStyle = HAIR;
-      ctx.fillRect(CX - 56, 246, 1, 56);
-      ctx.fillRect(CX + 56, 246, 1, 56);
+      // Angular chamfered Focus Band separators with bloomed diamond pips
+      ctx.strokeStyle = HAIR;
+      ctx.lineWidth = 1;
+      for (const [sx, dir] of [[CX - 63, 1], [CX + 63, -1]]) {
+        ctx.beginPath();
+        ctx.moveTo(sx, 254); ctx.lineTo(sx, 246); ctx.lineTo(sx + dir * 9, 246);
+        ctx.moveTo(sx, 294); ctx.lineTo(sx, 302); ctx.lineTo(sx + dir * 9, 302);
+        ctx.stroke();
+        ctx.fillStyle = T.d;
+        ctx.beginPath();
+        ctx.moveTo(sx, 270); ctx.lineTo(sx + 4, 274); ctx.lineTo(sx, 278); ctx.lineTo(sx - 4, 274);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = T.p;
+        ctx.beginPath();
+        ctx.moveTo(sx, 272); ctx.lineTo(sx + 2, 274); ctx.lineTo(sx, 276); ctx.lineTo(sx - 2, 274);
+        ctx.closePath(); ctx.fill();
+      }
 
       const xSlots = [122, CX, 332];
       slots.forEach((c, i) => {
@@ -972,7 +1032,8 @@
       ["vo2",   "VO2 Max",      35, 68, 1, v => v],
       ["wk",    "Weekly Mins",  0, 350, 5, v => `${v}m`],
       ["hr",    "Live HR",      42, 185, 1, v => v],
-      ["xpPct", "XP %",         0, 100, 1, v => `${v}%`]
+      ["xpPct", "XP %",         0, 100, 1, v => `${v}%`],
+      ["todayXP", "Today XP",   0, 2000, 10, v => v]
     ];
 
     document.getElementById("sliderList").innerHTML = SLIDERS.map(([k, lbl, mn, mx, st]) => `
@@ -996,7 +1057,7 @@
         syncSliders();
         if (state.mode !== "AOD") {
           const auto =
-            state.bb > 0 && state.bb < 20 ? "RECOVERY_FOCUS" :
+            state.bb < 20 ? "RECOVERY_FOCUS" :
             state.rec === 0 && state.bb >= 75 && state.steps >= state.stepGoal ? "ULTRA_INSTINCT" :
             state.rec === 0 && state.bb >= 75 ? "PEAK_COMBAT" :
             state.steps >= state.stepGoal ? "AWAKENED" :
@@ -1060,19 +1121,19 @@
     function applyPreset(kind) {
       const btn = document.getElementById("btnPreset");
       if (kind === "fresh") {
-        Object.assign(state, { bb: 0, steps: 0, rec: 5, sleep: 19, vo2: 40, vo2Trend: "=", wk: 0, hr: 78, xpPct: 12, level: 1, totalXP: 240, bat: 50, emptyGraph: true });
+        Object.assign(state, { bb: 0, steps: 0, rec: 5, sleep: 19, vo2: 40, vo2Trend: "=", wk: 0, hr: 78, xpPct: 12, level: 1, totalXP: 240, todayXP: 40, bat: 50, emptyGraph: true });
         applyModeUI("SYSTEM_DEFAULT");
         btn.textContent = "Fresh";
       } else if (kind === "peak") {
-        Object.assign(state, { bb: 96, steps: 16250, rec: 0, sleep: 94, vo2: 62, vo2Trend: "^", wk: 240, hr: 52, xpPct: 88, level: 24, totalXP: 48900, bat: 95, emptyGraph: false });
+        Object.assign(state, { bb: 96, steps: 16250, rec: 0, sleep: 94, vo2: 62, vo2Trend: "^", wk: 240, hr: 52, xpPct: 88, level: 24, totalXP: 48900, todayXP: 880, bat: 95, emptyGraph: false });
         applyModeUI("ULTRA_INSTINCT");
         btn.textContent = "MUI";
       } else if (kind === "recovery") {
-        Object.assign(state, { bb: 14, steps: 6200, rec: 28, sleep: 54, vo2: 52, vo2Trend: "v", wk: 195, hr: 156, xpPct: 42, level: 14, totalXP: 14250, bat: 18, emptyGraph: false });
+        Object.assign(state, { bb: 14, steps: 6200, rec: 28, sleep: 54, vo2: 52, vo2Trend: "v", wk: 195, hr: 156, xpPct: 42, level: 14, totalXP: 14250, todayXP: 320, bat: 18, emptyGraph: false });
         applyModeUI("RECOVERY_FOCUS");
         btn.textContent = "Alert";
       } else {
-        Object.assign(state, { bb: 84, steps: 12400, rec: 0, sleep: 86, vo2: 54, vo2Trend: "^", wk: 165, hr: 64, xpPct: 72, level: 14, totalXP: 14250, bat: 82, emptyGraph: false });
+        Object.assign(state, { bb: 84, steps: 12400, rec: 0, sleep: 86, vo2: 54, vo2Trend: "^", wk: 165, hr: 64, xpPct: 72, level: 14, totalXP: 14250, todayXP: 320, bat: 82, emptyGraph: false });
         applyModeUI("SYSTEM_DEFAULT");
         btn.textContent = "Active";
       }

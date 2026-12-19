@@ -62,6 +62,11 @@ module AuraTheme {
         return statusStr.toUpper().find(keywordUpper) != null;
     }
 
+    // True when Body Battery is a valid low reading (0 is valid and means fully drained).
+    function isLowBodyBattery(bb as Lang.Number?) as Lang.Boolean {
+        return (bb != null && bb >= 0 && bb < 20);
+    }
+
     // Evaluates physiological priority (highest first) to pick the active Aura mode:
     //   1. RECOVERY_FOCUS (SSG Red: low Body Battery < 20, strained/overreaching, or RHR +5 bpm spike)
     //   2. ULTRA_INSTINCT (MUI Silver: 0h recovery AND ready AND daily step quest >= 100%)
@@ -77,10 +82,11 @@ module AuraTheme {
             return forceTheme;
         }
 
-        var lowBB = (snap.bodyBattery != null && snap.bodyBattery > 0 && snap.bodyBattery < 20);
+        var lowBB = isLowBodyBattery(snap.bodyBattery);
         var strained = containsStatus(snap.trainingStatus, "STRAINED")
             || containsStatus(snap.trainingStatus, "OVERREACHING");
-        var rhrSpike = (snap.restingHR != null && rhrBaseline != null && snap.restingHR.toFloat() >= (rhrBaseline + 5.0));
+        var rhrSpike = (snap.restingHR != null && rhrBaseline != null && rhrBaseline > 0.0f
+            && snap.restingHR.toFloat() >= (rhrBaseline + 5.0));
 
         if (lowBB || strained || rhrSpike) {
             return :RECOVERY_FOCUS;

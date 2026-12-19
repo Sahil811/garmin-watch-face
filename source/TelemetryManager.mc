@@ -1,5 +1,6 @@
 using Toybox.Activity;
 using Toybox.ActivityMonitor;
+using Toybox.Application.Storage;
 using Toybox.Complications;
 using Toybox.Lang;
 using Toybox.Math;
@@ -33,6 +34,11 @@ class TelemetrySnapshot {
     public var batteryPct as Lang.Number = 100;
     public var isCharging as Lang.Boolean = false;
 
+    // Local YYYYMMDD date represented by this snapshot, and a monotonic
+    // revision that changes whenever any rendered telemetry value changes.
+    public var dateKey as Lang.Number = 0;
+    public var revision as Lang.Number = 0;
+
     // Normalized 0..100 sparkline samples (-1 = gap)
     public var sparkline as Lang.Array<Lang.Number> = [] as Lang.Array<Lang.Number>;
 
@@ -58,11 +64,21 @@ class TelemetryManager {
     private var _intMinId as Complications.Id? = null;
 
     private const FAST_CACHE_MS = 2000;
+    private const DATE_CHECK_MS = 15000;
 
-    private var _lastHeavyRefreshEpoch as Lang.Number = -1;
+    private const KEY_VO2_RUN_HISTORY = "w_vo2_run_hist";
+    private const KEY_VO2_BIKE_HISTORY = "w_vo2_bike_hist";
+    private static const VO2_SAMPLE_DAYS = 5;
+    private static const VO2_HISTORY_DAYS = 30;
+
+    // Cache intervals use the monotonic timer so manual clock changes or
+    // timezone travel can never stall (or thrash) heavy telemetry queries.
+    private var _lastHeavyRefreshMs as Lang.Number = -1;
     private var _lastFastRefreshMs as Lang.Number = -10000;
+    private var _lastDateCheckMs as Lang.Number = -10000;
+    private var _currentDateKey as Lang.Number = 0;
+    private var _revision as Lang.Number = 0;
     private var _cachedSnapshot as TelemetrySnapshot? = null;
-    private var _lastVo2Val as Lang.Number? = null;
 
     function initialize() {
         if (Toybox has :Complications) {
@@ -90,18 +106,35 @@ class TelemetryManager {
     }
 
     // Returns cached snapshot refreshed every 3 minutes for heavy queries,
-    // with live HR, steps & system battery throttled cleanly to ~1 Hz even during 20 FPS comet sweeps.
+    // with live HR, steps & system battery throttled cleanly to ~1 Hz even during comet sweeps.
+    // A local-midnight rollover bypasses the cache immediately so daily XP and aura
+    // state never lag behind the calendar by a full cache window.
     function getSnapshot(forceRefresh as Lang.Boolean) as TelemetrySnapshot {
-        var nowEpoch = Time.now().value();
+        return getSnapshotWithInterval(forceRefresh, WarriorConfig.CACHE_INTERVAL_SECS);
+    }
+
+    // Battery-preserving snapshot used while the watch is asleep in low-power AOD:
+    // heavy SensorHistory/Complications/ActivityMonitor queries are throttled to
+    // WarriorConfig.AOD_CACHE_INTERVAL_SECS while midnight rollover still bypasses.
+    function getSnapshotForAod(forceRefresh as Lang.Boolean) as TelemetrySnapshot {
+        return getSnapshotWithInterval(forceRefresh, WarriorConfig.AOD_CACHE_INTERVAL_SECS);
+    }
+
+    private function getSnapshotWithInterval(
+        forceRefresh as Lang.Boolean,
+        heavyIntervalSecs as Lang.Number
+    ) as TelemetrySnapshot {
         var nowMs = System.getTimer();
+        var dateRolled = refreshDateKeyIfDue(nowMs);
         var needsHeavy = forceRefresh
+            || dateRolled
             || _cachedSnapshot == null
-            || _lastHeavyRefreshEpoch < 0
-            || (nowEpoch - _lastHeavyRefreshEpoch >= WarriorConfig.CACHE_INTERVAL_SECS);
+            || _lastHeavyRefreshMs < 0
+            || (nowMs - _lastHeavyRefreshMs >= heavyIntervalSecs * 1000);
 
         if (needsHeavy) {
-            _cachedSnapshot = buildFullSnapshot(nowEpoch);
-            _lastHeavyRefreshEpoch = nowEpoch;
+            _cachedSnapshot = buildFullSnapshot();
+            _lastHeavyRefreshMs = nowMs;
             _lastFastRefreshMs = nowMs;
         } else {
             var dt = nowMs - _lastFastRefreshMs;
@@ -112,6 +145,30 @@ class TelemetryManager {
         }
 
         return _cachedSnapshot as TelemetrySnapshot;
+    }
+
+    // Updates the cached local date at most every 15 seconds (cheap at 12.5 FPS).
+    private function refreshDateKeyIfDue(nowMs as Lang.Number) as Lang.Boolean {
+        if (_lastDateCheckMs >= 0 && nowMs >= _lastDateCheckMs && (nowMs - _lastDateCheckMs) < DATE_CHECK_MS) {
+            return false;
+        }
+        var newKey = computeDateKey();
+        _lastDateCheckMs = nowMs;
+        if (newKey <= 0) {
+            return false;
+        }
+        var rolled = (_currentDateKey > 0 && newKey != _currentDateKey);
+        _currentDateKey = newKey;
+        return rolled;
+    }
+
+    private function computeDateKey() as Lang.Number {
+        try {
+            var g = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
+            return g.year * 10000 + (g.month as Lang.Number) * 100 + g.day;
+        } catch (e) {
+            return 0;
+        }
     }
 
     // Exposes complication IDs for touch-and-hold deep links.
@@ -139,21 +196,66 @@ class TelemetryManager {
     }
 
     private function refreshFastMetrics(snap as TelemetrySnapshot) as Void {
-        snap.liveHR = readLiveHeartRate();
-        var stats = System.getSystemStats();
-        if (stats != null) {
-            snap.batteryPct = clampInt(Math.round(stats.battery).toNumber(), 0, 100);
-            snap.isCharging = (stats.charging == true);
+        var changed = false;
+
+        var hr = readLiveHeartRate();
+        if (hr != snap.liveHR) {
+            snap.liveHR = hr;
+            changed = true;
         }
-        var info = ActivityMonitor.getInfo();
-        if (info != null && info.steps != null) {
+
+        var stats = safeGetSystemStats();
+        if (stats != null) {
+            var pct = clampInt(Math.round(stats.battery).toNumber(), 0, 100);
+            var charging = (stats.charging == true);
+            if (pct != snap.batteryPct || charging != snap.isCharging) {
+                snap.batteryPct = pct;
+                snap.isCharging = charging;
+                changed = true;
+            }
+        }
+
+        var info = safeGetActivityInfo();
+        if (info != null && info.steps != null && info.steps != snap.steps) {
             snap.steps = info.steps;
+            changed = true;
+        }
+
+        if (snap.dateKey != _currentDateKey && _currentDateKey > 0) {
+            snap.dateKey = _currentDateKey;
+            changed = true;
+        }
+        if (changed) {
+            snap.revision = nextRevision();
         }
     }
 
-    private function buildFullSnapshot(nowEpoch as Lang.Number) as TelemetrySnapshot {
+    private function safeGetSystemStats() as System.Stats? {
+        try {
+            return System.getSystemStats();
+        } catch (e) {
+            return null;
+        }
+    }
+
+    private function safeGetActivityInfo() as ActivityMonitor.Info? {
+        try {
+            return ActivityMonitor.getInfo();
+        } catch (e) {
+            return null;
+        }
+    }
+
+    private function nextRevision() as Lang.Number {
+        _revision += 1;
+        return _revision;
+    }
+
+    private function buildFullSnapshot() as TelemetrySnapshot {
+        var nowEpoch = Time.now().value();
         var snap = new TelemetrySnapshot();
         refreshFastMetrics(snap);
+        snap.dateKey = _currentDateKey;
 
         // 1. Complications (null-safe)
         snap.bodyBattery = readNumericComplication(_bbId);
@@ -178,10 +280,16 @@ class TelemetryManager {
             profile = null;
         }
         if (profile != null) {
+            var vo2Key = null;
             if (profile.vo2maxRunning != null) {
-                var vo2 = (profile.vo2maxRunning as Lang.Numeric).toNumber();
-                snap.vo2Max = vo2;
-                snap.vo2Trend = computeVo2Trend(vo2);
+                snap.vo2Max = (profile.vo2maxRunning as Lang.Numeric).toNumber();
+                vo2Key = KEY_VO2_RUN_HISTORY;
+            } else if (profile.vo2maxCycling != null) {
+                snap.vo2Max = (profile.vo2maxCycling as Lang.Numeric).toNumber();
+                vo2Key = KEY_VO2_BIKE_HISTORY;
+            }
+            if (snap.vo2Max != null && vo2Key != null && snap.vo2Max > 0) {
+                snap.vo2Trend = updateVo2TrendFromStorage(vo2Key, snap.vo2Max);
             }
             if (profile.restingHeartRate != null) {
                 snap.restingHR = (profile.restingHeartRate as Lang.Numeric).toNumber();
@@ -189,7 +297,7 @@ class TelemetryManager {
         }
 
         // 3. ActivityMonitor (Steps, Active Minutes, Active Calories)
-        var info = ActivityMonitor.getInfo();
+        var info = safeGetActivityInfo();
         if (info != null) {
             if (info.steps != null) {
                 snap.steps = info.steps;
@@ -220,6 +328,7 @@ class TelemetryManager {
         // 5. Up to 7-day history for XP gap backfill
         snap.historyDays = readHistoryDays(profile);
 
+        snap.revision = nextRevision();
         return snap;
     }
 
@@ -283,20 +392,88 @@ class TelemetryManager {
         return null;
     }
 
-    private function computeVo2Trend(currentVo2 as Lang.Number) as Lang.String {
-        if (_lastVo2Val == null) {
-            _lastVo2Val = currentVo2;
-            return "=";
+    // Pure, unit-testable VO2 Max trend evaluator (5-day sampling, 30-day baseline).
+    // Returns [trendString ("^" | "v" | "=" | ""), updatedHistory, changedFlag].
+    static function evaluateVo2Trend(
+        history as Lang.Array,
+        currentVal as Lang.Number,
+        nowDays as Lang.Number
+    ) as Lang.Array {
+        var pruned = [] as Lang.Array;
+        for (var i = 0; i < history.size(); i++) {
+            var entry = history[i];
+            if (!(entry instanceof Lang.Array)) { continue; }
+            var pair = entry as Lang.Array;
+            if (pair.size() < 2) { continue; }
+            var entryDay = numberOrNull(pair[0]);
+            var entryVo2 = numberOrNull(pair[1]);
+            if (entryDay == null || entryVo2 == null) { continue; }
+            if (nowDays - entryDay <= VO2_HISTORY_DAYS) {
+                pruned.add([entryDay, entryVo2]);
+            }
         }
-        if (currentVo2 > _lastVo2Val) {
-            _lastVo2Val = currentVo2;
-            return "^";
+
+        var hasLastDay = false;
+        var lastDay = 0;
+        if (pruned.size() > 0) {
+            var lastPair = pruned[pruned.size() - 1] as Lang.Array;
+            var lastDayObj = lastPair[0];
+            if (lastDayObj instanceof Lang.Number) {
+                lastDay = lastDayObj as Lang.Number;
+                hasLastDay = true;
+            }
         }
-        if (currentVo2 < _lastVo2Val) {
-            _lastVo2Val = currentVo2;
-            return "v";
+        var shouldAdd = (!hasLastDay) || (nowDays - lastDay >= VO2_SAMPLE_DAYS);
+        var changed = shouldAdd || (pruned.size() != history.size());
+        if (shouldAdd) {
+            pruned.add([nowDays, currentVal]);
         }
-        return "=";
+
+        var trend = "";
+        if (pruned.size() >= 2) {
+            var oldestPair = pruned[0] as Lang.Array;
+            var oldest = oldestPair[1] as Lang.Number;
+            if (currentVal > oldest) {
+                trend = "^";
+            } else if (currentVal < oldest) {
+                trend = "v";
+            } else {
+                trend = "=";
+            }
+        }
+        return [trend, pruned, changed];
+    }
+
+    static function numberOrNull(v as Lang.Object?) as Lang.Number? {
+        if (v instanceof Lang.Number) { return v as Lang.Number; }
+        if (v instanceof Lang.Long || v instanceof Lang.Float || v instanceof Lang.Double) {
+            return (v as Lang.Numeric).toNumber();
+        }
+        return null;
+    }
+
+    private function updateVo2TrendFromStorage(key as Lang.String, currentVal as Lang.Number) as Lang.String {
+        var nowDays = (Time.now().value() / 86400).toNumber();
+        var stored = null;
+        try {
+            stored = Storage.getValue(key);
+        } catch (e) {
+            stored = null;
+        }
+        var history = [] as Lang.Array;
+        if (stored instanceof Lang.Array) {
+            history = stored as Lang.Array;
+        }
+        var res = evaluateVo2Trend(history, currentVal, nowDays);
+        var trend = res[0] as Lang.String;
+        var updated = res[1] as Lang.Array;
+        var changed = res[2] as Lang.Boolean;
+        if (changed) {
+            try {
+                Storage.setValue(key, updated);
+            } catch (e) {}
+        }
+        return trend;
     }
 
     // Shared daily BMR calculation (Mifflin/Harris pattern from segment34mk3).

@@ -136,6 +136,21 @@ module HudPrimitives {
             dc.drawLine(t[0], t[1], t[2], t[3]);
         }
 
+        // Four diagonal faceted indices at 45/135/225/315 degrees (2-pass bloom)
+        for (var q = 0; q < 4; q++) {
+            var idx = polar(cx, cy, 220, 45 + q * 90);
+            dc.setColor(fadeColor(accentCol, 0.26f), Gfx.COLOR_TRANSPARENT);
+            dc.fillPolygon([
+                [idx[0], idx[1] - 4], [idx[0] + 4, idx[1]],
+                [idx[0], idx[1] + 4], [idx[0] - 4, idx[1]]
+            ]);
+            dc.setColor(accentCol, Gfx.COLOR_TRANSPARENT);
+            dc.fillPolygon([
+                [idx[0], idx[1] - 2], [idx[0] + 2, idx[1]],
+                [idx[0], idx[1] + 2], [idx[0] - 2, idx[1]]
+            ]);
+        }
+
         // Sharp split-chevron 12 o'clock index at bezel rim
         dc.setColor(accentCol, Gfx.COLOR_TRANSPARENT);
         dc.fillPolygon([[cx - 6, 4], [cx - 1, 4], [cx - 1, 14]]);
@@ -153,27 +168,37 @@ module HudPrimitives {
         var rComet = 218.0f;
         var tailSteps = 18;
         var stepDeg = 1.9f;
+        // Inline polar math avoids per-segment array allocations on this 12.5 FPS hot path.
+        var degToRad = (Math.PI / 180.0f) as Lang.Float;
+        var cxF = cx.toFloat();
+        var cyF = cy.toFloat();
 
         for (var i = tailSteps - 1; i >= 0; i--) {
-            var d0 = secDeg - (i + 1).toFloat() * stepDeg;
             var d1 = secDeg - i.toFloat() * stepDeg;
-            var p0 = polarF(cx, cy, rComet, d0);
-            var p1 = polarF(cx, cy, rComet, d1);
+            var d0 = d1 - stepDeg;
+            var rad0 = (d0 - 90.0f) * degToRad;
+            var rad1 = (d1 - 90.0f) * degToRad;
+            var x0 = cxF + rComet * Math.cos(rad0);
+            var y0 = cyF + rComet * Math.sin(rad0);
+            var x1 = cxF + rComet * Math.cos(rad1);
+            var y1 = cyF + rComet * Math.sin(rad1);
             var frac = 1.0f - (i.toFloat() / tailSteps.toFloat());
             var col = fadeColor(pal.primary, 0.85f * frac * frac);
             var w = 1 + Math.round(2.5f * frac).toNumber();
             dc.setPenWidth(w);
             dc.setColor(col, Gfx.COLOR_TRANSPARENT);
-            dc.drawLine(p0[0], p0[1], p1[0], p1[1]);
+            dc.drawLine(x0, y0, x1, y1);
         }
 
-        var head = polarF(cx, cy, rComet, secDeg);
+        var radHead = (secDeg - 90.0f) * degToRad;
+        var hx = cxF + rComet * Math.cos(radHead);
+        var hy = cyF + rComet * Math.sin(radHead);
         dc.setColor(fadeColor(pal.primary, 0.36f), Gfx.COLOR_TRANSPARENT);
-        dc.fillCircle(head[0], head[1], 5.6f);
+        dc.fillCircle(hx, hy, 5.6f);
         dc.setColor(pal.primary, Gfx.COLOR_TRANSPARENT);
-        dc.fillCircle(head[0], head[1], 3.2f);
+        dc.fillCircle(hx, hy, 3.2f);
         dc.setColor(0xFFFFFF, Gfx.COLOR_TRANSPARENT);
-        dc.fillCircle(head[0], head[1], 1.5f);
+        dc.fillCircle(hx, hy, 1.5f);
     }
 
     // Faceted Yutaka Nakamura "Yutapon" parallelogram/diamond energy shard with white specular core.
@@ -351,6 +376,8 @@ module HudPrimitives {
         if (clamped < 0.0f) { clamped = 0.0f; }
         if (clamped > 1.0f) { clamped = 1.0f; }
         var activeCount = Math.round(clamped * cells.toFloat()).toNumber();
+        if (clamped > 0.0f && activeCount == 0) { activeCount = 1; }
+        if (activeCount > cells) { activeCount = cells; }
 
         var span = (endDeg - startDeg).toFloat();
         if (span < 0.0f) { span = -span; }

@@ -13,7 +13,8 @@ module SparklineRenderer {
         w as Lang.Number,
         h as Lang.Number,
         title as Lang.String,
-        liveOverride as Lang.Number?,
+        topReadoutOverride as Lang.Number?,
+        fallbackToLastSample as Lang.Boolean,
         pal as AuraPalette,
         tinyFont
     ) as Void {
@@ -69,9 +70,18 @@ module SparklineRenderer {
             return;
         }
 
-        var topVal = liveOverride != null ? liveOverride : lastVal;
+        // Normalized sparkline samples are 0..100; only show the last sample as a
+        // numeric readout when the scope is in its native units (e.g. Stress).
+        // For HR scope, show live bpm or "--" rather than a misleading 0..100 value.
+        var topVal = -1;
+        if (topReadoutOverride != null && topReadoutOverride > 0) {
+            topVal = topReadoutOverride;
+        } else if (fallbackToLastSample) {
+            topVal = lastVal;
+        }
         dc.setColor(pal.primary, Gfx.COLOR_TRANSPARENT);
-        dc.drawText(x + w, y, tinyFont, topVal.format("%d"), Gfx.TEXT_JUSTIFY_RIGHT);
+        var topStr = topVal >= 0 ? topVal.format("%d") : "--";
+        dc.drawText(x + w, y, tinyFont, topStr, Gfx.TEXT_JUSTIFY_RIGHT);
 
         // RGB-faded vertical gradient wash beneath the bio-wave
         drawGradientArea(dc, validX, validY, baseLineY, pal);

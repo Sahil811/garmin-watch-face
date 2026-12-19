@@ -24,12 +24,17 @@ class WarriorHudView extends WatchUi.WatchFace {
     private var _inLowPower as Lang.Boolean = false;
     private var _isVisible as Lang.Boolean = false;
     private var _lowBatterySave as Lang.Boolean = false;
+    private var _energySaver as Lang.Boolean = false;
     private var _forceEval as Lang.Boolean = true;
     private var _currentAuraMode as Lang.Symbol = :SYSTEM_DEFAULT;
+    private var _hasRenderedState as Lang.Boolean = false;
+    private var _lastRenderedLevel as Lang.Number = 0;
+    private var _fontsLoaded as Lang.Boolean = false;
 
     // Continuous smooth seconds comet state (high-power wake only)
     private var _cometTimer as Timer.Timer? = null;
     private var _cometTimerActive as Lang.Boolean = false;
+    private var _cometIntervalMs as Lang.Number = 0;
     private var _lastClockSec as Lang.Number = -1;
     private var _lastClockMin as Lang.Number = -1;
     private var _secAnchorMs as Lang.Number = 0;
@@ -65,7 +70,6 @@ class WarriorHudView extends WatchUi.WatchFace {
 
     function onShow() as Void {
         _isVisible = true;
-        _forceEval = true;
         _lastClockSec = -1;
         _bufKey = "";
         if (!_inLowPower) {
@@ -84,7 +88,8 @@ class WarriorHudView extends WatchUi.WatchFace {
 
     function onExitSleep() as Void {
         _inLowPower = false;
-        _forceEval = true;
+        // Do not force heavy SensorHistory/ActivityMonitor queries on every wrist raise:
+        // TelemetryManager's monotonic 3-minute cache and midnight check handle freshness.
         _lastClockSec = -1;
         _bufKey = "";
         triggerAuraSurge();
@@ -93,7 +98,7 @@ class WarriorHudView extends WatchUi.WatchFace {
     }
 
     function triggerAuraSurge() as Void {
-        if (!_lowBatterySave && WarriorConfig.ENABLE_LIVE_AURA) {
+        if (!_lowBatterySave && !_energySaver && WarriorConfig.ENABLE_LIVE_AURA) {
             _surgeUntilMs = System.getTimer() + WarriorConfig.AURA_SURGE_DURATION_MS;
         }
     }
@@ -116,21 +121,40 @@ class WarriorHudView extends WatchUi.WatchFace {
         }
     }
 
+    static function powerTierFor(batteryPct as Lang.Number, isCharging as Lang.Boolean) as Lang.Symbol {
+        if (isCharging) { return :FULL; }
+        if (batteryPct <= WarriorConfig.LOW_BATTERY_POWER_SAVE_PCT) { return :LOW; }
+        if (batteryPct <= WarriorConfig.ENERGY_SAVE_PCT) { return :ECO; }
+        return :FULL;
+    }
+
+    private function desiredCometIntervalMs() as Lang.Number {
+        if (_lowBatterySave) { return 0; }
+        if (_energySaver) { return WarriorConfig.ENERGY_SAVE_COMET_MS; }
+        return WarriorConfig.SMOOTH_COMET_MS;
+    }
+
     private function startCometTimer() as Void {
         if (_cometTimerActive || _inLowPower || !_isVisible || _lowBatterySave) {
             return;
         }
-        if (!WarriorConfig.SHOW_SECONDS_IN_WAKE || WarriorConfig.SMOOTH_COMET_MS <= 0) {
+        if (!WarriorConfig.SHOW_SECONDS_IN_WAKE) {
+            return;
+        }
+        var intervalMs = desiredCometIntervalMs();
+        if (intervalMs <= 0) {
             return;
         }
         try {
             if (_cometTimer == null) {
                 _cometTimer = new Timer.Timer();
             }
-            (_cometTimer as Timer.Timer).start(method(:onCometTick), WarriorConfig.SMOOTH_COMET_MS, true);
+            (_cometTimer as Timer.Timer).start(method(:onCometTick), intervalMs, true);
             _cometTimerActive = true;
+            _cometIntervalMs = intervalMs;
         } catch (e) {
             _cometTimerActive = false;
+            _cometIntervalMs = 0;
         }
     }
 
@@ -141,6 +165,7 @@ class WarriorHudView extends WatchUi.WatchFace {
             } catch (e) {}
         }
         _cometTimerActive = false;
+        _cometIntervalMs = 0;
     }
 
     function isLowPower() as Lang.Boolean {
@@ -160,23 +185,46 @@ class WarriorHudView extends WatchUi.WatchFace {
             dc.setAntiAlias(true);
         }
 
-        var snap = _telemetry.getSnapshot(_forceEval);
-        var state = _engine.evaluate(snap, _forceEval);
-        _forceEval = false;
-        _currentAuraMode = state.auraMode;
-
         if (_inLowPower) {
+            var aodSnap = _telemetry.getSnapshotForAod(_forceEval);
+            var aodState = _engine.evaluateForAod(aodSnap, _forceEval);
+            _forceEval = false;
+            _currentAuraMode = aodState.auraMode;
             dc.setColor(AuraTheme.BG, AuraTheme.BG);
             dc.clear();
-            drawAlwaysOnDisplay(dc, snap, state);
+            drawAlwaysOnDisplay(dc, aodSnap, aodState);
             return;
         }
 
-        _lowBatterySave = (!snap.isCharging && snap.batteryPct <= WarriorConfig.LOW_BATTERY_POWER_SAVE_PCT);
+        var snap = _telemetry.getSnapshot(_forceEval);
+        var state = _engine.evaluate(snap, _forceEval);
+        _forceEval = false;
+
+        // Celebrate live aura transitions and level-ups with one budgeted surge.
+        var modeChanged = (_hasRenderedState && state.auraMode != _currentAuraMode);
+        var leveledUp = (_hasRenderedState && state.level > _lastRenderedLevel);
+        _currentAuraMode = state.auraMode;
+        _lastRenderedLevel = state.level;
+        _hasRenderedState = true;
+
+        // Three-tier AMOLED power policy: FULL >35%, ECO <=35% (6.25 FPS comet, no
+        // surges), LOW <=20% (comet timer off). Charging always runs FULL.
+        var tier = powerTierFor(snap.batteryPct, snap.isCharging);
+        _lowBatterySave = (tier == :LOW);
+        _energySaver = (tier == :ECO);
         if (_lowBatterySave) {
             stopCometTimer();
-        } else if (_isVisible && !_cometTimerActive) {
-            startCometTimer();
+        } else {
+            var wantedMs = desiredCometIntervalMs();
+            if (_cometTimerActive && _cometIntervalMs != wantedMs) {
+                stopCometTimer();
+            }
+            if (_isVisible && !_cometTimerActive) {
+                startCometTimer();
+            }
+        }
+        if (modeChanged || leveledUp) {
+            triggerAuraSurge();
         }
 
         var clock = System.getClockTime();
@@ -184,17 +232,23 @@ class WarriorHudView extends WatchUi.WatchFace {
         ensureFontsLoaded();
         ensureBackdropForMode(state.auraMode);
 
-        var is24H = System.getDeviceSettings().is24Hour;
+        var is24H = is24HourClock();
         var hStr = formatHour(clock.hour, is24H);
         var mStr = clock.min.format("%02d");
 
-        var hrKey = snap.liveHR != null ? snap.liveHR.format("%d") : "-";
-        var bbKey = snap.bodyBattery != null ? snap.bodyBattery.format("%d") : "-";
-        var key = Lang.format("$1$:$2$|$3$|$4$|$5$|$6$|$7$|$8$", [
-            hStr, mStr, state.auraMode.toString(),
-            snap.steps.format("%d"), hrKey, bbKey,
-            snap.batteryPct.format("%d"), state.totalXP.format("%d")
-        ]);
+        // The cache key covers every dependency that can change the static layers:
+        // telemetry revision (HR/BB/steps/battery/sleep/VO2/weekly/recovery/sparkline/date),
+        // engine state (aura/XP/level/rank/quest), minute rollover, and 12/24h mode.
+        var key = hStr + ":" + mStr
+            + "|" + snap.revision.format("%d")
+            + "|" + snap.dateKey.format("%d")
+            + "|" + state.auraMode.toString()
+            + "|" + state.totalXP.format("%d")
+            + "|" + state.todayXP.format("%d")
+            + "|" + state.level.format("%d")
+            + "|" + state.rank
+            + "|" + (is24H ? "24" : "12")
+            + "|" + clock.hour.format("%02d");
 
         var buf = getStaticBuffer();
         if (buf != null) {
@@ -205,22 +259,23 @@ class WarriorHudView extends WatchUi.WatchFace {
                 }
                 bufDc.setColor(AuraTheme.BG, AuraTheme.BG);
                 bufDc.clear();
-                drawStaticHudLayers(bufDc, snap, state, hStr, mStr);
+                drawStaticHudLayers(bufDc, snap, state, hStr, mStr, is24H, clock.hour);
                 _bufKey = key;
             }
             dc.drawBitmap(0, 0, buf);
         } else {
             dc.setColor(AuraTheme.BG, AuraTheme.BG);
             dc.clear();
-            drawStaticHudLayers(dc, snap, state, hStr, mStr);
+            drawStaticHudLayers(dc, snap, state, hStr, mStr, is24H, clock.hour);
         }
 
-        // Dynamic smooth comet + optional 2.2s Nakamura Sakuga Surge (throttles on <=20% battery)
+        // Dynamic smooth comet + optional 2.2s Nakamura Sakuga Surge
+        // (Eco <=35% mutes surges; Low <=20% drops the comet timer to 0 ms).
         if (WarriorConfig.SHOW_SECONDS_IN_WAKE) {
             var secDeg = _lowBatterySave ? (clock.sec.toFloat() * 6.0f) : computeContinuousSecDeg(clock);
             HudPrimitives.drawSmoothSecondsComet(dc, CX, CY, secDeg, pal);
 
-            if (WarriorConfig.ENABLE_LIVE_AURA && !_lowBatterySave && _surgeUntilMs > 0) {
+            if (WarriorConfig.ENABLE_LIVE_AURA && !_lowBatterySave && !_energySaver && _surgeUntilMs > 0) {
                 var nowMs = System.getTimer();
                 if (_surgeUntilMs > nowMs) {
                     var surgeRem = _surgeUntilMs - nowMs;
@@ -286,12 +341,13 @@ class WarriorHudView extends WatchUi.WatchFace {
         state as WarriorState
     ) as Void {
         var clock = System.getClockTime();
-        var is24H = System.getDeviceSettings().is24Hour;
+        var is24H = is24HourClock();
         var hStr = formatHour(clock.hour, is24H);
         var mStr = clock.min.format("%02d");
 
-        var dx = ((clock.min % 5) - 2) * 3;
-        var dy = (((clock.min / 5) % 5) - 2) * 3;
+        var shift = aodShiftForMinute(clock.min);
+        var dx = shift[0];
+        var dy = shift[1];
         var dimCol = 0x7D93A8;
 
         dc.setPenWidth(2);
@@ -301,6 +357,15 @@ class WarriorHudView extends WatchUi.WatchFace {
             var p1 = HudPrimitives.polar(CX + dx, CY + dy, 215, deg);
             var p2 = HudPrimitives.polar(CX + dx, CY + dy, 222, deg);
             dc.drawLine(p1[0], p1[1], p2[0], p2[1]);
+        }
+        // Four low-power diagonal compass pips echoing the wake-mode bezel diamonds
+        dc.setColor(0x34465A, Gfx.COLOR_TRANSPARENT);
+        for (var q = 0; q < 4; q++) {
+            var dp = HudPrimitives.polar(CX + dx, CY + dy, 218, 45 + q * 90);
+            dc.fillPolygon([
+                [dp[0], dp[1] - 2], [dp[0] + 2, dp[1]],
+                [dp[0], dp[1] + 2], [dp[0] - 2, dp[1]]
+            ]);
         }
 
         ensureFontsLoaded();
@@ -322,6 +387,9 @@ class WarriorHudView extends WatchUi.WatchFace {
 
         var bbStr = snap.bodyBattery != null ? snap.bodyBattery.format("%d") : "--";
         var sub = Lang.format("Rank $1$  ·  Lv $2$  ·  HP $3$", [state.rank, state.level.format("%d"), bbStr]);
+        if (!is24H) {
+            sub = sub + "  ·  " + ampmForHour(clock.hour);
+        }
         dc.setColor(0x6D8298, Gfx.COLOR_TRANSPARENT);
         dc.drawText(CX + dx, 290 + dy, uiMicroFont(), sub, Gfx.TEXT_JUSTIFY_CENTER);
     }
@@ -332,7 +400,9 @@ class WarriorHudView extends WatchUi.WatchFace {
         snap as TelemetrySnapshot,
         state as WarriorState,
         hStr as Lang.String,
-        mStr as Lang.String
+        mStr as Lang.String,
+        is24H as Lang.Boolean,
+        hour24 as Lang.Number
     ) as Void {
         var pal = state.palette;
         var tinyFont = uiTinyFont();
@@ -350,7 +420,7 @@ class WarriorHudView extends WatchUi.WatchFace {
         HudPrimitives.drawBezelDial(dc, CX, CY, pal.primary);
 
         // 2. Crisp Segmented Energy Rails at r = 197 (16 HP, 16 Steps, 12 XP)
-        var lowHP = (snap.bodyBattery != null && snap.bodyBattery > 0 && snap.bodyBattery < 20);
+        var lowHP = AuraTheme.isLowBodyBattery(snap.bodyBattery);
         var hpPrim = lowHP ? AuraTheme.ALERT_CRIMSON : pal.primary;
         var bbRatio = snap.bodyBattery != null ? (snap.bodyBattery.toFloat() / 100.0f) : 0.0f;
         HudPrimitives.drawCurvedEnergyRail(dc, CX, CY, 197, 220, 318, 16, bbRatio, hpPrim, true, false, true);
@@ -392,7 +462,7 @@ class WarriorHudView extends WatchUi.WatchFace {
         dc.drawText(stX + 10, 71, tinyFont, statusStr, Gfx.TEXT_JUSTIFY_LEFT);
 
         // 4. Shoulder Context Row: Date (Left) + Heart / HR / bpm (Right)
-        drawTopTelemetryBar(dc, snap, pal, tinyFont, microFont, subFont);
+        drawTopTelemetryBar(dc, snap, pal, tinyFont, microFont, subFont, is24H, hour24);
 
         // 5. Crisp Solid Hero Time Block (CX +/- 24 framing Goku's face & hair)
         drawHeroClock(dc, hStr, mStr, pal);
@@ -403,10 +473,35 @@ class WarriorHudView extends WatchUi.WatchFace {
         // 7. Pure #000000 Lower Bio-Row: HP | Stress/HR Bio-Wave | Steps
         drawLowerBridge(dc, snap, pal, tinyFont, dataFont);
 
-        // 8. Centered Bottom XP Anchor above the r = 197 XP arc
-        var xpStr = formatThousands(state.totalXP) + " XP";
+        // 8. Centered Bottom XP Anchor above the r = 197 XP arc (total + today's gain)
+        drawXpAnchor(dc, state, pal, microFont);
+    }
+
+    private function drawXpAnchor(
+        dc as Gfx.Dc,
+        state as WarriorState,
+        pal as AuraPalette,
+        microFont
+    ) as Void {
+        var totalStr = formatThousands(state.totalXP) + " XP";
+        var todayStr = "+" + formatThousands(state.todayXP) + " TODAY";
+        var wTotal = dc.getTextWidthInPixels(totalStr, microFont);
+        var wToday = dc.getTextWidthInPixels(todayStr, microFont);
+        var gap = 16;
+        var x0 = CX - (wTotal + gap + wToday) / 2;
+        var todayX = x0 + wTotal + gap;
         dc.setColor(AuraTheme.TEXT_PRIMARY, Gfx.COLOR_TRANSPARENT);
-        dc.drawText(CX, 371, microFont, xpStr, Gfx.TEXT_JUSTIFY_CENTER);
+        dc.drawText(x0, 371, microFont, totalStr, Gfx.TEXT_JUSTIFY_LEFT);
+        dc.setColor(pal.primary, Gfx.COLOR_TRANSPARENT);
+        dc.drawText(todayX, 371, microFont, todayStr, Gfx.TEXT_JUSTIFY_LEFT);
+
+        // Faceted diamond divider between lifetime total and today's gain
+        var midX = x0 + wTotal + gap / 2;
+        var midY = 381;
+        dc.setColor(pal.dimTint, Gfx.COLOR_TRANSPARENT);
+        dc.fillPolygon([[midX, midY - 4], [midX + 4, midY], [midX, midY + 4], [midX - 4, midY]]);
+        dc.setColor(pal.primary, Gfx.COLOR_TRANSPARENT);
+        dc.fillPolygon([[midX, midY - 2], [midX + 2, midY], [midX, midY + 2], [midX - 2, midY]]);
     }
 
     private function buildCleanStatus(
@@ -438,12 +533,18 @@ class WarriorHudView extends WatchUi.WatchFace {
         pal as AuraPalette,
         tinyFont,
         microFont,
-        subFont
+        subFont,
+        is24H as Lang.Boolean,
+        hour24 as Lang.Number
     ) as Void {
         var nowInfo = Gregorian.info(Time.now(), Time.FORMAT_MEDIUM);
-        var dowStr = formatTitleCase(nowInfo.day_of_week as Lang.String);
-        var monStr = formatTitleCase(nowInfo.month as Lang.String);
-        var dateStr = dowStr + " " + nowInfo.day.format("%02d") + " " + monStr;
+        var dateStr = formatDateLine(
+            nowInfo.day_of_week as Lang.String,
+            nowInfo.day,
+            nowInfo.month as Lang.String,
+            is24H,
+            hour24
+        );
 
         dc.setColor(AuraTheme.STEEL, Gfx.COLOR_TRANSPARENT);
         dc.drawText(92, 95, microFont, dateStr, Gfx.TEXT_JUSTIFY_LEFT);
@@ -564,10 +665,7 @@ class WarriorHudView extends WatchUi.WatchFace {
             slots = [mSlp, mRec, mWk];
         }
 
-        dc.setPenWidth(1);
-        dc.setColor(AuraTheme.SLATE_BORDER, Gfx.COLOR_TRANSPARENT);
-        dc.drawLine(CX - 56, 246, CX - 56, 302);
-        dc.drawLine(CX + 56, 246, CX + 56, 302);
+        drawFocusBandFrames(dc, pal);
 
         var xCoords = [122, CX, 332];
         for (var i = 0; i < 3; i++) {
@@ -607,6 +705,28 @@ class WarriorHudView extends WatchUi.WatchFace {
         }
     }
 
+    // Angular chamfered corner brackets + bloomed diamond pips between the 3 Focus Band slots.
+    private function drawFocusBandFrames(dc as Gfx.Dc, pal as AuraPalette) as Void {
+        var sepXs = [CX - 63, CX + 63];
+        dc.setPenWidth(1);
+        dc.setColor(AuraTheme.SLATE_BORDER, Gfx.COLOR_TRANSPARENT);
+        for (var i = 0; i < 2; i++) {
+            var sx = sepXs[i];
+            var dir = (i == 0) ? 1 : -1;
+            dc.drawLine(sx, 254, sx, 246);
+            dc.drawLine(sx, 246, sx + dir * 9, 246);
+            dc.drawLine(sx, 294, sx, 302);
+            dc.drawLine(sx, 302, sx + dir * 9, 302);
+        }
+        for (var j = 0; j < 2; j++) {
+            var px = sepXs[j];
+            dc.setColor(pal.dimTint, Gfx.COLOR_TRANSPARENT);
+            dc.fillPolygon([[px, 270], [px + 4, 274], [px, 278], [px - 4, 274]]);
+            dc.setColor(pal.primary, Gfx.COLOR_TRANSPARENT);
+            dc.fillPolygon([[px, 272], [px + 2, 274], [px, 276], [px - 2, 274]]);
+        }
+    }
+
     private function drawLowerBridge(
         dc as Gfx.Dc,
         snap as TelemetrySnapshot,
@@ -614,7 +734,7 @@ class WarriorHudView extends WatchUi.WatchFace {
         tinyFont,
         dataFont
     ) as Void {
-        var hpLow = (snap.bodyBattery != null && snap.bodyBattery > 0 && snap.bodyBattery < 20);
+        var hpLow = AuraTheme.isLowBodyBattery(snap.bodyBattery);
         var hpStr = snap.bodyBattery != null ? snap.bodyBattery.format("%d") : "--";
         var stStr = formatCompactSteps(snap.steps);
 
@@ -629,7 +749,7 @@ class WarriorHudView extends WatchUi.WatchFace {
         var scopeTitle = isHrScope ? "HR" : "Stress";
         SparklineRenderer.drawBioScope(
             dc, snap.sparkline, 166, 316, 122, 44,
-            scopeTitle, isHrScope ? snap.liveHR : null, pal, tinyFont
+            scopeTitle, isHrScope ? snap.liveHR : null, !isHrScope, pal, tinyFont
         );
 
         // Right Open Callout: Steps (x = 332)
@@ -684,20 +804,65 @@ class WarriorHudView extends WatchUi.WatchFace {
     }
 
     private function ensureFontsLoaded() as Void {
-        if (!WarriorConfig.USE_CUSTOM_HERO_FONT) {
+        if (!WarriorConfig.USE_CUSTOM_HERO_FONT || _fontsLoaded) {
             return;
         }
-        if (_fontSolid == null) {
-            _fontSolid = WatchUi.loadResource(Rez.Fonts.WarriorSolid) as WatchUi.FontResource;
-            _fontMid = WatchUi.loadResource(Rez.Fonts.WarriorMid) as WatchUi.FontResource;
-            _fontGlass = WatchUi.loadResource(Rez.Fonts.WarriorGlass) as WatchUi.FontResource;
-            _fontCore = WatchUi.loadResource(Rez.Fonts.WarriorCore) as WatchUi.FontResource;
-            _fontTiny = WatchUi.loadResource(Rez.Fonts.WarriorTiny) as WatchUi.FontResource;
-            _fontMicro = WatchUi.loadResource(Rez.Fonts.WarriorMicro) as WatchUi.FontResource;
-            _fontSub = WatchUi.loadResource(Rez.Fonts.WarriorSub) as WatchUi.FontResource;
-            _fontData = WatchUi.loadResource(Rez.Fonts.WarriorData) as WatchUi.FontResource;
-            _fontFocus = WatchUi.loadResource(Rez.Fonts.WarriorFocus) as WatchUi.FontResource;
+        _fontsLoaded = true;
+        _fontSolid = safeLoadFont(Rez.Fonts.WarriorSolid);
+        _fontMid = safeLoadFont(Rez.Fonts.WarriorMid);
+        _fontGlass = safeLoadFont(Rez.Fonts.WarriorGlass);
+        _fontCore = safeLoadFont(Rez.Fonts.WarriorCore);
+        _fontTiny = safeLoadFont(Rez.Fonts.WarriorTiny);
+        _fontMicro = safeLoadFont(Rez.Fonts.WarriorMicro);
+        _fontSub = safeLoadFont(Rez.Fonts.WarriorSub);
+        _fontData = safeLoadFont(Rez.Fonts.WarriorData);
+        _fontFocus = safeLoadFont(Rez.Fonts.WarriorFocus);
+    }
+
+    private function safeLoadFont(fontRes) as WatchUi.FontResource? {
+        try {
+            return WatchUi.loadResource(fontRes) as WatchUi.FontResource;
+        } catch (e) {
+            return null;
         }
+    }
+
+    static function is24HourClock() as Lang.Boolean {
+        try {
+            var settings = System.getDeviceSettings();
+            if (settings != null) {
+                return settings.is24Hour;
+            }
+        } catch (e) {}
+        return true;
+    }
+
+    static function ampmForHour(hour24 as Lang.Number) as Lang.String {
+        var h = hour24 % 24;
+        if (h < 0) { h = 0; }
+        return h >= 12 ? "PM" : "AM";
+    }
+
+    static function formatDateLine(
+        dow as Lang.String,
+        day as Lang.Number,
+        mon as Lang.String,
+        is24H as Lang.Boolean,
+        hour24 as Lang.Number
+    ) as Lang.String {
+        if (!is24H) {
+            return day.format("%02d") + " " + formatTitleCase(mon) + " " + ampmForHour(hour24);
+        }
+        return formatTitleCase(dow) + " " + day.format("%02d") + " " + formatTitleCase(mon);
+    }
+
+    // Deterministic 5x5 burn-in shift grid in 3 px steps: (-6..+6, -6..+6).
+    static function aodShiftForMinute(minute as Lang.Number) as Lang.Array<Lang.Number> {
+        var m = minute % 60;
+        if (m < 0) { m = 0; }
+        var dx = ((m % 5) - 2) * 3;
+        var dy = (((m / 5) % 5) - 2) * 3;
+        return [dx, dy];
     }
 
     static function formatTitleCase(s as Lang.String) as Lang.String {
