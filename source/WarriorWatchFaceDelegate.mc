@@ -68,7 +68,7 @@ class WarriorWatchFaceDelegate extends WatchUi.WatchFaceDelegate {
             return :HEART_RATE;
         }
         // Center Hero Clock & Goku Bust -> Interactive Nakamura Sakuga Surge
-        if (x >= 94 && x <= 360 && y >= 118 && y <= 236) {
+        if (x >= 86 && x <= 368 && y >= 118 && y <= 236) {
             return :CLOCK_SURGE;
         }
         // 3-Slot Focus Band (x = 70..384, y = 242..308) adapted to active AuraMode

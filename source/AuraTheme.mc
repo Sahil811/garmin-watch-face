@@ -38,8 +38,8 @@ module AuraTheme {
     const STEEL = 0xD8E6F5;
     const TEXT_PRIMARY = 0xF4F8FC;
     const TEXT_SECONDARY = 0xCFE0F0;
-    const TI_SHADOW = 0xEDF3FA;
-    const TI_MID = 0xF7FAFD;
+    const TI_SHADOW = 0xCBD8E6;
+    const TI_MID = 0xECF3FA;
     const TI_TOP = 0xFFFFFF;
     const TREND_UP = 0x2EE6A6;
     const GOLD = 0xFFD166;
@@ -122,7 +122,7 @@ module AuraTheme {
             return new AuraPalette(:PEAK_COMBAT, 0x422E00, 0xFFC933, 0xFFF7D6, 0x996B00);
         }
         if (mode == :AWAKENED) {
-            return new AuraPalette(:AWAKENED, 0x2E0C4D, 0xC084FC, 0xF5EBFF, 0x6B21A8);
+            return new AuraPalette(:AWAKENED, 0x281054, 0xB07CFF, 0xEFE5FF, 0x622CC2);
         }
         return new AuraPalette(:SYSTEM_DEFAULT, 0x003442, 0x00D8FF, 0xE8FBFF, 0x006B80);
     }

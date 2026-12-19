@@ -46,70 +46,104 @@ def build_digit_mask(ch: str) -> Image.Image:
     # Bold ~11.5px stems & smooth rounded athletic proportions in 50x112 space
     if ch == "0":
         rrect(2, 2, 48, 110, 14, 255)
-        rrect(13.5, 13.5, 36.5, 98.5, 6, 0)
+        rrect(13.5, 13.5, 36.5, 98.5, 6.2, 0)
     elif ch == "1":
-        fill_poly([(10, 17), (26, 2), (38, 2), (38, 110), (26, 110), (26, 17), (16, 25), (10, 19)])
+        fill_poly([(9, 17), (26.5, 2), (38, 2), (38, 110), (26.5, 110), (26.5, 16.5), (15.5, 25.5), (9, 18.5)])
     elif ch == "2":
-        rrect(2, 2, 48, 56, 14, 255)
-        rrect(13.5, 13.5, 36.5, 45, 5, 0)
-        d.rectangle((0, sc(27), sc(14), sc(56)), fill=0)
-        d.rectangle((sc(13.5), sc(36), sc(38), sc(58)), fill=0)
-        fill_poly([(2, 82), (35, 42), (48, 42), (48, 52), (14, 98), (2, 98)])
-        d.rectangle((sc(2), sc(98), sc(48), sc(110)), fill=255)
-        rrect(2, 2, 48, 42, 14, 255)
-        rrect(13.5, 13.5, 36.5, 30, 5, 0)
-        d.rectangle((0, sc(26), sc(14), sc(42)), fill=0)
-        # Re-carve clean open 2
-        im = Image.new("L", (w * SS, GH * SS), 0)
-        d = ImageDraw.Draw(im)
-        rrect(2, 2, 48, 54, 14, 255)
-        rrect(13.5, 13.5, 36.5, 46, 5, 0)
-        d.rectangle((0, sc(26), sc(34), sc(56)), fill=0)
-        fill_poly([(2, 86), (36, 40), (48, 40), (48, 51), (15, 99), (2, 99)])
-        d.rectangle((sc(2), sc(98), sc(48), sc(110)), fill=255)
+        def cubic_bezier(p0, p1, p2, p3, n=48):
+            pts = []
+            for i in range(n + 1):
+                t = i / n
+                u = 1.0 - t
+                px = u**3 * p0[0] + 3 * u**2 * t * p1[0] + 3 * u * t**2 * p2[0] + t**3 * p3[0]
+                py = u**3 * p0[1] + 3 * u**2 * t * p1[1] + 3 * u * t**2 * p2[1] + t**3 * p3[1]
+                pts.append((px, py))
+            return pts
+
+        def thick_curve(points, half_w, fill=255):
+            left, right = [], []
+            n = len(points)
+            for i, (px, py) in enumerate(points):
+                p_prev = points[max(0, i - 1)]
+                p_next = points[min(n - 1, i + 1)]
+                tx, ty = p_next[0] - p_prev[0], p_next[1] - p_prev[1]
+                ln = (tx * tx + ty * ty) ** 0.5 or 1.0
+                nx, ny = -ty / ln, tx / ln
+                left.append((px + nx * half_w, py + ny * half_w))
+                right.append((px - nx * half_w, py - ny * half_w))
+            fill_poly(left + right[::-1], fill=fill)
+
+        # Smooth rounded top arch flowing seamlessly down a diagonal into a clean flat base bar (zero notch)
+        c1 = cubic_bezier((8.0, 30.0), (8.0, 8.5), (16.0, 7.75), (25.0, 7.75), 32)
+        c2 = cubic_bezier((25.0, 7.75), (35.0, 7.75), (42.0, 11.0), (42.0, 27.0), 32)
+        c3 = cubic_bezier((42.0, 27.0), (42.0, 44.0), (31.5, 57.5), (10.5, 98.5), 44)
+        c4 = [(10.5, 98.5), (8.25, 102.8), (8.25, 106.0)]
+        thick_curve(c1[:-1] + c2[:-1] + c3[:-1] + c4, 5.75, 255)
+        d.ellipse((sc(2.25), sc(24.25), sc(13.75), sc(35.75)), fill=255)
+        fill_poly([(2.5, 98.5), (47.5, 98.5), (47.5, 110), (2.5, 110)])
+        d.rectangle((0, sc(110), sc(w), sc(GH)), fill=0)
+        d.rectangle((0, 0, sc(w), sc(2)), fill=0)
+        d.rectangle((0, 0, sc(2.5), sc(GH)), fill=0)
+        d.rectangle((sc(48), 0, sc(w), sc(GH)), fill=0)
     elif ch == "3":
-        rrect(2, 2, 48, 58, 13, 255)
-        rrect(13.5, 13.5, 36.5, 48, 5, 0)
-        rrect(2, 52, 48, 110, 13, 255)
-        rrect(13.5, 62, 36.5, 98.5, 5, 0)
-        d.rectangle((0, sc(25), sc(17), sc(87)), fill=0)
-        d.rectangle((sc(17), sc(48.5), sc(36), sc(60.5)), fill=255)
+        rrect(2, 2, 48, 59, 13.5, 255)
+        rrect(13.5, 13.5, 36.5, 48.5, 5.5, 0)
+        rrect(2, 50.5, 48, 110, 13.5, 255)
+        rrect(13.5, 60.0, 36.5, 98.5, 5.5, 0)
+        d.rectangle((0, sc(24), sc(17.5), sc(88)), fill=0)
+        d.rectangle((sc(17.5), sc(48.5), sc(38), sc(60.0)), fill=255)
+        d.rectangle((sc(2), sc(24), sc(13.5), sc(32)), fill=255)
+        d.rectangle((sc(2), sc(79), sc(13.5), sc(88)), fill=255)
     elif ch == "4":
-        fill_poly([(27, 2), (42, 2), (42, 66), (48.5, 66), (48.5, 78), (42, 78), (42, 110), (30.5, 110), (30.5, 78), (1.5, 78), (1.5, 65)])
-        fill_poly([(30.5, 20), (14, 66), (30.5, 66)], fill=0)
+        fill_poly([(27, 2), (41.5, 2), (41.5, 66.5), (48, 66.5), (48, 78), (41.5, 78), (41.5, 110), (30, 110), (30, 78), (2, 78), (2, 65.5)])
+        fill_poly([(30, 21), (13.8, 66.5), (30, 66.5)], fill=0)
     elif ch == "5":
-        d.rectangle((sc(3), sc(2), sc(46), sc(14)), fill=255)
-        d.rectangle((sc(3), sc(2), sc(14.5), sc(54)), fill=255)
-        rrect(3, 44, 48, 110, 13, 255)
-        rrect(14.5, 55.5, 36.5, 98.5, 5, 0)
-        d.rectangle((0, sc(58), sc(14.5), sc(86)), fill=0)
-        d.rectangle((sc(3), sc(44), sc(24), sc(55.5)), fill=255)
+        # Straight seamless left spine merging smoothly into the rounded lower bowl
+        d.rectangle((sc(2.5), sc(2), sc(46.5), sc(13.5)), fill=255)
+        d.rectangle((sc(2.5), sc(2), sc(14), sc(58)), fill=255)
+        im_bowl = Image.new("L", (w * SS, GH * SS), 0)
+        db = ImageDraw.Draw(im_bowl)
+        db.rounded_rectangle((sc(2.5), sc(42), sc(48), sc(110)), radius=sc(14), fill=255)
+        db.rounded_rectangle((sc(14), sc(53.5), sc(36.5), sc(98.5)), radius=sc(5.8), fill=0)
+        db.rectangle((0, sc(60), sc(14), sc(86)), fill=0)
+        db.rectangle((0, 0, sc(14), sc(58)), fill=0)
+        im = ImageChops.lighter(im, im_bowl)
+        d = ImageDraw.Draw(im)
+        d.rectangle((sc(14), sc(42), sc(24), sc(53.5)), fill=255)
     elif ch == "6":
+        # Continuous outer capsule mask guarantees zero dents/seams/spurs on solid and wireframe core
         rrect(2, 2, 48, 110, 14, 255)
-        rrect(13.5, 13.5, 36.5, 98.5, 5, 0)
-        d.rectangle((sc(34), sc(25), sc(50), sc(52)), fill=0)
-        rrect(2, 46, 48, 110, 13, 255)
-        rrect(13.5, 57.5, 36.5, 98.5, 5, 0)
-        d.rectangle((sc(2), sc(20), sc(13.5), sc(80)), fill=255)
+        rrect(13.5, 56, 36.5, 98.5, 5.8, 0)
+        rrect(13.5, 13.5, 36.5, 44.5, 5.8, 0)
+        # Cleanly open upper-right mouth above y=44.5 (flush with inner x=36.5)
+        d.rectangle((sc(36.5), sc(24), sc(50), sc(44.5)), fill=0)
+        # Clear outer corner above lower loop shoulder so outer wall curves smoothly without a horn
+        d.rectangle((sc(34), sc(44.5), sc(50), sc(58.5)), fill=0)
+        d.pieslice((sc(20), sc(44.5), sc(48), sc(72.5)), 270, 360, fill=255)
+        # Clear upper-right pocket above the rounded shoulder arc strictly
+        d.rectangle((sc(36.5), sc(40), sc(50), sc(44.5)), fill=0)
+        d.pieslice((sc(22), sc(56), sc(36.5), sc(70.5)), 270, 360, fill=0)
+        # Trim tiny tangent tip right at (30.7..36.5, 44.5) where inner cutout meets shoulder arc
+        d.rectangle((sc(30.7), sc(24), sc(36.5), sc(44.5)), fill=0)
+        d.rectangle((sc(13.5), sc(44.5), sc(34), sc(56)), fill=255)
+        d.rectangle((sc(36.5), sc(58.5), sc(48), sc(96)), fill=255)
+        outer = Image.new("L", (w * SS, GH * SS), 0)
+        ImageDraw.Draw(outer).rounded_rectangle((sc(2), sc(2), sc(48), sc(110)), radius=sc(14), fill=255)
+        im = ImageChops.multiply(im, outer)
     elif ch == "7":
-        fill_poly([(2, 2), (48, 2), (48, 15), (26, 110), (14, 110), (35.5, 14), (13.5, 14), (13.5, 23), (2, 23)])
+        fill_poly([(2, 2), (48, 2), (48, 14.5), (25.5, 110), (13.5, 110), (35.5, 13.5), (13.5, 13.5), (13.5, 22), (2, 22)])
     elif ch == "8":
-        rrect(2.5, 2, 47.5, 58, 13, 255)
-        rrect(14, 13.5, 36, 48, 5, 0)
-        rrect(2, 51, 48, 110, 13, 255)
-        rrect(13.5, 62, 36.5, 98.5, 5, 0)
-        d.rectangle((sc(14), sc(48.5), sc(36), sc(60.5)), fill=255)
+        rrect(2.5, 2, 47.5, 58.5, 13.5, 255)
+        rrect(14, 13.5, 36, 48.5, 5.5, 0)
+        rrect(2, 49.5, 48, 110, 14, 255)
+        rrect(13.5, 59.5, 36.5, 98.5, 5.8, 0)
+        d.rectangle((sc(13.5), sc(48.5), sc(36.5), sc(59.5)), fill=255)
     elif ch == "9":
-        rrect(2, 2, 48, 110, 14, 255)
-        rrect(13.5, 13.5, 36.5, 98.5, 5, 0)
-        d.rectangle((0, sc(60), sc(16), sc(87)), fill=0)
-        rrect(2, 2, 48, 66, 13, 255)
-        rrect(13.5, 13.5, 36.5, 54.5, 5, 0)
-        d.rectangle((sc(36.5), sc(32), sc(48), sc(92)), fill=255)
+        return build_digit_mask("6").rotate(180)
     elif ch == ":":
         cx = COLON_W / 2.0
         for cy in (36.0, 76.0):
-            r = 5.0
+            r = 4.8
             d.polygon(
                 [(sc(cx), sc(cy - r)), (sc(cx + r), sc(cy)), (sc(cx), sc(cy + r)), (sc(cx - r), sc(cy))],
                 fill=255,
@@ -146,8 +180,8 @@ def make_variant_masks(solid_ss: Image.Image):
 
     w1, h1 = solid_ss.width // SS, solid_ss.height // SS
     solid_raw = solid_ss.resize((w1, h1), Image.LANCZOS)
-    mid_grad = apply_vertical_gradient(solid_raw, [(0.0, 1.00), (0.55, 0.85), (1.0, 0.00)])
-    glass_grad = apply_vertical_gradient(solid_raw, [(0.0, 0.96), (0.40, 0.35), (0.75, 0.00), (1.0, 0.00)])
+    mid_grad = apply_vertical_gradient(solid_raw, [(0.0, 1.00), (0.48, 0.90), (0.85, 0.25), (1.0, 0.00)])
+    glass_grad = apply_vertical_gradient(solid_raw, [(0.0, 1.00), (0.32, 0.48), (0.62, 0.00), (1.0, 0.00)])
 
     hollow_1x = hollow_ss.resize((w1, h1), Image.LANCZOS)
     core_1x = core_ss.resize((w1, h1), Image.LANCZOS)

@@ -27,9 +27,14 @@ module SparklineRenderer {
         var gh = h - 18;
         var baseLineY = gy0 + gh;
 
-        // Subtle dotted baseline across the bottom of the bio-wave
-        dc.setColor(AuraTheme.GRID, Gfx.COLOR_TRANSPARENT);
-        for (var dx = gx0; dx <= gx0 + gw; dx += 8) {
+        // Subtle 50% dotted reference line and baseline across the bio-wave
+        var midRefY = gy0 + gh / 2;
+        dc.setColor(0x1C2836, Gfx.COLOR_TRANSPARENT);
+        for (var rx = gx0; rx <= gx0 + gw; rx += 10) {
+            dc.fillRectangle(rx, midRefY, 1, 1);
+        }
+        dc.setColor(0x253547, Gfx.COLOR_TRANSPARENT);
+        for (var dx = gx0; dx <= gx0 + gw; dx += 6) {
             dc.fillRectangle(dx, baseLineY, 2, 1);
         }
 
@@ -83,16 +88,21 @@ module SparklineRenderer {
         var topStr = topVal >= 0 ? topVal.format("%d") : "--";
         dc.drawText(x + w, y, tinyFont, topStr, Gfx.TEXT_JUSTIFY_RIGHT);
 
-        // RGB-faded vertical gradient wash beneath the bio-wave
+        // Smooth 6-band vertical gradient wash beneath the bio-wave
         drawGradientArea(dc, validX, validY, baseLineY, pal);
 
-        // 2-pass luminous curve
-        drawTrace(dc, validX, validY, 4, HudPrimitives.fadeColor(pal.primary, 0.28f));
+        // 3-pass luminous curve
+        drawTrace(dc, validX, validY, 5, HudPrimitives.fadeColor(pal.primary, 0.18f));
+        drawTrace(dc, validX, validY, 3, HudPrimitives.fadeColor(pal.primary, 0.45f));
         drawTrace(dc, validX, validY, 2, pal.primary);
 
-        // Bright core terminal bead at the latest valid point
+        // Bloomed core terminal bead at the latest valid point
+        var termX = validX[count - 1];
+        var termY = validY[count - 1];
+        dc.setColor(HudPrimitives.fadeColor(pal.primary, 0.35f), Gfx.COLOR_TRANSPARENT);
+        dc.fillCircle(termX, termY, 4);
         dc.setColor(0xFFFFFF, Gfx.COLOR_TRANSPARENT);
-        dc.fillCircle(validX[count - 1], validY[count - 1], 2);
+        dc.fillCircle(termX, termY, 2);
     }
 
     function drawGradientArea(
@@ -102,9 +112,12 @@ module SparklineRenderer {
         baseLineY as Lang.Number,
         pal as AuraPalette
     ) as Void {
-        var colTop = HudPrimitives.fadeColor(pal.primary, 0.30f);
-        var colMid = HudPrimitives.fadeColor(pal.primary, 0.16f);
-        var colLow = HudPrimitives.fadeColor(pal.primary, 0.06f);
+        var alphas = [0.34f, 0.26f, 0.19f, 0.13f, 0.08f, 0.03f];
+        var bandCount = alphas.size();
+        var bandCols = new Lang.Array<Lang.Number>[bandCount];
+        for (var c = 0; c < bandCount; c++) {
+            bandCols[c] = HudPrimitives.fadeColor(pal.primary, alphas[c]);
+        }
 
         for (var i = 1; i < xs.size(); i++) {
             var x0 = xs[i - 1];
@@ -119,21 +132,15 @@ module SparklineRenderer {
                 var yTop = Math.round(y0.toFloat() + (y1 - y0).toFloat() * t).toNumber();
                 var colH = baseLineY - yTop;
                 if (colH <= 1) { continue; }
-                var h1 = colH / 3;
-                var h2 = (colH * 2) / 3;
                 var px = x0 + dx;
                 var wBar = (dx + 2 <= spanX) ? 2 : 1;
-                if (h1 > 0) {
-                    dc.setColor(colTop, Gfx.COLOR_TRANSPARENT);
-                    dc.fillRectangle(px, yTop, wBar, h1);
-                }
-                if (h2 > h1) {
-                    dc.setColor(colMid, Gfx.COLOR_TRANSPARENT);
-                    dc.fillRectangle(px, yTop + h1, wBar, h2 - h1);
-                }
-                if (colH > h2) {
-                    dc.setColor(colLow, Gfx.COLOR_TRANSPARENT);
-                    dc.fillRectangle(px, yTop + h2, wBar, colH - h2);
+                for (var bi = 0; bi < bandCount; bi++) {
+                    var by0 = yTop + (colH * bi) / bandCount;
+                    var by1 = yTop + (colH * (bi + 1)) / bandCount;
+                    if (by1 > by0) {
+                        dc.setColor(bandCols[bi], Gfx.COLOR_TRANSPARENT);
+                        dc.fillRectangle(px, by0, wBar, by1 - by0);
+                    }
                 }
             }
         }

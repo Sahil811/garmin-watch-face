@@ -63,7 +63,7 @@ def load_hero_over_black(path: Path) -> Image.Image:
     return Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), "RGB")
 
 
-def render_bust(src_path: Path) -> Image.Image:
+def render_bust(src_path: Path, mode: str) -> Image.Image:
     hero_clean = load_hero_over_black(src_path)
     # Upper-bust crop from 768x1024: hair tip, blazing eyes, neck, and gi collar
     crop = hero_clean.crop((182, 16, 586, 400))
@@ -77,11 +77,29 @@ def render_bust(src_path: Path) -> Image.Image:
     # Smooth fade to pure #000000 above Focus Band (y = 244 on watch) and soft outer shoulders
     bot_fade = np.clip((BUST_H - 4.0 - yy) / 40.0, 0.0, 1.0) ** 1.45
     top_fade = np.clip(yy / 8.0, 0.0, 1.0)
-    side_fade = 1.0 - 0.80 * np.clip((dx - 23.0) / 40.0, 0.0, 1.0)
+    side_fade = 1.0 - 0.72 * np.clip((dx - 28.0) / 40.0, 0.0, 1.0)
     edge_clip = np.clip((BUST_W / 2.0 - dx) / 14.0, 0.0, 1.0)
 
     face_spot = np.clip(1.0 - np.sqrt((dx / 28.0) ** 2 + ((yy - 54.0) / 38.0) ** 2), 0.0, 1.0)
-    gain = 0.84 + 0.16 * face_spot
+    gain = 0.86 + 0.14 * face_spot
+
+    # Cohesive violet-indigo rim aura grading for UI Sign (preserves skin, hair, and gi)
+    if mode == "AWAKENED":
+        r, g, b = b_arr[:, :, 0], b_arr[:, :, 1], b_arr[:, :, 2]
+        lum = (r + g + b) / 3.0
+        aura_zone = (
+            np.clip((b - r + 15.0) / 45.0, 0.0, 1.0)
+            * np.clip((lum - 18.0) / 60.0, 0.0, 1.0)
+            * (1.0 - face_spot * 0.92)
+        )
+        b_arr[:, :, 0] += aura_zone * 48.0
+        b_arr[:, :, 1] -= aura_zone * 12.0
+        b_arr[:, :, 2] += aura_zone * 52.0
+        dist_halo = np.sqrt((dx / 46.0) ** 2 + ((yy - 60.0) / 50.0) ** 2)
+        ring = np.exp(-((dist_halo - 0.82) ** 2) / 0.12) * (lum < 90)
+        b_arr[:, :, 0] += ring * 38.0
+        b_arr[:, :, 1] += ring * 10.0
+        b_arr[:, :, 2] += ring * 68.0
 
     mask = (bot_fade * top_fade * side_fade * edge_clip * gain)[:, :, None]
     out = np.clip(b_arr * mask, 0, 255).astype(np.uint8)
@@ -95,7 +113,7 @@ def main():
     js_entries = []
 
     for cfg in MODES:
-        bust_img = render_bust(cfg["src"])
+        bust_img = render_bust(cfg["src"], cfg["mode"])
         bust_img.save(cfg["out"], optimize=True)
 
         buf = io.BytesIO()
